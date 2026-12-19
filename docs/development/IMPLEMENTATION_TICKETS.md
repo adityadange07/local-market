@@ -532,3 +532,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 20.
 
 **Implemented:** V25 adds forced-RLS support tickets with customer ownership and an optional server-derived order/tenant link. Added bounded customer/admin list APIs, order ownership validation, restricted status transitions with resolution notes, and transactional audit events. MVP assumes no attachments or message thread; ticket content is retained with account records pending an explicit retention policy.
+
+## LSOS-050 — Customer help and admin support workspace
+
+- **Epic:** Customer Support Web. **Description:** Connect customer support request/history and the admin case queue to LSOS-049. **Business value:** Completes a basic feedback and incident channel for the Nagpur pilot.
+- **Technical requirements:** Customer sees own requests, may optionally link one of their orders, and sees admin notes/status; admin queue is permission/MFA gated, bounded and filterable by status; every transition requires a customer-visible note; status actions follow backend state machine.
+- **Affected modules:** Web customer/admin, support API. **Database/API:** Uses V25 support endpoints. **UI:** Customer support form/history and admin queue/status dialog.
+- **Implementation steps:** Add support DTOs; load customer tickets and orders; create a request with optional owned order; show status/reply; add admin queue, status filter, transition actions, note validation and refresh.
+- **Dependencies:** LSOS-049, LSOS-038, LSOS-040. **Test cases:** Web build; empty/loading/error states; order link selection; ticket submit/history; status filter; status transition note validation; MFA expiry.
+- **Acceptance criteria:** Customer can file and follow an issue; support admin can progress/resolve/close it and the customer sees the recorded note.
+- **Definition of Done:** Ticket ownership and transitions stay server-enforced; no seller access to unrelated customer cases; docs and responsive states complete.
+- **Priority:** P1. **Estimated hours:** 20.
+
+**Implemented:** Customer web now submits general or order-linked requests and displays ticket history/status/notes. The admin workspace filters the bounded support queue and records status transitions with notes.

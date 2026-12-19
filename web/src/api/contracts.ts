@@ -186,6 +186,25 @@ export interface AdminAnalyticsSummary {
   failedWebhooks: number;
 }
 
+export type SupportTicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+
+export interface CustomerSupportTicket {
+  id: string;
+  orderId: string | null;
+  subject: string;
+  message: string;
+  status: SupportTicketStatus;
+  resolutionNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminSupportTicket extends CustomerSupportTicket {
+  customerId: string;
+  maskedPhone: string;
+  tenantId: string | null;
+}
+
 export interface Product {
   id: string;
   categoryId: string;

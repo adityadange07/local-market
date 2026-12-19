@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Alert, AppBar, Box, Button, Card, CardContent, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem, Paper, Radio, RadioGroup, Select, Stack, TextField, Toolbar, Typography } from '@mui/material';
+import { Alert, AppBar, Box, Button, Card, CardContent, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormControlLabel, IconButton, InputLabel, MenuItem, Paper, Radio, RadioGroup, Select, Stack, TextField, Toolbar, Typography } from '@mui/material';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import { ApiError, apiPost, apiRequest } from '../../api/client';
-import type { CustomerAddress, CustomerCart, CustomerOrderPage, OrderView, PublicStorefront } from '../../api/contracts';
+import type { CustomerAddress, CustomerCart, CustomerOrderPage, CustomerSupportTicket, OrderView, PublicStorefront } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
 import { CustomerLoginPage } from './CustomerLoginPage';
 
@@ -20,10 +20,15 @@ export function CustomerRouter() {
 function CustomerPortal() {
   const auth = useAuth();
   const isOrders = window.location.pathname.startsWith('/customer/orders');
+  const isSupport = window.location.pathname.startsWith('/customer/support');
   const [cart, setCart] = useState<CustomerCart | null>(null);
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [store, setStore] = useState<PublicStorefront | null>(null);
   const [orders, setOrders] = useState<CustomerOrderPage['items']>([]);
+  const [supportTickets, setSupportTickets] = useState<CustomerSupportTicket[]>([]);
+  const [supportOrderId, setSupportOrderId] = useState('');
+  const [supportSubject, setSupportSubject] = useState('');
+  const [supportMessage, setSupportMessage] = useState('');
   const [selectedAddress, setSelectedAddress] = useState('');
   const [fulfillment, setFulfillment] = useState<'DELIVERY' | 'PICKUP'>('DELIVERY');
   const [paymentMethod, setPaymentMethod] = useState<'UPI_DIRECT' | 'COD'>('COD');
@@ -41,6 +46,12 @@ function CustomerPortal() {
       setWrongAccount(false);
       if (isOrders) {
         const page = await apiRequest<CustomerOrderPage>('/api/v1/customer/orders?offset=0&limit=50'); setOrders(page.items);
+      } else if (isSupport) {
+        const [ticketList, orderPage] = await Promise.all([
+          apiRequest<CustomerSupportTicket[]>('/api/v1/customer/support-tickets?offset=0&limit=50'),
+          apiRequest<CustomerOrderPage>('/api/v1/customer/orders?offset=0&limit=50'),
+        ]);
+        setSupportTickets(ticketList); setOrders(orderPage.items);
       } else {
         const [cartData, addressList] = await Promise.all([
           apiRequest<CustomerCart>('/api/v1/customer/cart'), apiRequest<CustomerAddress[]>('/api/v1/customer/addresses'),
@@ -59,7 +70,7 @@ function CustomerPortal() {
       setError(reason instanceof Error ? reason.message : 'Your customer account could not be loaded.');
     }
     finally { setLoading(false); }
-  }, [isOrders]);
+  }, [isOrders, isSupport]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -103,6 +114,17 @@ function CustomerPortal() {
     } finally { setBusy(false); }
   }
 
+  async function submitSupportTicket(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const ticket = await apiPost<CustomerSupportTicket>('/api/v1/customer/support-tickets', {
+        orderId: supportOrderId || null, subject: supportSubject.trim(), message: supportMessage.trim(),
+      });
+      setSupportTickets((current) => [ticket, ...current]); setSupportSubject(''); setSupportMessage(''); setSupportOrderId('');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Your support request could not be sent.'); }
+    finally { setBusy(false); }
+  }
+
   if (loading) return <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>;
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -111,7 +133,7 @@ function CustomerPortal() {
         sx={{
           fontWeight: 800,
           flex: 1
-        }}>Local Shop OS</Typography><Button href="/">Marketplace</Button><Button href="/customer/cart" variant={!isOrders ? 'contained' : 'text'}>Cart</Button><Button href="/customer/orders" variant={isOrders ? 'contained' : 'text'}>Orders</Button><Button color="inherit" onClick={() => void auth.signOut()}>Sign out</Button>
+        }}>Local Shop OS</Typography><Button href="/">Marketplace</Button><Button href="/customer/cart" variant={!isOrders && !isSupport ? 'contained' : 'text'}>Cart</Button><Button href="/customer/orders" variant={isOrders ? 'contained' : 'text'}>Orders</Button><Button href="/customer/support" variant={isSupport ? 'contained' : 'text'}>Support</Button><Button color="inherit" onClick={() => void auth.signOut()}>Sign out</Button>
       </Toolbar></AppBar>
       <Box
         sx={{
@@ -130,7 +152,11 @@ function CustomerPortal() {
           {receipt.paymentMethod === 'UPI_DIRECT' && <Alert severity="info">Pay the shop directly{receipt.sellerPayeeName ? ` (${receipt.sellerPayeeName})` : ''}{receipt.sellerUpiVpa ? ` at ${receipt.sellerUpiVpa}` : ''}. Local Shop OS does not collect customer order payments.</Alert>}
           <Button href="/customer/orders" variant="outlined" sx={{ alignSelf: 'flex-start' }}>Track this order</Button>
         </Stack></Paper>}
-        {isOrders ? <OrderHistory items={orders} /> : <>
+        {isSupport ? <Stack spacing={3}>
+          <Box><Typography variant="h4" sx={{ fontWeight: 780 }}>Support</Typography><Typography color="text.secondary">Send a request to the Local Shop OS team. For delivery and product issues, the shop manages your order directly.</Typography></Box>
+          <Paper sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}><Box component="form" onSubmit={(event) => void submitSupportTicket(event)}><Stack spacing={2}><Typography variant="h6" sx={{ fontWeight: 730 }}>Open a support request</Typography><FormControl fullWidth><InputLabel id="support-order-label">Related order (optional)</InputLabel><Select labelId="support-order-label" label="Related order (optional)" value={supportOrderId} onChange={(event) => setSupportOrderId(event.target.value)}><MenuItem value="">General question</MenuItem>{orders.map((item) => <MenuItem key={item.order.id} value={item.order.id}>Order {item.order.id.slice(0, 8).toUpperCase()} · {item.order.shopName}</MenuItem>)}</Select></FormControl><TextField label="Subject" value={supportSubject} onChange={(event) => setSupportSubject(event.target.value)} required slotProps={{ htmlInput: { maxLength: 150 } }} /><TextField label="How can we help?" value={supportMessage} onChange={(event) => setSupportMessage(event.target.value)} required multiline minRows={4} slotProps={{ htmlInput: { maxLength: 4000 } }} /><Button type="submit" variant="contained" disabled={busy || !supportSubject.trim() || !supportMessage.trim()}>{busy ? <CircularProgress size={20} color="inherit" /> : 'Send request'}</Button></Stack></Box></Paper>
+          <Box><Typography variant="h6" sx={{ fontWeight: 730, mb: 1.5 }}>Your requests</Typography>{supportTickets.length === 0 ? <Paper sx={{ p: 3, borderRadius: 3 }}><Typography color="text.secondary">You have not opened a support request.</Typography></Paper> : <Stack spacing={1.5}>{supportTickets.map((ticket) => <Card key={ticket.id} sx={{ borderRadius: 3 }}><CardContent><Stack spacing={1}><Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}><Typography sx={{ fontWeight: 700 }}>{ticket.subject}</Typography><Chip size="small" label={ticket.status.replaceAll('_', ' ').toLowerCase()} /></Stack><Typography variant="body2" color="text.secondary">{ticket.message}</Typography>{ticket.resolutionNote && <Alert severity={ticket.status === 'RESOLVED' || ticket.status === 'CLOSED' ? 'success' : 'info'}>{ticket.resolutionNote}</Alert>}<Typography variant="caption" color="text.secondary">Opened {new Date(ticket.createdAt).toLocaleString()}</Typography></Stack></CardContent></Card>)}</Stack>}</Box>
+        </Stack> : isOrders ? <OrderHistory items={orders} /> : <>
           <Typography
             variant="h4"
             sx={{

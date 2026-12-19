@@ -415,3 +415,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 16.
 
 **Implemented:** `/admin` now has a dedicated OTP login using `ADMIN_LOGIN`, then enrolls TOTP or verifies an existing authenticator. The step-up token replaces the current access token, and one-time recovery codes are shown after enrollment.
+
+## LSOS-041 — Admin shop application review queue
+
+- **Epic:** Admin Web and Shop Operations. **Description:** Connect the admin workspace to pending shop applications and existing approve/reject APIs. **Business value:** Lets platform operators review pilot shops before storefront publication.
+- **Technical requirements:** Load at most 50 pending applications; display submitted account/store/slug/time; approval and rejection use server-authoritative routes; rejection requires 10–500 characters; handle stale state and MFA step-up expiry; refresh queue after mutation.
+- **Affected modules:** Web admin; existing backend admin/shop services. **Database/API:** No schema/API changes. **UI:** Loading, empty, error, approve/reject, and success states.
+- **Implementation steps:** Add typed queue view; connect list and action endpoints; validate rejection reason; handle 403 by returning to MFA verification; update after action.
+- **Dependencies:** LSOS-020, LSOS-019, LSOS-040. **Test cases:** Typecheck/build; empty queue; approval success; reject validation and success; stale transition error; expired step-up prompt.
+- **Acceptance criteria:** An MFA-verified admin can approve or reject a pending application with a recorded reason, and repeated/stale operations show a recoverable error.
+- **Definition of Done:** Audit and authorization remain in backend; no UI-supplied permission claims; responsive queue and state feedback; docs updated.
+- **Priority:** P0. **Estimated hours:** 16.
+
+**Implemented:** The MFA-gated admin workspace now lists pending applications, supports approval and reasoned rejection, and reloads after each decision. A 403 prompts step-up verification again; the existing backend remains the source of authorization and audit records.

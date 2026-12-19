@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Alert, Box, Button, Card, CardContent, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { ApiError, apiPost, apiRequest, readSession } from '../../api/client';
 import { useAuth } from '../../app/AuthProvider';
 import { LoginPage } from '../auth/LoginPage';
+import { ShopApplicationsPage } from './ShopApplicationsPage';
 
 interface EnrollmentStart { secret: string; otpauthUri: string; expiresAt: string; }
 interface StepUpToken { accessToken: string; tokenType: string; expiresIn: number; }
@@ -17,6 +18,7 @@ export function AdminDashboard() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const requireStepUp = useCallback(() => setMode('verify'), []);
 
   useEffect(() => {
     if (!auth.authenticated) return;
@@ -71,7 +73,7 @@ export function AdminDashboard() {
             {mode === 'ready' ? <Stack spacing={2}>
               <Alert severity="success">Administrator MFA is verified. Elevated access is active for a short session.</Alert>
               {recoveryCodes.length > 0 && <Alert severity="warning"><Typography sx={{ fontWeight: 700 }} gutterBottom>Save these recovery codes now</Typography><Typography component="span" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>{recoveryCodes.join(' · ')}</Typography></Alert>}
-              <Typography color="text.secondary">The administrator session is ready. Review tools will appear here in the next admin workspace ticket.</Typography>
+              <ShopApplicationsPage onStepUpRequired={requireStepUp} />
             </Stack> : <Stack spacing={2.5}>
               {error && <Alert severity="error">{error}</Alert>}
               <Box><Typography variant="h5" sx={{ fontWeight: 750 }}>{mode === 'enroll' ? 'Set up authenticator' : 'Verify administrator MFA'}</Typography><Typography color="text.secondary" sx={{ mt: 0.75 }}>{mode === 'enroll' ? 'Add this account to an authenticator app, then enter its current six-digit code.' : 'Enter a current six-digit code from your registered authenticator app to continue.'}</Typography></Box>

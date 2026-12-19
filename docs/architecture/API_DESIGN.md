@@ -146,6 +146,19 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | POST | `/api/v1/admin/subscription-payments/{attemptId}/verify` | `{approved,reason}` → `PaymentAttemptView` | MFA + `platform.subscription_payments.verify`; approval requires amount/currency match |
 | GET | `/api/v1/admin/subscription-payments/webhook-events?status=&limit=` | Sanitized webhook processing records | MFA + `platform.subscription_payments.verify` |
 
+## Notifications and device registrations (LSOS-031)
+
+| Method | Path | Request / response | Access |
+|---|---|---|---|
+| GET | `/api/v1/customer/notifications?offset=&limit=` | `NotificationPage`; offset 0–10000, limit 1–100 | `customer.notifications.read`; own user audience |
+| POST | `/api/v1/customer/notifications/{id}/read` | Empty body → 200 | `customer.notifications.read`; own notification |
+| PUT | `/api/v1/customer/devices` | `{token,platform}` → `DeviceTokenView` | `customer.devices.manage`; token encrypted at rest |
+| DELETE | `/api/v1/customer/devices/{id}` | Empty body → 200 | `customer.devices.manage`; own device only |
+| GET | `/api/v1/seller/tenants/{tenantId}/notifications?offset=&limit=` | `NotificationPage` | `tenant.orders.read`; tenant audience under RLS |
+| POST | `/api/v1/seller/tenants/{tenantId}/notifications/{id}/read` | Empty body → 200 | `tenant.orders.read`; tenant notification |
+
+Notifications are created in the source business transaction with a deduplicated outbox record. Push dispatch and provider receipt reconciliation are a follow-on ticket; in-app notifications are immediately available.
+
 Plan changes create a new version; old versions remain available for invoice and subscription history. Creating a subscription creates an open invoice but does not activate it. A signed `payment.captured` event or an MFA-authorized manual approval activates it; redirects and `payment.authorized` events do not.
 
 `CheckoutRequest` selects `DELIVERY` or `PICKUP`, a delivery address when required, and `UPI_DIRECT` or `COD`. Checkout rejects stale/unavailable cart items, changed prices are captured at the current price, enforces minimum order and delivery radius, and reserves stock atomically. UPI Direct responses include only the shop's configured VPA/payee; COD has no gateway charge. Both create a shop-side payment status and never route order funds through the platform. The same idempotency key/body returns the original order; reusing the key with different choices returns `409`.

@@ -32,3 +32,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 20 — Subscription payment attempts and webhooks
 
 `V20__subscription_payment_attempts_and_webhooks.sql` adds idempotent Razorpay/manual attempts and a signature-verified provider event inbox. Tenant RLS permits sellers to initiate attempts and review only their shop's records; platform MFA permissions gate manual verification and webhook diagnostics; system scope processes verified gateway captures. Webhook payloads store only selected payment fields, never the raw request.
+
+# Version 21 — Notifications and device registrations
+
+`V21__notifications_and_devices.sql` adds user/tenant inbox notifications, a transactional delivery outbox, and RLS-owned device token records. Notification content is immutable and only `read_at` may change; device tokens are stored encrypted and indexed by a one-way hash. Order and subscription event creation writes inbox/outbox records atomically.

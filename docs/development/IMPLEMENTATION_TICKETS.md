@@ -286,3 +286,20 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 **Implemented:** LSOS-029 adds versioned monthly/annual INR subscription plans, tenant pending subscriptions, immutable invoice snapshots, admin plan management, tenant subscription/invoice reads, and MFA-gated admin invoice review. Subscription creation remains `PENDING_PAYMENT`; LSOS-030 will activate only after verified payment. GST treatment, plan upgrade/downgrade timing, and cancellation/refund policy remain open decisions. Tests were not run in this continuation.
 
 **Implemented:** LSOS-030 adds server-created Razorpay orders, idempotent manual transfer reports, MFA-gated manual verification with audit, raw-body HMAC webhook verification, deduplicated sanitized webhook records, amount/currency checks, and activation only after capture or manual approval. Failed webhook records are available to authorized admins. Backend compile passed with tests skipped; automated payment/webhook tests were not run.
+
+## LSOS-031 — In-app notifications and device registrations
+
+- **Epic:** Notifications. **Description:** Add tenant/user inboxes, source-event notifications, device registration, and a transactional push outbox. **Business value:** Keeps customers and sellers informed without coupling order or billing transactions to a delivery provider.
+- **Technical requirements:** Immutable notification content; one-way read state; tenant/customer RLS; idempotent outbox; AES-GCM encrypted device token at rest; API never returns raw device tokens. **Affected modules:** Notifications/orders/subscriptions/customer. **Database:** `notifications`, `notification_outbox`, `device_tokens`. **API:** Customer/seller inbox and read; customer device register/revoke.
+- **Implementation steps:** Add schema/RLS; add inbox and encrypted device APIs; enqueue order/subscription events transactionally; document dispatch worker boundary. **Dependencies:** LSOS-012, LSOS-027, LSOS-028, LSOS-030.
+- **Tests:** RLS owner/tenant isolation, read idempotency, outbox atomicity/deduplication, AES-GCM/hash storage, invalid tokens, rollback on notification failure. **Acceptance criteria:** Orders and payment activation create one inbox/outbox event atomically; users see only own notifications; token values never persist in plaintext. **Definition of Done:** Migration/API/docs complete; tests and provider delivery are tracked separately.
+- **Priority:** P0. **Estimated hours:** 16.
+
+**Implemented:** V21 adds user/tenant notification inboxes, transactional outbox records, AES-GCM-protected Expo device token registration/revocation, and order/subscription event integration. In-app routes are available. Outbox dispatch/retry and Expo receipt reconciliation remain LSOS-032.
+
+## LSOS-032 — Push delivery worker and Expo receipt reconciliation
+
+- **Epic:** Notifications. **Description:** Deliver queued outbox messages to active Expo devices with bounded retries and receipt cleanup. **Business value:** Enables timely mobile order/subscription updates.
+- **Technical requirements:** `FOR UPDATE SKIP LOCKED` claiming, decrypt only at send boundary, batched provider calls, exponential backoff, invalid-token deactivation, privacy-safe logs, metrics. **Affected modules:** Notifications/mobile/operations. **Database:** Outbox delivery state/attempts and provider receipts if needed. **API/UI:** No public mutation; operational metrics and mobile push handling.
+- **Implementation steps:** Define provider adapter/configuration; add scheduled worker; send push payloads; process receipts and token invalidation; configure retention/alerts. **Dependencies:** LSOS-031.
+- **Tests:** concurrent workers, provider timeout/rate limit, retry/dead-letter, invalid token, duplicate send, no plaintext token logs. **Acceptance criteria:** Delivery is retryable and idempotent, with terminal provider errors deactivating invalid devices. **Priority:** P1. **Estimated hours:** 20.

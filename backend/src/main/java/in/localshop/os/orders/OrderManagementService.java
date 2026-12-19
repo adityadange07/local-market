@@ -6,6 +6,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import in.localshop.os.audit.AuditEventService;
+import in.localshop.os.notifications.NotificationEventService;
 import in.localshop.os.identity.PermissionAuthorization;
 import in.localshop.os.tenancy.*;
 import org.springframework.http.HttpStatus;
@@ -28,11 +29,13 @@ public class OrderManagementService {
     private final PermissionAuthorization permissions;
     private final AuditEventService audit;
     private final Clock clock;
+    private final NotificationEventService notificationEvents;
 
     public OrderManagementService(JdbcTemplate jdbc, TenantContextHolder contexts, TenantDatabaseContext database,
-            PlatformTransactionManager manager, PermissionAuthorization permissions, AuditEventService audit, Clock clock) {
+            PlatformTransactionManager manager, PermissionAuthorization permissions, AuditEventService audit, Clock clock,
+            NotificationEventService notificationEvents) {
         this.jdbc=jdbc; this.contexts=contexts; this.database=database; this.tx=new TransactionTemplate(manager);
-        this.permissions=permissions; this.audit=audit; this.clock=clock;
+        this.permissions=permissions; this.audit=audit; this.clock=clock; this.notificationEvents=notificationEvents;
     }
 
     public OrderPage sellerList(UUID tenant, OrderStatus status, int offset, int limit) {
@@ -85,6 +88,7 @@ public class OrderManagementService {
             String note=request.note()==null||request.note().isBlank()?defaultNote(target):request.note().trim();
             jdbc.update("INSERT INTO order_status_history(id,tenant_id,order_id,status,actor_user_id,note,created_at) VALUES(?,?,?,?,?,?,?)",
                     UUID.randomUUID(),tenant,order,target.name(),actor,note,now);
+            notificationEvents.orderStatusChanged(tenant,order,current.customer,target.name(),request.expectedVersion()+1);
             audit.recordCurrent("order.status.changed","order",order.toString(),Map.of("from",current.status.name(),"to",target.name()));
             return detail(tenant,order);
         }));
@@ -138,8 +142,8 @@ public class OrderManagementService {
     }
 
     private Current current(UUID tenant,UUID order,boolean lock) {
-        List<Current> rows=jdbc.query("SELECT status,fulfillment_method FROM orders WHERE tenant_id=? AND id=?"+(lock?" FOR UPDATE":""),
-                (r,n)->new Current(OrderStatus.valueOf(r.getString(1)),FulfillmentMethod.valueOf(r.getString(2))),tenant,order);
+        List<Current> rows=jdbc.query("SELECT status,fulfillment_method,customer_id FROM orders WHERE tenant_id=? AND id=?"+(lock?" FOR UPDATE":""),
+                (r,n)->new Current(OrderStatus.valueOf(r.getString(1)),FulfillmentMethod.valueOf(r.getString(2)),r.getObject(3,UUID.class)),tenant,order);
         if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Order not found."); return rows.getFirst();
     }
 
@@ -159,7 +163,7 @@ public class OrderManagementService {
     private UUID userId() { Authentication a=SecurityContextHolder.getContext().getAuthentication(); if(a==null||!(a.getPrincipal() instanceof Jwt jwt)) throw new AccessDeniedException("Authenticated user required."); try{return UUID.fromString(jwt.getSubject());}catch(IllegalArgumentException e){throw new AccessDeniedException("Authenticated user required.");} }
     private <T>T inContext(UUID user,UUID tenant,TenantActorScope scope,Supplier<T> action) { try(TenantContextHolder.Scope ignored=contexts.install(new TenantExecutionContext(user,tenant,scope))) { database.applyCurrent(); return action.get(); } }
     private static Base base(java.sql.ResultSet r) throws java.sql.SQLException { return new Base(r.getObject("tenant_id",UUID.class),r.getLong("version"),OrderStatus.valueOf(r.getString("status")).name(),r.getString("fulfillment_method"),r.getLong("subtotal_minor"),r.getTimestamp("created_at").toInstant(),r.getString("slug"),r.getString("display_name"),r.getString("method"),r.getString("payment_status"),r.getString("seller_upi_vpa"),r.getString("seller_payee_name")); }
-    private record Current(OrderStatus status,FulfillmentMethod fulfillment){}
+    private record Current(OrderStatus status,FulfillmentMethod fulfillment,UUID customer){}
     private record StockLine(UUID variant,int quantity){}
     private record Base(UUID tenant,long version,String status,String fulfillment,long total,java.time.Instant created,String slug,String name,String method,String paymentStatus,String vpa,String payee){}
 }

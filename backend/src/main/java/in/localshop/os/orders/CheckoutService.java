@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import in.localshop.os.audit.AuditEventService;
+import in.localshop.os.notifications.NotificationEventService;
 import in.localshop.os.identity.PermissionAuthorization;
 import in.localshop.os.tenancy.*;
 import org.springframework.dao.DuplicateKeyException;
@@ -33,11 +34,13 @@ public class CheckoutService {
     private final PermissionAuthorization permissions;
     private final AuditEventService audit;
     private final Clock clock;
+    private final NotificationEventService notificationEvents;
 
     public CheckoutService(JdbcTemplate jdbc, TenantContextHolder contexts, TenantDatabaseContext database,
-            PlatformTransactionManager manager, PermissionAuthorization permissions, AuditEventService audit, Clock clock) {
+            PlatformTransactionManager manager, PermissionAuthorization permissions, AuditEventService audit, Clock clock,
+            NotificationEventService notificationEvents) {
         this.jdbc=jdbc; this.contexts=contexts; this.database=database; this.tx=new TransactionTemplate(manager);
-        this.permissions=permissions; this.audit=audit; this.clock=clock;
+        this.permissions=permissions; this.audit=audit; this.clock=clock; this.notificationEvents=notificationEvents;
     }
 
     @PreAuthorize("@permissionAuthorization.hasGlobal(authentication, 'customer.orders.create')")
@@ -127,6 +130,7 @@ public class CheckoutService {
         jdbc.update("INSERT INTO order_status_history(id,tenant_id,order_id,status,actor_user_id,note,created_at) "
                 +"VALUES(?,?,?,'PENDING_SELLER_ACCEPTANCE',?, 'Order placed',?)",UUID.randomUUID(),cart.tenant,order,user,Timestamp.from(now));
         jdbc.update("UPDATE carts SET status='ORDERED',updated_at=? WHERE id=? AND customer_id=?",Timestamp.from(now),cart.id,user);
+        notificationEvents.orderPlaced(cart.tenant,order);
         audit.recordCurrent("checkout.order.created","order",order.toString(),Map.of("paymentMethod",req.paymentMethod().name(),"totalMinor",subtotal));
         return loadOrder(order);
     }

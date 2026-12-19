@@ -52,6 +52,8 @@ localshop:
       key-id: ${RAZORPAY_KEY_ID:}
       key-secret: ${RAZORPAY_KEY_SECRET:}
       webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  notifications:
+    device-token-key: ${DEVICE_TOKEN_ENCRYPTION_KEY:}
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}

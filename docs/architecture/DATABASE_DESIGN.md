@@ -128,3 +128,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 ## V20: Subscription payment attempts and webhook inbox
 
 `subscription_payment_attempts` ties each gateway or manual attempt to the tenant, subscription, and immutable invoice amount. Tenant/idempotency and provider reference constraints prevent duplicate local attempts. Manual reports need an externally checkable UTR/reference and remain pending until MFA-protected admin review. `webhook_events` stores only a signature-verified, minimized payload and unique provider event ID. System-scoped processing changes an invoice to paid and activates its subscription only for a captured Razorpay payment with exact amount/currency match; duplicate events are harmless. Failed and mismatched events remain inspectable by MFA-authorized admins.
+
+## V21: Notifications and device registrations
+
+`notifications` stores immutable in-app message content with a one-way read timestamp, scoped either to one user or one tenant inbox. Order placement, order status change, and subscription activation insert notification and `notification_outbox` rows in the same transaction as the source event. The outbox is idempotent and worker-only for delivery state; provider dispatch/retry processing is a follow-on. `device_tokens` stores SHA-256 lookup hashes and AES-GCM encrypted Expo tokens; customers can register/revoke their own Android/iOS devices under forced RLS.

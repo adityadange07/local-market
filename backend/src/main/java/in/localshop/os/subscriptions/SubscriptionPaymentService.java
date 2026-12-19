@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import in.localshop.os.audit.AuditEventService;
 import in.localshop.os.identity.PermissionAuthorization;
+import in.localshop.os.notifications.NotificationEventService;
 import in.localshop.os.tenancy.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
@@ -32,13 +33,15 @@ public class SubscriptionPaymentService {
     private final JdbcTemplate jdbc; private final TenantContextHolder contexts; private final TenantDatabaseContext database;
     private final TransactionTemplate tx; private final PermissionAuthorization permissions; private final AuditEventService audit;
     private final Clock clock; private final RazorpayGatewayClient razorpay; private final ObjectMapper mapper; private final String webhookSecret;
+    private final NotificationEventService notificationEvents;
 
     public SubscriptionPaymentService(JdbcTemplate jdbc,TenantContextHolder contexts,TenantDatabaseContext database,
             PlatformTransactionManager manager,PermissionAuthorization permissions,AuditEventService audit,Clock clock,
-            RazorpayGatewayClient razorpay,ObjectMapper mapper,@Value("${localshop.billing.razorpay.webhook-secret:}") String webhookSecret){
+            RazorpayGatewayClient razorpay,ObjectMapper mapper,NotificationEventService notificationEvents,
+            @Value("${localshop.billing.razorpay.webhook-secret:}") String webhookSecret){
         if(!webhookSecret.isBlank()&&webhookSecret.length()<32)throw new IllegalStateException("Razorpay webhook secret must contain at least 32 characters.");
         this.jdbc=jdbc;this.contexts=contexts;this.database=database;this.tx=new TransactionTemplate(manager);
-        this.permissions=permissions;this.audit=audit;this.clock=clock;this.razorpay=razorpay;this.mapper=mapper;this.webhookSecret=webhookSecret;
+        this.permissions=permissions;this.audit=audit;this.clock=clock;this.razorpay=razorpay;this.mapper=mapper;this.webhookSecret=webhookSecret;this.notificationEvents=notificationEvents;
     }
 
     public RazorpayOrderView createRazorpayOrder(UUID tenant,UUID invoice,String key){
@@ -172,6 +175,7 @@ public class SubscriptionPaymentService {
         if(paid!=1)throw conflict("Invoice is not open or has already been paid.");
         int active=jdbc.update("UPDATE subscriptions SET status='ACTIVE',updated_at=? WHERE tenant_id=? AND id=? AND status='PENDING_PAYMENT'",now,tenant,subscription);
         if(active!=1)throw conflict("Subscription is not awaiting payment.");
+        notificationEvents.subscriptionActivated(tenant,subscription);
     }
     private InvoiceData invoiceForPayment(UUID tenant,UUID invoice){
         List<InvoiceData> rows=jdbc.query("SELECT i.subscription_id,i.amount_minor,i.currency,i.status,s.status FROM subscription_invoices i JOIN subscriptions s ON s.id=i.subscription_id AND s.tenant_id=i.tenant_id WHERE i.tenant_id=? AND i.id=? FOR UPDATE OF i,s",

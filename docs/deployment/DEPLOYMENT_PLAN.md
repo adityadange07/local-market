@@ -22,6 +22,8 @@ Expose only required HTTPS (and tightly controlled SSH/admin access); firewall d
 
 For subscription billing, provision `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` through the secret manager. Configure the provider webhook to the exact HTTPS `/api/v1/subscriptions/webhooks/razorpay` endpoint for `payment.captured`, `payment.failed`, and `payment.authorized`; use test-mode credentials and secret in staging. Do not place these values in Compose files, repository environment files, or logs.
 
+Before enabling customer device registration, provision `DEVICE_TOKEN_ENCRYPTION_KEY` as Base64 encoding of 32 random bytes. Push delivery requires the follow-on outbox worker and Expo provider configuration; until then notifications remain available in-app and delivery rows remain queued.
+
 ## Data recovery and continuity
 
 Automate encrypted off-host backups, retention, and backup-failure alerting. Define RPO/RTO with the business before pilot; periodically restore into isolated staging and verify row counts, migrations, media references, and application startup. Document point-in-time recovery options based on chosen database hosting. Back up object storage separately. A backup that has not been restored is not accepted as proven.

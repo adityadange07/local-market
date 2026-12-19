@@ -17,9 +17,8 @@ public record TenantExecutionContext(UUID userId, UUID tenantId, TenantActorScop
             }
             case CUSTOMER -> {
                 Objects.requireNonNull(userId, "userId");
-                if (tenantId != null) {
-                    throw new IllegalArgumentException("Customer context is not bound to one shop tenant.");
-                }
+                // Checkout may need the cart's shop tenant for transaction-local RLS while the
+                // authenticated actor remains a customer. Customer ownership is still user-bound.
             }
             case IDENTITY_AUTHENTICATION -> {
                 if (tenantId != null) {

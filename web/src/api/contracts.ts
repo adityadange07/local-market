@@ -1,0 +1,141 @@
+export type OtpPurpose = 'SELLER_LOGIN' | 'SELLER_REGISTRATION';
+
+export interface TokenResponse {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: 'Bearer';
+  expiresIn: number;
+  refreshExpiresAt: string;
+}
+
+export interface OtpRequestResponse {
+  challengeId: string;
+  message: string;
+}
+
+export interface OtpVerifyResponse {
+  verified: boolean;
+  nextAction: string;
+  tokens: TokenResponse;
+  message: string;
+}
+
+export interface ShopApplication {
+  tenantId: string;
+  accountName: string;
+  storeName: string;
+  slug: string;
+  status: string;
+  createdAt: string;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+}
+
+export interface ShopApplicationList {
+  items: ShopApplication[];
+}
+
+export type OrderStatus =
+  | 'PENDING_SELLER_ACCEPTANCE'
+  | 'ACCEPTED'
+  | 'PREPARING'
+  | 'READY'
+  | 'OUT_FOR_DELIVERY'
+  | 'COMPLETED'
+  | 'REJECTED'
+  | 'CANCELLED';
+
+export interface OrderView {
+  id: string;
+  status: OrderStatus;
+  shopSlug: string;
+  shopName: string;
+  fulfillmentMethod: 'DELIVERY' | 'PICKUP';
+  paymentMethod: 'UPI_DIRECT' | 'COD';
+  paymentStatus: string;
+  subtotalMinor: number;
+  sellerUpiVpa: string | null;
+  sellerPayeeName: string | null;
+  deliveryAddress: string | null;
+  items: Array<{
+    variantId: string;
+    productName: string;
+    variantName: string;
+    quantity: number;
+    unitPriceMinor: number;
+    lineTotalMinor: number;
+  }>;
+  createdAt: string;
+}
+
+export interface OrderDetail {
+  order: OrderView;
+  version: number;
+  history: Array<{ status: OrderStatus; note: string | null; createdAt: string }>;
+}
+
+export interface OrderPage {
+  items: OrderDetail[];
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface SubscriptionPlan {
+  id: string;
+  code: string;
+  version: number;
+  name: string;
+  description: string | null;
+  billingInterval: 'MONTHLY' | 'ANNUAL';
+  priceMinor: number;
+  currency: string;
+  graceDays: number;
+  active: boolean;
+}
+
+export interface Subscription {
+  id: string;
+  tenantId: string;
+  planId: string;
+  planName: string;
+  status: string;
+  periodStart: string;
+  periodEnd: string;
+  gracePeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface SubscriptionInvoice {
+  id: string;
+  invoiceNumber: string;
+  planName: string;
+  billingInterval: 'MONTHLY' | 'ANNUAL';
+  periodStart: string;
+  periodEnd: string;
+  amountMinor: number;
+  currency: string;
+  status: 'OPEN' | 'PAID' | 'VOID';
+  issuedAt: string;
+  dueAt: string;
+  paidAt: string | null;
+}
+
+export interface PaymentAttempt {
+  id: string;
+  tenantId: string;
+  invoiceId: string;
+  method: string;
+  status: string;
+  amountMinor: number;
+  currency: string;
+  reference: string | null;
+  providerOrderId: string | null;
+  createdAt: string;
+}
+
+export interface ApiProblem {
+  code?: string;
+  message?: string;
+  traceId?: string;
+}

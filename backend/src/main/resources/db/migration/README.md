@@ -40,3 +40,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 22 — Notification delivery leases and receipts
 
 `V22__notification_delivery_leases_and_receipts.sql` adds expiring worker leases, bounded attempt states, terminal/no-device states, and Expo ticket receipt storage. System-scoped RLS grants let concurrent workers claim with `SKIP LOCKED`, resolve active users/devices, and deactivate provider-invalid tokens.
+
+# Version 23 — Single pending subscription payment attempt
+
+`V23__one_pending_payment_attempt_per_invoice.sql` permits at most one creating, pending, or authorized payment attempt per invoice. The seller API can read that attempt to resume checkout or show manual verification status.

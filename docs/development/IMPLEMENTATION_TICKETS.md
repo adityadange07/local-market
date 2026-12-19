@@ -305,3 +305,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Tests:** concurrent workers, provider timeout/rate limit, retry/dead-letter, invalid token, duplicate send, no plaintext token logs. **Acceptance criteria:** Delivery is retryable and idempotent, with terminal provider errors deactivating invalid devices. **Priority:** P1. **Estimated hours:** 20.
 
 **Implemented:** V22 adds expiring delivery leases, bounded retry/dead states, and Expo receipt records. The scheduled worker claims rows with `SKIP LOCKED`, decrypts tokens only at send time, batches Expo requests, retries transport/rate-limit failures with backoff, reconciles receipts, and deactivates unregistered devices. Delivery is at-least-once; clients receive the stable notification ID to deduplicate. Backend compile passed with tests skipped; automated provider/worker tests were not run.
+
+## LSOS-033 — Seller web foundation and operations workspace
+
+- **Epic:** Seller Web. **Description:** Create the React/TypeScript/Vite/Material UI seller application and connect seller authentication, shop onboarding, order operations, and subscription billing to existing APIs. **Business value:** Gives pilot shops one responsive workspace to manage orders and platform billing.
+- **Technical requirements:** Typed API DTOs; OTP login and refresh rotation; tab-scoped session storage; tenant selection from seller applications; server-enforced authorization; order queue pagination/filtering and optimistic status transitions; Razorpay checkout with server-created orders; payment attempt recovery.
+- **Affected modules:** `web/`, seller order and subscription APIs. **Database:** V23 enforces one creating/pending/authorized payment attempt per invoice. **API:** Seller applications, orders, subscription plans/current/invoices, payment attempt status, Razorpay order, and manual reference routes. **UI:** Login, onboarding, order queue/detail, billing.
+- **Implementation steps:** Initialize web shell and theme; add typed auth/API client; build onboarding and tenant selection; connect order queue and status transitions; add plans/invoices and payment recovery; document local setup.
+- **Dependencies:** LSOS-020, LSOS-028, LSOS-030.
+- **Tests:** Build/typecheck once dependencies are available; component tests for OTP/errors and order state; API integration for tenant switching and status transitions; payment retry, manual pending lock, and duplicate invoice attempt cases.
+- **Acceptance criteria:** A seller can authenticate, apply for a shop, select an owned shop, inspect and transition its orders, select a subscription, and continue a pending Razorpay checkout or see a pending manual report. Cross-tenant access remains denied by the API.
+- **Definition of Done:** UI and API contract documented, no secrets in the bundle, responsive loading/empty/error states, relevant checks pass.
+- **Priority:** P0. **Estimated hours:** 32.
+
+**Implemented:** Responsive seller workspace now includes OTP auth, shop onboarding/selection, order queue/detail/status history, subscription plans/invoices, and Razorpay/manual payment handling. V23 adds invoice-scoped pending-attempt uniqueness and a read endpoint; Razorpay resumes the existing provider order and manual reports remain pending until admin verification. Frontend dependencies were not installed and the web build was not run in this continuation.

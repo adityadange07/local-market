@@ -55,6 +55,13 @@ public class SubscriptionPaymentService {
                 if(old.orderId==null)throw conflict("Payment order creation is incomplete; contact support before retrying.");return old;
             }
             InvoiceData data=invoiceForPayment(tenant,invoice);
+            List<Intent> pending=jdbc.query("SELECT id,invoice_id,amount_minor,currency,status,provider_order_id FROM subscription_payment_attempts " +
+                    "WHERE tenant_id=? AND invoice_id=? AND method='RAZORPAY' AND status IN ('CREATING','PENDING','AUTHORIZED') FOR UPDATE",
+                    (r,n)->new Intent(r.getObject(1,UUID.class),r.getObject(2,UUID.class),r.getLong(3),r.getString(4),r.getString(5),r.getString(6)),tenant,invoice);
+            if(!pending.isEmpty()){
+                Intent current=pending.getFirst();if(current.orderId==null)throw conflict("Payment order creation is still in progress; retry shortly.");return current;
+            }
+            assertNoPendingAttempt(invoice);
             UUID id=UUID.randomUUID();Timestamp now=Timestamp.from(clock.instant());
             jdbc.update("INSERT INTO subscription_payment_attempts(id,tenant_id,subscription_id,invoice_id,method,status,amount_minor,currency,idempotency_key,submitted_by,created_at,updated_at) VALUES(?,?,?,?,'RAZORPAY','CREATING',?,?,?,?,?,?)",
                     id,tenant,data.subscription,invoice,data.amount,data.currency,key,actor,now,now);
@@ -82,10 +89,21 @@ public class SubscriptionPaymentService {
                     (r,n)->attempt(r),tenant,key);
             if(!prior.isEmpty()){if(!prior.getFirst().invoiceId().equals(invoice))throw conflict("Idempotency key was reused for another invoice.");return prior.getFirst();}
             InvoiceData data=invoiceForPayment(tenant,invoice);Timestamp now=Timestamp.from(clock.instant());UUID id=UUID.randomUUID();
+            assertNoPendingAttempt(invoice);
             jdbc.update("INSERT INTO subscription_payment_attempts(id,tenant_id,subscription_id,invoice_id,method,status,amount_minor,currency,idempotency_key,manual_reference,submitted_by,created_at,updated_at) VALUES(?,?,?,?,'MANUAL','PENDING',?,?,?,?,?,?,?)",
                     id,tenant,data.subscription,invoice,data.amount,data.currency,key,request.reference().trim(),actor,now,now);
             return new PaymentAttemptView(id,tenant,invoice,"MANUAL","PENDING",data.amount,data.currency,request.reference().trim(),null,now.toInstant());
         }));}catch(DuplicateKeyException e){throw conflict("This payment reference or idempotency key was already submitted.");}
+    }
+
+    public PaymentAttemptView currentAttempt(UUID tenant,UUID invoice){
+        requireTenant("tenant.subscriptions.read",tenant);UUID actor=userId();
+        return tx.execute(s->inContext(actor,tenant,TenantActorScope.SELLER,()->{
+            List<PaymentAttemptView> rows=jdbc.query("SELECT id,tenant_id,invoice_id,method,status,amount_minor,currency,manual_reference,provider_order_id,created_at FROM subscription_payment_attempts " +
+                    "WHERE tenant_id=? AND invoice_id=? AND status IN ('CREATING','PENDING','AUTHORIZED') ORDER BY created_at DESC LIMIT 1",
+                    (r,n)->attempt(r),tenant,invoice);
+            if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No pending payment attempt.");return rows.getFirst();
+        }));
     }
 
     public List<PaymentAttemptView> pendingManual(int limit){
@@ -182,6 +200,10 @@ public class SubscriptionPaymentService {
                 (r,n)->new InvoiceData(r.getObject(1,UUID.class),r.getLong(2),r.getString(3),r.getString(4),r.getString(5)),tenant,invoice);
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Invoice not found.");InvoiceData d=rows.getFirst();
         if(!d.status.equals("OPEN")||!d.subscriptionStatus.equals("PENDING_PAYMENT"))throw conflict("Invoice is not payable.");return d;
+    }
+    private void assertNoPendingAttempt(UUID invoice){
+        Integer count=jdbc.queryForObject("SELECT count(*) FROM subscription_payment_attempts WHERE invoice_id=? AND status IN ('CREATING','PENDING','AUTHORIZED')",Integer.class,invoice);
+        if(count!=null&&count>0)throw conflict("A payment attempt is already pending for this invoice.");
     }
     private InvoiceData invoiceForPaymentAdmin(UUID tenant,UUID invoice){
         List<InvoiceData> rows=jdbc.query("SELECT i.subscription_id,i.amount_minor,i.currency,i.status,s.status FROM subscription_invoices i JOIN subscriptions s ON s.id=i.subscription_id AND s.tenant_id=i.tenant_id WHERE i.tenant_id=? AND i.id=? FOR UPDATE OF i,s",

@@ -140,6 +140,7 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | POST | `/api/v1/admin/subscription-plans/{planId}/deactivate` | Deactivate plan version | MFA + `platform.plans.manage` |
 | GET | `/api/v1/admin/subscription-invoices?tenantId=&limit=` | Invoice list, limit 1–100 | MFA + `platform.invoices.read` |
 | POST | `/api/v1/subscriptions/tenants/{tenantId}/invoices/{invoiceId}/razorpay-order` | `Idempotency-Key` → `{attemptId,gatewayOrderId,keyId,amountMinor,currency}` | `tenant.subscriptions.manage`; gateway order is created server-side |
+| GET | `/api/v1/subscriptions/tenants/{tenantId}/invoices/{invoiceId}/payment-attempt` | Current `CREATING`, `PENDING`, or `AUTHORIZED` attempt | `tenant.subscriptions.read`; invoice owner only; 404 when none |
 | POST | `/api/v1/subscriptions/tenants/{tenantId}/invoices/{invoiceId}/manual-payment` | `{reference}` + `Idempotency-Key` → `PaymentAttemptView` | `tenant.subscriptions.manage`; pending report only |
 | POST | `/api/v1/subscriptions/webhooks/razorpay` | Raw body + Razorpay signature and event ID headers | Public ingress; HMAC signature required; deduplicated provider event |
 | GET | `/api/v1/admin/subscription-payments?limit=` | Pending manual `PaymentAttemptView[]` | MFA + `platform.subscription_payments.verify` |

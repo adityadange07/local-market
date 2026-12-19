@@ -454,3 +454,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 16.
 
 **Implemented:** The admin workspace now lists pending manual reports and failed gateway event metadata, and requires a reason to verify or reject a report. Webhook signatures and raw processing errors are not rendered.
+
+## LSOS-044 — Admin subscription invoice lookup
+
+- **Epic:** Admin Web and Subscription Billing. **Description:** Provide read-only platform invoice lookup with optional tenant and status filters. **Business value:** Helps support and reconciliation staff answer subscription billing questions without modifying financial records.
+- **Technical requirements:** Use the bounded admin invoice endpoint; optional UUID tenant filter; client status filters for OPEN/PAID/VOID; display invoice number, plan version context available in the DTO, amount, issue/due/paid times; no mutation actions.
+- **Affected modules:** Web admin/subscriptions. **Database/API:** Existing admin invoice endpoint only. **UI:** Filter form, status filter, invoice list, loading/empty/error states.
+- **Implementation steps:** Reuse invoice DTO; add tenant UUID validation; call bounded list; present money and dates; handle MFA expiry.
+- **Dependencies:** LSOS-029, LSOS-040. **Test cases:** Typecheck/build; invalid tenant UUID; empty/all/filter states; amount formatting; authorization expiry.
+- **Acceptance criteria:** Admin can find invoices for a tenant or review the latest bounded set without changing invoice/subscription state.
+- **Definition of Done:** API enforces permission and page limit; UI remains read-only; docs updated.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** The admin workspace now provides read-only invoice lookup with tenant UUID and status filters, INR formatting, and issue/due/paid timestamps.

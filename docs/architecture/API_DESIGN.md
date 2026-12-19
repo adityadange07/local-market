@@ -114,3 +114,12 @@ All discovery results require an approved tenant and published store; product re
 | GET | `/api/v1/marketplace/shops/{shopSlug}/products/{productSlug}/variants` | Active `PublicVariantView[]`, with current prices and no stock counts | Public |
 
 Address labels/recipient/address fields are validated; optional coordinates must be a valid pair. The first saved address becomes default, and updates serialize default changes. Cart additions require an approved/published shop and active published variant; quantities are 1–100. One active cart is allowed per customer and cannot mix shops (`409` until cleared). Item prices are current product/variant prices; checkout revalidation remains mandatory.
+
+## Checkout (LSOS-027)
+
+| Method | Path | Request / response | Access |
+|---|---|---|---|
+| PUT | `/api/v1/seller/tenants/{tenantId}/store/payment-settings` | `{upiVpa, payeeName}` → `StorePaymentSettingsView` | `tenant.store.manage` |
+| POST | `/api/v1/customer/checkout` | `CheckoutRequest` + `Idempotency-Key` header → `OrderView` | `customer.orders.create` |
+
+`CheckoutRequest` selects `DELIVERY` or `PICKUP`, a delivery address when required, and `UPI_DIRECT` or `COD`. Checkout rejects stale/unavailable cart items, changed prices are captured at the current price, enforces minimum order and delivery radius, and reserves stock atomically. UPI Direct responses include only the shop's configured VPA/payee; COD has no gateway charge. Both create a shop-side payment status and never route order funds through the platform. The same idempotency key/body returns the original order; reusing the key with different choices returns `409`.

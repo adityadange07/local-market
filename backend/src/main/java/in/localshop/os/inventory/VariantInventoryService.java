@@ -106,16 +106,19 @@ public class VariantInventoryService {
         }
         Instant now = clock.instant();
         return transactions.execute(status -> sellerContext(userId, tenantId, () -> {
-            List<Integer> quantities = jdbc.query("SELECT quantity_on_hand FROM inventory "
+            List<int[]> quantities = jdbc.query("SELECT quantity_on_hand, reserved_quantity FROM inventory "
                             + "WHERE tenant_id = ? AND product_variant_id = ? FOR UPDATE",
-                    (rs, row) -> rs.getInt(1), tenantId, variantId);
+                    (rs, row) -> new int[] {rs.getInt("quantity_on_hand"), rs.getInt("reserved_quantity")},
+                    tenantId, variantId);
             if (quantities.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Variant inventory not found.");
             }
-            int before = quantities.getFirst();
+            int before = quantities.getFirst()[0];
+            int reserved = quantities.getFirst()[1];
             long afterLong = (long) before + request.quantityDelta();
-            if (afterLong < 0) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock adjustment would make inventory negative.");
+            if (afterLong < reserved) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Stock adjustment cannot reduce inventory below quantities reserved by orders.");
             }
             if (afterLong > Integer.MAX_VALUE) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock quantity exceeds the supported limit.");
@@ -131,7 +134,7 @@ public class VariantInventoryService {
             audit.recordCurrent("inventory.stock.adjusted", "stock_movement", movementId.toString(),
                     Map.of("variantId", variantId.toString(), "delta", request.quantityDelta(),
                             "before", before, "after", after, "reason", request.reason().trim()));
-            return new InventoryView(variantId, after, now);
+            return new InventoryView(variantId, after, reserved, after - reserved, now);
         }));
     }
 
@@ -156,10 +159,12 @@ public class VariantInventoryService {
     }
 
     private InventoryView requireInventory(UUID tenantId, UUID variantId) {
-        List<InventoryView> values = jdbc.query("SELECT product_variant_id, quantity_on_hand, updated_at "
+        List<InventoryView> values = jdbc.query("SELECT product_variant_id, quantity_on_hand, reserved_quantity, updated_at "
                         + "FROM inventory WHERE tenant_id = ? AND product_variant_id = ?",
                 (rs, row) -> new InventoryView(rs.getObject("product_variant_id", UUID.class),
-                        rs.getInt("quantity_on_hand"), rs.getTimestamp("updated_at").toInstant()), tenantId, variantId);
+                        rs.getInt("quantity_on_hand"), rs.getInt("reserved_quantity"),
+                        rs.getInt("quantity_on_hand") - rs.getInt("reserved_quantity"),
+                        rs.getTimestamp("updated_at").toInstant()), tenantId, variantId);
         if (values.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Variant inventory not found.");
         }

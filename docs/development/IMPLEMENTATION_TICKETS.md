@@ -276,3 +276,7 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 # LSOS-026 status
 
 **Implemented:** V15 adds customer-owned soft-deletable addresses with optional coordinates and a unique active default, plus RLS-protected one-active-shop carts and cart items. V16 exposes active variants only for public products. Customer APIs manage addresses and a single-shop cart; quantities are bounded, tenant/product/variant ownership is enforced, shop switching returns `409`, prices are read live, and cart/address mutations serialize per customer. PostGIS integration coverage exercises address ownership/defaults, active variant discovery, cart price totals, quantity changes, single-shop enforcement, and clearing.
+
+# LSOS-027 status
+
+**Implemented:** V17 adds idempotent single-shop orders, immutable item/address snapshots, UPI Direct/COD records, initial status history, seller UPI settings, and stock reservations. Checkout revalidates shop/product/variant/price/fulfillment/address/minimum order, locks inventory rows, reserves all quantities, creates the order/payment/history records, and marks the cart ordered in one transaction. UPI instructions are shop-directed; database constraints prohibit platform collection. Reservation release on seller rejection/cancellation is part of LSOS-028.

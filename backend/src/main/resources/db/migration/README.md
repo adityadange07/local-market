@@ -16,3 +16,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Versions 15–16 — Customer addresses and carts
 
 `V15__customer_addresses_and_carts.sql` adds owner-scoped customer addresses, one active single-shop cart per customer, and cart items constrained to the cart tenant and product variant. `V16__public_product_variant_reads.sql` permits public/customer reads of active variants only when their product, store, and tenant are public. Both migrations force RLS and grant only the runtime operations required by the APIs.
+
+# Version 17 — Checkout and stock reservations
+
+`V17__checkout_orders_and_reservations.sql` adds seller UPI settings, immutable order snapshots, payment method records, initial status history, idempotency constraints, and inventory reservations. Checkout reserves stock under row locks in the same transaction that creates the order and moves the cart to `ORDERED`. Order payment records are constrained to UPI Direct or COD and cannot represent funds collected by the platform.

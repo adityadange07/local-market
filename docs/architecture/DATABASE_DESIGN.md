@@ -112,3 +112,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 ## V15–V16: Customer addresses and carts
 
 `customer_addresses` is user-owned rather than tenant-owned; it supports soft deletion, optional PostGIS location, and at most one active default address per customer. `carts` references one tenant/store and one customer; a partial unique index permits only one `ACTIVE` cart per customer. `cart_items` references variants through a tenant-composite FK and caps quantity at 100. Advisory transaction locks serialize per-customer cart/default-address mutations; RLS enforces the customer identity on every read/write. Prices are read from current product/variant records and recomputed for cart responses; checkout must revalidate prices, publication, address, and stock.
+
+## V17: Checkout orders and reservations
+
+`orders` records customer, shop, cart, idempotency key/fingerprint, lifecycle state, fulfillment, and INR totals. `order_items` and `order_address_snapshots` preserve product, variant, price, and delivery details at checkout. One `payment_records` row stores UPI Direct or COD instructions/status and enforces `platform_collected = false`. Initial status history is append-only. Inventory tracks `reserved_quantity`; checkout locks inventory rows in variant order and atomically reserves all requested units with order creation. Seller UPI VPAs are stored per shop and snapshotted into the direct-payment record. Cancellation/rejection release behavior is implemented with seller order transitions in LSOS-028.

@@ -389,3 +389,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 36.
 
 **Implemented:** Storefront variants can be added to the customer cart. Customer OTP login, customer addresses, cart quantity/removal, delivery/pickup and UPI Direct/COD selection, idempotent checkout, receipt, and order history/status views are connected to existing APIs. Customer order funds go directly to the shop. Frontend build was not run because dependencies are not installed.
+
+## LSOS-039 — Platform administrator OTP identity resolution
+
+- **Epic:** Admin Web and Identity. **Description:** Add a distinct OTP purpose for existing platform administrators. **Business value:** Provides an authentication boundary for platform operations without granting administrator access through customer or seller login.
+- **Technical requirements:** Admin OTP must not create identities; only active users with the global `PLATFORM_ADMIN` role qualify; successful OTP resolves to `ADMIN_MFA_REQUIRED`; existing OTP storage, expiry, rate limiting, and generic request response remain in force.
+- **Affected modules:** Backend identity and tests. **Database:** No schema change. **API:** Existing OTP request/verify accepts `ADMIN_LOGIN`. **UI:** Admin sign-in is a dependent ticket.
+- **Implementation steps:** Add purpose; enforce global admin role during verified identity resolution; add integration coverage for allowed admin, customer denial, and unknown user denial.
+- **Dependencies:** LSOS-014–018. **Test cases:** Existing-admin success; active non-admin denial; unknown-phone denial without account creation; other OTP purposes unchanged.
+- **Acceptance criteria:** Only a pre-provisioned global platform administrator can receive an admin session, and that session is explicitly marked as requiring MFA.
+- **Definition of Done:** Existing DTO validation and OTP abuse controls apply; role is resolved server-side; docs and regression coverage are updated.
+- **Priority:** P0. **Estimated hours:** 8.
+
+**Implemented:** `ADMIN_LOGIN` is a distinct OTP purpose. Identity resolution rejects unknown users and non-platform roles, checks the persisted global platform-admin grant, and marks successful admin authentication as requiring MFA. No migration or client-provided role is used.

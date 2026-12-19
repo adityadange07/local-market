@@ -4,5 +4,6 @@ package in.localshop.os.identity;
 public enum OtpPurpose {
     CUSTOMER_LOGIN,
     SELLER_LOGIN,
-    SELLER_REGISTRATION
+    SELLER_REGISTRATION,
+    ADMIN_LOGIN
 }

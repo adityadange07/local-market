@@ -379,6 +379,13 @@ class TenantRlsIntegrationTest {
                         + "WHERE ur.user_id = ? AND r.code = 'CUSTOMER'",
                 Long.class, resolvedUserId)).isEqualTo(1);
 
+        assertThat(accounts.resolveAfterVerifiedOtp("+15550000004", OtpPurpose.ADMIN_LOGIN).nextAction())
+                .isEqualTo("ADMIN_MFA_REQUIRED");
+        assertThrows(in.localshop.os.identity.IdentityAuthenticationRejectedException.class,
+                () -> accounts.resolveAfterVerifiedOtp("+15550000006", OtpPurpose.ADMIN_LOGIN));
+        assertThrows(in.localshop.os.identity.IdentityAuthenticationRejectedException.class,
+                () -> accounts.resolveAfterVerifiedOtp("+15550000099", OtpPurpose.ADMIN_LOGIN));
+
         assertThat(service.verify(challengeId, "+15550000006", OtpPurpose.CUSTOMER_LOGIN, deliveredCode.get()))
                 .isEqualTo(OtpVerificationResult.ALREADY_USED);
     }

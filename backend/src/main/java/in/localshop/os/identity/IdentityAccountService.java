@@ -42,7 +42,7 @@ public class IdentityAccountService {
         return transactionTemplate.execute(status -> {
             UserRow user = findByPhone(phoneE164, null);
             if (user == null) {
-                if (purpose == OtpPurpose.SELLER_LOGIN) {
+                if (purpose == OtpPurpose.SELLER_LOGIN || purpose == OtpPurpose.ADMIN_LOGIN) {
                     throw new IdentityAuthenticationRejectedException();
                 }
                 user = createVerifiedIdentity(phoneE164);
@@ -62,6 +62,12 @@ public class IdentityAccountService {
                 case SELLER_REGISTRATION -> hasActiveSellerMembership(user.id())
                         ? "SESSION_ISSUANCE"
                         : "SHOP_ONBOARDING";
+                case ADMIN_LOGIN -> {
+                    if (!hasGlobalPlatformAdminRole(user.id())) {
+                        throw new IdentityAuthenticationRejectedException();
+                    }
+                    yield "ADMIN_MFA_REQUIRED";
+                }
             };
             return new IdentityResolution(user.id(), nextAction);
         });
@@ -115,6 +121,19 @@ public class IdentityAccountService {
             databaseContext.applyCurrent();
             Long count = jdbcTemplate.queryForObject(
                     "SELECT count(*) FROM tenant_members WHERE user_id = ? AND status = 'ACTIVE'",
+                    Long.class, userId);
+            return count != null && count > 0;
+        }
+    }
+
+    private boolean hasGlobalPlatformAdminRole(UUID userId) {
+        TenantExecutionContext authentication = new TenantExecutionContext(
+                userId, null, TenantActorScope.IDENTITY_AUTHENTICATION);
+        try (TenantContextHolder.Scope ignored = contextHolder.install(authentication)) {
+            databaseContext.applyCurrent();
+            Long count = jdbcTemplate.queryForObject(
+                    "SELECT count(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id "
+                            + "WHERE ur.user_id = ? AND ur.role_scope = 'GLOBAL' AND r.code = 'PLATFORM_ADMIN'",
                     Long.class, userId);
             return count != null && count > 0;
         }

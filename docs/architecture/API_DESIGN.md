@@ -127,4 +127,19 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | GET | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}` | `OrderDetailView` | `tenant.orders.read`; order must belong to tenant |
 | POST | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}/transitions` | `{targetStatus, expectedVersion, note}` → `OrderDetailView` | `tenant.orders.manage`; stale version or invalid transition returns 409 |
 
+## Subscription billing (LSOS-029)
+
+| Method | Path | Request / response | Access |
+|---|---|---|---|
+| GET | `/api/v1/subscriptions/plans` | Active `SubscriptionPlanView[]` | Authenticated; active plans only |
+| GET | `/api/v1/subscriptions/tenants/{tenantId}/current` | `SubscriptionView` | `tenant.subscriptions.read`; tenant owner scope |
+| GET | `/api/v1/subscriptions/tenants/{tenantId}/invoices` | Latest 100 `SubscriptionInvoiceView[]` | `tenant.subscriptions.read`; tenant owner scope |
+| POST | `/api/v1/subscriptions/tenants/{tenantId}` | `{planId}` → `SubscriptionView` in `PENDING_PAYMENT` | `tenant.subscriptions.manage`; one pending/current subscription |
+| GET | `/api/v1/admin/subscription-plans` | All plan versions | MFA + `platform.plans.manage` |
+| POST | `/api/v1/admin/subscription-plans` | `SubscriptionPlanRequest` → new plan version | MFA + `platform.plans.manage` |
+| POST | `/api/v1/admin/subscription-plans/{planId}/deactivate` | Deactivate plan version | MFA + `platform.plans.manage` |
+| GET | `/api/v1/admin/subscription-invoices?tenantId=&limit=` | Invoice list, limit 1–100 | MFA + `platform.invoices.read` |
+
+Plan changes create a new version; old versions remain available for invoice and subscription history. Creating a subscription creates an open invoice but does not activate it; LSOS-030 will add verified payment processing.
+
 `CheckoutRequest` selects `DELIVERY` or `PICKUP`, a delivery address when required, and `UPI_DIRECT` or `COD`. Checkout rejects stale/unavailable cart items, changed prices are captured at the current price, enforces minimum order and delivery radius, and reserves stock atomically. UPI Direct responses include only the shop's configured VPA/payee; COD has no gateway charge. Both create a shop-side payment status and never route order funds through the platform. The same idempotency key/body returns the original order; reusing the key with different choices returns `409`.

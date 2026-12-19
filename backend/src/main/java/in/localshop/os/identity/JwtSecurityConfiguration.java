@@ -104,7 +104,8 @@ public class JwtSecurityConfiguration {
                                 "/api/v1/seller/tenants/*/products", "/api/v1/seller/tenants/*/products/**",
                                 "/api/v1/seller/tenants/*/variants/**",
                                 "/api/v1/seller/tenants/*/orders/**",
-                                "/api/v1/admin/shop-applications/**").authenticated()
+                                "/api/v1/admin/shop-applications/**", "/api/v1/admin/subscription-plans/**",
+                                "/api/v1/admin/subscription-invoices/**", "/api/v1/subscriptions/**").authenticated()
                         .requestMatchers("/api/v1/marketplace/shops/**", "/api/v1/marketplace/categories",
                                 "/api/v1/marketplace/products/search")
                         .permitAll()

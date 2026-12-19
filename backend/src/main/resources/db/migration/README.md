@@ -24,3 +24,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 18 — Seller order workflow
 
 `V18__seller_order_workflow.sql` adds optimistic order versions, permits append-only seller status history, indexes tenant order queues, and records fulfilled sales as stock movements. Rejection releases reserved stock; completion consumes both reserved and on-hand quantities.
+
+# Version 19 — Subscription plans and invoices
+
+`V19__subscription_plans_and_invoices.sql` adds versioned INR monthly/annual plans, one pending/current subscription per tenant, period and grace metadata, and immutable invoice snapshots with controlled OPEN-to-PAID/VOID state transitions. RLS separates tenant reads from MFA-authorized platform plan and invoice operations.

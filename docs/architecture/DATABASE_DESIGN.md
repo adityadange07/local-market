@@ -120,3 +120,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 ## V18: Seller order workflow
 
 `orders.version` supports compare-and-set transitions. Seller transitions append immutable `order_status_history` events. Rejection releases reservations without changing on-hand stock; completion consumes reservations and on-hand quantities and appends `SALE` stock movements. Valid transitions are pending → accepted/rejected, accepted → preparing, preparing → ready, delivery-ready → out-for-delivery, and pickup-ready/delivery → completed. Cancellation is not exposed in this release; customer cancellation policy remains open for product confirmation.
+
+## V19: Subscription plans and invoices
+
+`subscription_plans` stores immutable-by-version plan pricing (`code`, `version`, monthly/annual interval, INR minor units, grace days). `subscriptions` belongs to a tenant and plan version, tracks billing period and pending/active/past-due/grace/terminal state, with a partial unique index limiting each tenant to one pending/current subscription. `subscription_invoices` snapshots plan name, interval, amount, and period; snapshot fields cannot change or be deleted, while invoice state may move from OPEN to PAID or VOID. RLS permits tenant owners to create/read their own pending subscription and invoices; platform plan administration and invoice review require MFA-protected permissions.

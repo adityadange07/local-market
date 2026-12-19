@@ -402,3 +402,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 8.
 
 **Implemented:** `ADMIN_LOGIN` is a distinct OTP purpose. Identity resolution rejects unknown users and non-platform roles, checks the persisted global platform-admin grant, and marks successful admin authentication as requiring MFA. No migration or client-provided role is used.
+
+## LSOS-040 — Admin web authentication and MFA gate
+
+- **Epic:** Admin Web and Identity. **Description:** Add an admin-only sign-in route and require TOTP enrollment or step-up verification before exposing administration. **Business value:** Makes platform operations accessible through a dedicated, MFA-protected web entry point.
+- **Technical requirements:** `/admin` uses `ADMIN_LOGIN`; reject unexpected next actions; call existing MFA enrollment/verify APIs; keep the short-lived step-up access token in the current tab session; show one-time recovery codes once; do not store or log TOTP secrets beyond the active setup screen.
+- **Affected modules:** Web auth, session provider, admin route. **Database/API:** Existing OTP and admin MFA contracts only. **UI:** Admin sign-in, authenticator setup/verification, recovery code display.
+- **Implementation steps:** Add admin OTP mode to login; create admin route; implement enrollment and verification states; replace access token with step-up token; surface safe errors and sign-out.
+- **Dependencies:** LSOS-039 and LSOS-018. **Test cases:** Typecheck/build; admin purpose sent; enrollment and returning-admin verification; recovery codes displayed after enrollment; protected workspaces unavailable before step-up.
+- **Acceptance criteria:** The admin route cannot enter its ready state until the backend returns an MFA step-up token.
+- **Definition of Done:** Uses server-side permission enforcement; recovery codes are shown only after successful enrollment; responsive loading/error states and documentation are complete.
+- **Priority:** P0. **Estimated hours:** 16.
+
+**Implemented:** `/admin` now has a dedicated OTP login using `ADMIN_LOGIN`, then enrolls TOTP or verifies an existing authenticator. The step-up token replaces the current access token, and one-time recovery codes are shown after enrollment.

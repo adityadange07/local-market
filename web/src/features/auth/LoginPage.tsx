@@ -6,10 +6,10 @@ import { getDeviceId } from '../../api/device';
 import type { OtpPurpose, OtpRequestResponse, OtpVerifyResponse } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
 
-export function LoginPage() {
+export function LoginPage({ administrator = false }: { administrator?: boolean } = {}) {
   const auth = useAuth();
   const [phone, setPhone] = useState('+91');
-  const [purpose, setPurpose] = useState<OtpPurpose>('SELLER_LOGIN');
+  const [purpose, setPurpose] = useState<OtpPurpose>(administrator ? 'ADMIN_LOGIN' : 'SELLER_LOGIN');
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -41,6 +41,7 @@ export function LoginPage() {
         challengeId, phone: phone.trim(), purpose, code, deviceId: getDeviceId(),
       });
       if (!result.verified || !result.tokens?.accessToken) throw new Error('This code could not sign you in. Request a new code.');
+      if (administrator && result.nextAction !== 'ADMIN_MFA_REQUIRED') throw new Error('This account is not eligible for platform administration.');
       auth.setSession(result.tokens);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Code verification failed.');
@@ -67,7 +68,7 @@ export function LoginPage() {
                 }}>Local Shop OS</Typography>
                 <Typography variant="body2" sx={{
                   color: "text.secondary"
-                }}>Seller workspace · Nagpur</Typography>
+                }}>{administrator ? 'Platform administration' : 'Seller workspace · Nagpur'}</Typography>
               </Box>
             </Stack>
             <Box>
@@ -80,17 +81,17 @@ export function LoginPage() {
                   color: "text.secondary",
                   mt: 0.75
                 }}>
-                {challengeId ? `We sent a one-time code to ${phone}.` : 'Manage orders, shop details and billing from one place.'}
+                {challengeId ? `We sent a one-time code to ${phone}.` : administrator ? 'Sign in with your provisioned platform administrator number.' : 'Manage orders, shop details and billing from one place.'}
               </Typography>
             </Box>
             {error && <Alert severity="error">{error}</Alert>}
             {!challengeId ? (
               <Box component="form" onSubmit={requestCode}>
                 <Stack spacing={2.5}>
-                  <ToggleButtonGroup exclusive fullWidth value={purpose} onChange={(_, value: OtpPurpose | null) => value && setPurpose(value)} size="small">
+                  {!administrator && <ToggleButtonGroup exclusive fullWidth value={purpose} onChange={(_, value: OtpPurpose | null) => value && setPurpose(value)} size="small">
                     <ToggleButton value="SELLER_LOGIN">Sign in</ToggleButton>
                     <ToggleButton value="SELLER_REGISTRATION">New seller</ToggleButton>
-                  </ToggleButtonGroup>
+                  </ToggleButtonGroup>}
                   <TextField label="Mobile number" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required helperText="Use your registered number, including +91" slotProps={{
                     htmlInput: { maxLength: 16 }
                   }} />

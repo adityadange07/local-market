@@ -1,4 +1,4 @@
-export type OtpPurpose = 'CUSTOMER_LOGIN' | 'SELLER_LOGIN' | 'SELLER_REGISTRATION';
+export type OtpPurpose = 'CUSTOMER_LOGIN' | 'SELLER_LOGIN' | 'SELLER_REGISTRATION' | 'ADMIN_LOGIN';
 
 export interface TokenResponse {
   accessToken: string;

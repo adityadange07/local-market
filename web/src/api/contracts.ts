@@ -134,6 +134,60 @@ export interface PaymentAttempt {
   createdAt: string;
 }
 
+export interface Product {
+  id: string;
+  categoryId: string;
+  categoryName: string;
+  sku: string | null;
+  slug: string;
+  name: string;
+  description: string | null;
+  priceMinor: number;
+  compareAtPriceMinor: number | null;
+  currency: string;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  updatedAt: string;
+}
+
+export interface Category {
+  id: string;
+  parentId: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  sortOrder: number;
+}
+
+export interface ProductVariant {
+  id: string;
+  productId: string;
+  variantCode: string;
+  name: string;
+  sku: string | null;
+  priceMinor: number | null;
+  active: boolean;
+  updatedAt: string;
+}
+
+export interface Inventory {
+  variantId: string;
+  quantityOnHand: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  updatedAt: string;
+}
+
+export interface StockMovement {
+  id: string;
+  variantId: string;
+  type: string;
+  quantityDelta: number;
+  quantityBefore: number;
+  quantityAfter: number;
+  reason: string;
+  createdAt: string;
+}
+
 export interface ApiProblem {
   code?: string;
   message?: string;

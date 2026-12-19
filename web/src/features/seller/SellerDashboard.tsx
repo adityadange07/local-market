@@ -4,15 +4,17 @@ import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import { apiRequest } from '../../api/client';
 import type { ShopApplication, ShopApplicationList } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
 import { LoginPage } from '../auth/LoginPage';
 import { BillingPage } from './BillingPage';
+import { CatalogPage } from './CatalogPage';
 import { OnboardingPage } from './OnboardingPage';
 import { OrdersPage } from './OrdersPage';
 
-type WorkspaceView = 'orders' | 'billing';
+type WorkspaceView = 'orders' | 'catalog' | 'billing';
 const SELECTED_TENANT_KEY = 'localshop.web.tenant.v1';
 
 export function SellerDashboard() {
@@ -72,6 +74,9 @@ export function SellerDashboard() {
       <ListItemButton selected={view === 'orders'} onClick={() => { setView('orders'); setMobileOpen(false); }} sx={{ borderRadius: 2.5, mb: 0.5 }}>
         <ListItemIcon><ShoppingBagOutlinedIcon /></ListItemIcon><ListItemText primary="Orders" />
       </ListItemButton>
+      <ListItemButton selected={view === 'catalog'} onClick={() => { setView('catalog'); setMobileOpen(false); }} sx={{ borderRadius: 2.5, mb: 0.5 }}>
+        <ListItemIcon><Inventory2OutlinedIcon /></ListItemIcon><ListItemText primary="Catalogue & inventory" />
+      </ListItemButton>
       <ListItemButton selected={view === 'billing'} onClick={() => { setView('billing'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
         <ListItemIcon><ReceiptLongOutlinedIcon /></ListItemIcon><ListItemText primary="Subscription & billing" />
       </ListItemButton>
@@ -101,7 +106,7 @@ export function SellerDashboard() {
         {selected.status === 'PENDING_APPROVAL' ? 'Your shop application is under review. You can prepare your account while we review it.' : `Shop status: ${selected.status.replaceAll('_', ' ').toLowerCase()}.`}
       </Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
+      {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
     </Box>
   </Box>;
 }

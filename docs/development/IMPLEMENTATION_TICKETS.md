@@ -319,3 +319,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 32.
 
 **Implemented:** Responsive seller workspace now includes OTP auth, shop onboarding/selection, order queue/detail/status history, subscription plans/invoices, and Razorpay/manual payment handling. V23 adds invoice-scoped pending-attempt uniqueness and a read endpoint; Razorpay resumes the existing provider order and manual reports remain pending until admin verification. Frontend dependencies were not installed and the web build was not run in this continuation.
+
+## LSOS-034 — Seller catalogue and inventory workspace
+
+- **Epic:** Seller Web and Catalogue. **Description:** Connect the seller workspace to existing product, category, variant, and inventory APIs. **Business value:** Lets pilot shops maintain their own published product catalogue and stock.
+- **Technical requirements:** Tenant-scoped typed API integration; product draft create/edit/publish/archive; category selection; variant creation; stock adjustment reason and signed quantity delta; recent movement visibility; INR minor-unit conversion; loading, empty, and error states.
+- **Affected modules:** `web/` seller dashboard, catalogue and inventory APIs. **Database:** No change; uses V12–V13 schema. **API:** Existing seller products, category list, variant, inventory, adjustment, and stock-movement endpoints. **UI:** Catalogue table, product form, variant/inventory drawer.
+- **Implementation steps:** Add DTO contracts; build product list and form; wire publish/archive actions; add variant form; display available/reserved stock and recent movements; submit auditable quantity adjustments; add dashboard navigation.
+- **Dependencies:** LSOS-022, LSOS-023, LSOS-033.
+- **Tests:** Typecheck/build when dependencies are available; API integration for tenant scoping and product validation; UI cases for empty category/product lists, stock below reservations, and successful adjustments.
+- **Acceptance criteria:** A seller can create/edit a draft, publish or archive products, create a variant, inspect stock, and adjust stock with a reason; API permissions and database constraints remain authoritative.
+- **Definition of Done:** Typed contracts match backend DTOs, no JPA/API entity leakage, responsive error/loading/empty states, docs updated, relevant checks pass.
+- **Priority:** P0. **Estimated hours:** 24.
+
+**Implemented:** Seller navigation now includes a catalogue page for product CRUD lifecycle actions, category selection, variant creation, inventory levels, adjustment reason capture, and recent stock movements. The page uses existing tenant-scoped APIs and V12–V13 database constraints. Web dependencies are not installed; the frontend build was not run.

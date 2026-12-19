@@ -1,6 +1,6 @@
 # Local Shop OS — Seller Web
 
-React, TypeScript, Vite, and Material UI seller dashboard. The first vertical slice supports seller OTP login, shop application selection/onboarding, order queue/status transitions, and subscription/invoice management.
+React, TypeScript, Vite, and Material UI seller dashboard. The initial vertical slices support seller OTP login, shop application selection/onboarding, product and inventory management, order queue/status transitions, and subscription/invoice management.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ Vite proxies `/api` to `http://localhost:8080`; set `VITE_API_PROXY_TARGET` to o
 ```text
 src/app/       providers and seller app shell
 src/api/       typed contracts and HTTP/auth client
-src/features/  auth, onboarding, orders, billing
+src/features/  auth, onboarding, catalogue/inventory, orders, billing
 src/shared/    shared loading/error/status components
 src/theme/     Material UI theme
 ```

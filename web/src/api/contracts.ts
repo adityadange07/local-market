@@ -188,6 +188,50 @@ export interface StockMovement {
   createdAt: string;
 }
 
+export interface StoreAddress {
+  addressLine1: string;
+  addressLine2: string | null;
+  landmark: string | null;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface StoreHour {
+  dayOfWeek: number;
+  opensAt: string | null;
+  closesAt: string | null;
+  closed: boolean;
+}
+
+export interface StoreFulfillment {
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+  deliveryRadiusMeters: number | null;
+  minimumOrderMinor: number;
+  timezone: string;
+}
+
+export interface SellerStore {
+  storeId: string;
+  displayName: string;
+  description: string | null;
+  slug: string;
+  status: string;
+  address: StoreAddress | null;
+  fulfillment: StoreFulfillment | null;
+  hours: StoreHour[];
+}
+
+export interface StorePaymentSettings {
+  upiVpa: string | null;
+  payeeName: string | null;
+  updatedAt: string | null;
+}
+
 export interface ApiProblem {
   code?: string;
   message?: string;

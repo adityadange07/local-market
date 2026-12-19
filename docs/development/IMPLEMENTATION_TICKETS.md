@@ -333,3 +333,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 24.
 
 **Implemented:** Seller navigation now includes a catalogue page for product CRUD lifecycle actions, category selection, variant creation, inventory levels, adjustment reason capture, and recent stock movements. The page uses existing tenant-scoped APIs and V12–V13 database constraints. Web dependencies are not installed; the frontend build was not run.
+
+## LSOS-035 — Seller store profile and fulfillment settings
+
+- **Epic:** Seller Web and Shop Operations. **Description:** Connect seller settings UI to the existing store profile, address, hours, fulfillment, payment settings, and publish APIs. **Business value:** Lets approved pilot shops complete public storefront and seller-managed fulfillment setup.
+- **Technical requirements:** Typed tenant-scoped DTOs; profile/slug validation; address and PostGIS coordinates; exactly seven ISO weekdays with same-day hours; IANA timezone; delivery radius and minimum-order validation; shop-controlled pickup/delivery; direct-to-shop UPI details; publish only after admin approval and required setup.
+- **Affected modules:** `web/` seller dashboard and shops APIs. **Database:** No change; uses V11 store tables. **API:** Existing store profile, address, fulfillment, hours, payment settings, and publish routes. **UI:** Store settings tabs for profile, address, fulfillment, opening hours, and UPI.
+- **Implementation steps:** Add store DTOs; build load/save flows per settings section; provide validation and feedback; gate publish on approval/completion and confirm before publication; add navigation and documentation.
+- **Dependencies:** LSOS-020, LSOS-021, LSOS-033.
+- **Tests:** Frontend typecheck/build when dependencies are available; API integration for slug collision, invalid coordinates/time windows/radius, unapproved publish, and incomplete publish; UI loading/validation/error cases.
+- **Acceptance criteria:** Seller can update each section, maintain exactly seven hours entries, configure seller-run delivery/pickup and UPI Direct, and publish an approved shop only after address, fulfillment, and hours are complete.
+- **Definition of Done:** Contracts match backend, tenant ownership remains server enforced, publish visibility is clearly confirmed, validation/error states and docs are complete.
+- **Priority:** P0. **Estimated hours:** 20.
+
+**Implemented:** Store settings now cover public profile, address/location, fulfillment, weekly hours, direct UPI details, and guarded shop publication using the existing seller APIs. Publishing is disabled until approval and required settings are complete and requires confirmation. Frontend dependencies remain uninstalled; web build was not run.

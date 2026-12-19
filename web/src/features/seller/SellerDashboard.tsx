@@ -5,6 +5,7 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { apiRequest } from '../../api/client';
 import type { ShopApplication, ShopApplicationList } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
@@ -13,8 +14,9 @@ import { BillingPage } from './BillingPage';
 import { CatalogPage } from './CatalogPage';
 import { OnboardingPage } from './OnboardingPage';
 import { OrdersPage } from './OrdersPage';
+import { StoreSettingsPage } from './StoreSettingsPage';
 
-type WorkspaceView = 'orders' | 'catalog' | 'billing';
+type WorkspaceView = 'orders' | 'catalog' | 'store' | 'billing';
 const SELECTED_TENANT_KEY = 'localshop.web.tenant.v1';
 
 export function SellerDashboard() {
@@ -77,6 +79,9 @@ export function SellerDashboard() {
       <ListItemButton selected={view === 'catalog'} onClick={() => { setView('catalog'); setMobileOpen(false); }} sx={{ borderRadius: 2.5, mb: 0.5 }}>
         <ListItemIcon><Inventory2OutlinedIcon /></ListItemIcon><ListItemText primary="Catalogue & inventory" />
       </ListItemButton>
+      <ListItemButton selected={view === 'store'} onClick={() => { setView('store'); setMobileOpen(false); }} sx={{ borderRadius: 2.5, mb: 0.5 }}>
+        <ListItemIcon><SettingsOutlinedIcon /></ListItemIcon><ListItemText primary="Store settings" />
+      </ListItemButton>
       <ListItemButton selected={view === 'billing'} onClick={() => { setView('billing'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
         <ListItemIcon><ReceiptLongOutlinedIcon /></ListItemIcon><ListItemText primary="Subscription & billing" />
       </ListItemButton>
@@ -106,7 +111,7 @@ export function SellerDashboard() {
         {selected.status === 'PENDING_APPROVAL' ? 'Your shop application is under review. You can prepare your account while we review it.' : `Shop status: ${selected.status.replaceAll('_', ' ').toLowerCase()}.`}
       </Alert>}
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
+      {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : view === 'store' ? <StoreSettingsPage tenantId={tenantId} shopApproved={selected.status === 'APPROVED'} /> : <BillingPage tenantId={tenantId} />}
     </Box>
   </Box>;
 }

@@ -151,6 +151,7 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | PUT | `/api/v1/admin/categories/{categoryId}` | `AdminCategoryRequest` → updated category | MFA + `platform.categories.manage`; active parent required; cycles rejected |
 | GET | `/api/v1/admin/audit-logs?beforeCreatedAt=&beforeId=&limit=` | Latest audit records, limit 1–100 | MFA + `platform.audit.read`; cursor fields supplied together |
 | GET | `/api/v1/admin/customers?phone=` | Exact normalized-phone match or latest 100 customers; numbers masked | MFA + `platform.customers.read` |
+| GET | `/api/v1/admin/analytics/summary` | Bounded operational counts and current Nagpur-day order totals | MFA + `platform.analytics.read` |
 
 Admin category payloads contain `parentId`, `name`, `slug`, `description`, `sortOrder`, and `active`. The server validates unique slug, nonnegative order, valid parent, and acyclic hierarchy. Category deactivation preserves existing product references.
 

@@ -506,3 +506,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Added a permission-gated customer lookup limited to CUSTOMER-role users, exact normalized phone matching, newest 100 results, and masked numbers. The admin screen exposes no address or order details.
+
+## LSOS-048 — Admin operations overview
+
+- **Epic:** Admin Web and Analytics. **Description:** Add a bounded operational summary for the Nagpur pilot. **Business value:** Helps operators monitor shop onboarding, customer activity, order flow, subscriptions, and payment exceptions.
+- **Technical requirements:** MFA + `platform.analytics.read`; use server-side aggregate SQL under platform-admin context; calculate “today” in `Asia/Kolkata`; report customer count, approved/pending shops, published products, orders/gross value placed today, live subscriptions, pending manual payments, and failed webhooks; avoid customer PII.
+- **Affected modules:** Backend admin/analytics, web admin. **Database:** No change. **API:** `GET /api/v1/admin/analytics/summary`. **UI:** Responsive metric cards with date and explicit gross order value wording.
+- **Implementation steps:** Add summary DTO/service/controller; apply permission and database context; add cards and refresh state; update API docs.
+- **Dependencies:** LSOS-020, 025, 027, 029, 030, 040. **Test cases:** Backend compile; web build; Nagpur day boundary; empty database; statuses counted correctly; no-MFA denial.
+- **Acceptance criteria:** Admin receives non-PII operational counts, and order value is clearly distinguished from platform subscription revenue.
+- **Definition of Done:** Aggregations are bounded and indexed, no public endpoint exposes totals, API and UI docs are updated.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Added a permission-gated summary for customer/shop/catalogue counts, Nagpur-day order totals, subscription counts, pending manual payments, and failed webhooks. The UI labels placed order value as gross shop sales and not platform revenue.

@@ -173,6 +173,19 @@ export interface AdminCustomer {
   createdAt: string;
 }
 
+export interface AdminAnalyticsSummary {
+  reportingDate: string;
+  customers: number;
+  approvedShops: number;
+  pendingApplications: number;
+  publishedProducts: number;
+  ordersToday: number;
+  orderValueTodayMinor: number;
+  liveSubscriptions: number;
+  pendingManualPayments: number;
+  failedWebhooks: number;
+}
+
 export interface Product {
   id: string;
   categoryId: string;

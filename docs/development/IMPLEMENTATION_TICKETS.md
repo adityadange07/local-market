@@ -441,3 +441,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 12.
 
 **Implemented:** Admin can list plan versions, create monthly/annual versions using INR to minor-unit conversion, and deactivate plans with confirmation. The existing API keeps prior subscription snapshots intact.
+
+## LSOS-043 — Admin subscription payment and webhook review
+
+- **Epic:** Admin Web and Subscription Billing. **Description:** Let admins review pending manual subscription payment reports and inspect failed gateway event metadata. **Business value:** Supports reliable offline reconciliation and operational visibility into payment delivery failures.
+- **Technical requirements:** Read bounded queues; verify/reject manual reports with an 8–240 character reason; never activate from UI redirect state; avoid displaying webhook signatures or raw processing errors; handle stale decisions and MFA expiry.
+- **Affected modules:** Web admin/subscriptions. **Database/API:** Existing admin payment and webhook event APIs. **UI:** Pending report queue, decision dialog, failed event metadata list.
+- **Implementation steps:** Add typed DTO; fetch pending attempts and failed events; require reasoned confirmation; show safe event metadata; refresh after resolution.
+- **Dependencies:** LSOS-030, LSOS-040. **Test cases:** Typecheck/build; no pending reports; verify/reject transitions; invalid reason; webhook event display redaction; stale state; step-up expiry.
+- **Acceptance criteria:** Admin can explicitly verify or reject an offline report; only the backend records a verified payment, and failed webhook event status is visible without raw secrets.
+- **Definition of Done:** Audit and signature handling remain server-side; UI exposes no customer order payment action; responsive states and docs are complete.
+- **Priority:** P0. **Estimated hours:** 16.
+
+**Implemented:** The admin workspace now lists pending manual reports and failed gateway event metadata, and requires a reason to verify or reject a report. Webhook signatures and raw processing errors are not rendered.

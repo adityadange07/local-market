@@ -143,6 +143,16 @@ export interface PaymentAttempt {
   createdAt: string;
 }
 
+export interface WebhookEvent {
+  id: string;
+  providerEventId: string;
+  eventType: string;
+  processingStatus: string;
+  processingError: string | null;
+  receivedAt: string;
+  processedAt: string | null;
+}
+
 export interface Product {
   id: string;
   categoryId: string;

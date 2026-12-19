@@ -519,3 +519,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Added a permission-gated summary for customer/shop/catalogue counts, Nagpur-day order totals, subscription counts, pending manual payments, and failed webhooks. The UI labels placed order value as gross shop sales and not platform revenue.
+
+## LSOS-049 — Customer support ticket data and APIs
+
+- **Epic:** Customer Support. **Description:** Add a minimal support request lifecycle linked optionally to a customer order. **Business value:** Provides a structured channel for pilot customer issues and auditable admin resolution.
+- **Technical requirements:** Customer can create/read own tickets; optional order must belong to customer and tenant is derived server-side; status is OPEN/IN_PROGRESS/RESOLVED/CLOSED; bounded list (50); admin read/manage require MFA permissions; status changes need an 8–1000 character note and audit event; terminal tickets require resolution metadata; no hard deletes.
+- **Affected modules:** Backend support, identity permissions, Flyway, RLS/audit. **Database:** V25 `support_tickets` and `customer.support.manage`. **API:** Customer create/list and admin list/status update. **UI:** Follow-on ticket.
+- **Implementation steps:** Add table/FKs/checks/indexes/RLS/grants; add DTO/service/controllers; validate order ownership, admin transitions and audit; add security route; document status/retention assumptions.
+- **Dependencies:** LSOS-017, 019, 027. **Test cases:** Backend compile; customer ownership and forged order denial; tenant RLS; bounded paging; invalid transition; note validation; audit and resolution fields.
+- **Acceptance criteria:** Customers can create a case linked only to their own order; admins/support roles with required MFA permission can move cases through the defined lifecycle; resolution is recorded.
+- **Definition of Done:** Status rules and retention assumption documented; all reads are scoped; no PII appears in logs; migration/API docs updated.
+- **Priority:** P1. **Estimated hours:** 20.
+
+**Implemented:** V25 adds forced-RLS support tickets with customer ownership and an optional server-derived order/tenant link. Added bounded customer/admin list APIs, order ownership validation, restricted status transitions with resolution notes, and transactional audit events. MVP assumes no attachments or message thread; ticket content is retained with account records pending an explicit retention policy.

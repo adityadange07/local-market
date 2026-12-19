@@ -152,6 +152,10 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | GET | `/api/v1/admin/audit-logs?beforeCreatedAt=&beforeId=&limit=` | Latest audit records, limit 1–100 | MFA + `platform.audit.read`; cursor fields supplied together |
 | GET | `/api/v1/admin/customers?phone=` | Exact normalized-phone match or latest 100 customers; numbers masked | MFA + `platform.customers.read` |
 | GET | `/api/v1/admin/analytics/summary` | Bounded operational counts and current Nagpur-day order totals | MFA + `platform.analytics.read` |
+| GET | `/api/v1/customer/support-tickets?limit=&offset=` | Own support tickets; limit 1–50 | `customer.support.manage` |
+| POST | `/api/v1/customer/support-tickets` | `{orderId?, subject, message}` → `OPEN` ticket | `customer.support.manage`; order must belong to caller |
+| GET | `/api/v1/admin/support-tickets?status=&limit=&offset=` | Bounded support queue | MFA + `platform.support.read` |
+| POST | `/api/v1/admin/support-tickets/{ticketId}/status` | `{status, note}` → updated ticket | MFA + `platform.support.manage`; valid state transition and audit |
 
 Admin category payloads contain `parentId`, `name`, `slug`, `description`, `sortOrder`, and `active`. The server validates unique slug, nonnegative order, valid parent, and acyclic hierarchy. Category deactivation preserves existing product references.
 

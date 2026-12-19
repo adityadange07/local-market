@@ -26,6 +26,7 @@ users ─< user_roles >─ roles ─< role_permissions >─ permissions
   ├─< orders ─< order_items; orders ─< order_status_history
   │      ├─< payment_records
   │      └─< reviews
+  ├─< support_tickets >─ optional order/tenant context
   ├─< device_tokens; users ─< notifications
   └─< audit_logs
 webhook_events are linked to gateway/payment context and deduplicated by provider event ID.
@@ -60,6 +61,7 @@ webhook_events are linked to gateway/payment context and deduplicated by provide
 | `inventory` | `tenant_id`, one row per stocked variant | unique tenant/variant; nonnegative quantity policy; tenant index |
 | `stock_movements` | `tenant_id`, inventory/variant, actor/reference | append-only; tenant/variant/time and reference indexes |
 | `customer_addresses` | `user_id` owner | user index; optional one default per user via partial unique index; coordinates if stored |
+| `support_tickets` | `customer_id`; optional composite `(tenant_id, order_id)` | owner/platform forced RLS; immutable request content; status and timestamps; bounded customer/status indexes |
 | `carts` | `user_id`, optional selected shop/tenant | unique active cart per user/shop policy; status/updated index |
 | `cart_items` | cart and product variant, owning shop tenant | unique cart/variant; quantity check; validate same shop/tenant at service and constraint design |
 | `orders` | Customer `user_id`, owning `tenant_id`, store FK | unique human order number; tenant/status/created, customer/created indexes; immutable shop ownership |

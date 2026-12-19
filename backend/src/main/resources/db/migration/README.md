@@ -48,3 +48,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 24 — Admin category management
 
 `V24__admin_category_management.sql` grants the least runtime privileges needed for MFA-authorized platform category create/update operations. Categories remain shared, global data; API validation protects parent hierarchy and public catalogue selection.
+
+# Version 25 — Customer support tickets
+
+`V25__customer_support_tickets.sql` adds owner-scoped customer requests with optional order/tenant references, a small status lifecycle, resolution notes, forced RLS, and bounded queue indexes. Customers can insert/read their own tickets; platform operations can review and update through permission-gated APIs.

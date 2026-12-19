@@ -153,6 +153,19 @@ export interface WebhookEvent {
   processedAt: string | null;
 }
 
+export interface AuditEvent {
+  id: string;
+  actorUserId: string;
+  tenantId: string | null;
+  actorScope: string;
+  actionCode: string;
+  objectType: string;
+  objectId: string;
+  correlationId: string | null;
+  changeSummary: string;
+  createdAt: string;
+}
+
 export interface Product {
   id: string;
   categoryId: string;

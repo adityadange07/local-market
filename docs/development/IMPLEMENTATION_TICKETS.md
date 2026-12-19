@@ -467,3 +467,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** The admin workspace now provides read-only invoice lookup with tenant UUID and status filters, INR formatting, and issue/due/paid timestamps.
+
+## LSOS-045 — Admin audit log API and viewer
+
+- **Epic:** Admin Web and Audit. **Description:** Expose the existing MFA-protected audit query as a bounded API and connect it to the admin workspace. **Business value:** Gives operators searchable evidence for sensitive platform changes.
+- **Technical requirements:** Cursor pagination by `(createdAt, id)`; page size at most 100; enforce `platform.audit.read` with a valid MFA step-up token; append-only data and server-redacted summaries; no filters that bypass authorization.
+- **Affected modules:** Backend audit/security, web admin. **Database:** No change. **API:** `GET /api/v1/admin/audit-logs?beforeCreatedAt=&beforeId=&limit=`. **UI:** Event list, redacted summary, load older.
+- **Implementation steps:** Add controller delegating to `AuditEventService`; permit authenticated routing while retaining service permission; add audit DTO; render newest-first and pass last row as next cursor.
+- **Dependencies:** LSOS-019, LSOS-040. **Test cases:** Backend compile; web build; bounded limit and partial cursor validation from service; unauthorized/no-MFA denial; pagination ordering.
+- **Acceptance criteria:** Only an MFA-verified admin with audit permission can load bounded recent events and continue with a stable cursor.
+- **Definition of Done:** Read-only, tenant scope and redaction maintained; secrets never displayed; error and empty states included; docs updated.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Added the bounded `/api/v1/admin/audit-logs` controller over the existing MFA-gated service and an admin viewer with cursor-based “load older” pagination and redacted summaries.

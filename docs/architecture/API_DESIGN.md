@@ -146,6 +146,12 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | GET | `/api/v1/admin/subscription-payments?limit=` | Pending manual `PaymentAttemptView[]` | MFA + `platform.subscription_payments.verify` |
 | POST | `/api/v1/admin/subscription-payments/{attemptId}/verify` | `{approved,reason}` → `PaymentAttemptView` | MFA + `platform.subscription_payments.verify`; approval requires amount/currency match |
 | GET | `/api/v1/admin/subscription-payments/webhook-events?status=&limit=` | Sanitized webhook processing records | MFA + `platform.subscription_payments.verify` |
+| GET | `/api/v1/admin/categories` | All shared categories, including inactive | MFA + `platform.categories.manage` |
+| POST | `/api/v1/admin/categories` | `AdminCategoryRequest` → created category | MFA + `platform.categories.manage` |
+| PUT | `/api/v1/admin/categories/{categoryId}` | `AdminCategoryRequest` → updated category | MFA + `platform.categories.manage`; active parent required; cycles rejected |
+| GET | `/api/v1/admin/audit-logs?beforeCreatedAt=&beforeId=&limit=` | Latest audit records, limit 1–100 | MFA + `platform.audit.read`; cursor fields supplied together |
+
+Admin category payloads contain `parentId`, `name`, `slug`, `description`, `sortOrder`, and `active`. The server validates unique slug, nonnegative order, valid parent, and acyclic hierarchy. Category deactivation preserves existing product references.
 
 ## Notifications and device registrations (LSOS-031)
 

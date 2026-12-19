@@ -190,6 +190,19 @@ export interface Category {
   sortOrder: number;
 }
 
+export interface AdminCategory extends Category {
+  active: boolean;
+}
+
+export interface AdminCategoryRequest {
+  parentId: string | null;
+  name: string;
+  slug: string;
+  description: string | null;
+  sortOrder: number;
+  active: boolean;
+}
+
 export interface ProductVariant {
   id: string;
   productId: string;

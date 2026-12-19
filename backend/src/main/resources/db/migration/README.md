@@ -44,3 +44,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 23 — Single pending subscription payment attempt
 
 `V23__one_pending_payment_attempt_per_invoice.sql` permits at most one creating, pending, or authorized payment attempt per invoice. The seller API can read that attempt to resume checkout or show manual verification status.
+
+# Version 24 — Admin category management
+
+`V24__admin_category_management.sql` grants the least runtime privileges needed for MFA-authorized platform category create/update operations. Categories remain shared, global data; API validation protects parent hierarchy and public catalogue selection.

@@ -480,3 +480,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Added the bounded `/api/v1/admin/audit-logs` controller over the existing MFA-gated service and an admin viewer with cursor-based “load older” pagination and redacted summaries.
+
+## LSOS-046 — Admin marketplace category management
+
+- **Epic:** Admin Web and Catalogue. **Description:** Add platform management for the shared category hierarchy. **Business value:** Keeps seller and customer discovery taxonomy relevant while retaining product references safely.
+- **Technical requirements:** MFA + `platform.categories.manage`; list active/inactive; create/update name, unique slug, optional active parent, description, sort order and active state; reject self/cyclic/inactive parents; do not hard-delete; audit every mutation; grant runtime only select/insert/update.
+- **Affected modules:** Backend catalogue/security/audit, Flyway, web admin. **Database:** V24 category write grants only. **API:** Admin list/create/update. **UI:** Category tree list, create/edit, activate/deactivate confirmation.
+- **Implementation steps:** Add DTO and service/controller; validate parent and cycles; add transactional audit events; migrate runtime privileges; add admin category screen and route.
+- **Dependencies:** LSOS-022, LSOS-019, LSOS-040. **Test cases:** Backend compile; web build; duplicate slug; inactive/missing parent; cycle rejection; category changes audited; existing products retained on deactivation.
+- **Acceptance criteria:** MFA-verified admins can maintain the category tree; sellers can assign active categories; products keep valid references when a category is deactivated.
+- **Definition of Done:** No hard delete; API permission and database privileges are least-privilege; migration and API docs updated.
+- **Priority:** P1. **Estimated hours:** 20.
+
+**Implemented:** V24 grants runtime category insert/update. Added permission-gated admin list/create/update APIs with uniqueness, parent activity, and recursive cycle checks plus transactional audit events. The admin UI supports category create/edit and confirmed activation/deactivation without deletion.

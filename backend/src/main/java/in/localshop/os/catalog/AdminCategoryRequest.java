@@ -1,0 +1,15 @@
+package in.localshop.os.catalog;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import java.util.UUID;
+
+public record AdminCategoryRequest(
+        UUID parentId,
+        @NotBlank @Size(max = 100) String name,
+        @NotBlank @Size(max = 100) @Pattern(regexp = "^[a-z0-9]+(-[a-z0-9]+)*$") String slug,
+        @Size(max = 500) String description,
+        @Min(0) int sortOrder,
+        boolean active) { }

@@ -124,3 +124,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 ## V19: Subscription plans and invoices
 
 `subscription_plans` stores immutable-by-version plan pricing (`code`, `version`, monthly/annual interval, INR minor units, grace days). `subscriptions` belongs to a tenant and plan version, tracks billing period and pending/active/past-due/grace/terminal state, with a partial unique index limiting each tenant to one pending/current subscription. `subscription_invoices` snapshots plan name, interval, amount, and period; snapshot fields cannot change or be deleted, while invoice state may move from OPEN to PAID or VOID. RLS permits tenant owners to create/read their own pending subscription and invoices; platform plan administration and invoice review require MFA-protected permissions.
+
+## V20: Subscription payment attempts and webhook inbox
+
+`subscription_payment_attempts` ties each gateway or manual attempt to the tenant, subscription, and immutable invoice amount. Tenant/idempotency and provider reference constraints prevent duplicate local attempts. Manual reports need an externally checkable UTR/reference and remain pending until MFA-protected admin review. `webhook_events` stores only a signature-verified, minimized payload and unique provider event ID. System-scoped processing changes an invoice to paid and activates its subscription only for a captured Razorpay payment with exact amount/currency match; duplicate events are harmless. Failed and mismatched events remain inspectable by MFA-authorized admins.

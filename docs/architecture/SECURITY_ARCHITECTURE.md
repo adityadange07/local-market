@@ -37,7 +37,7 @@ Validate and normalize all input; use parameterized persistence queries; bound s
 
 ## OTP, uploads, and webhooks
 
-OTP endpoints are rate-limited and monitored; lockout behavior avoids easy denial-of-service and is tuned with abuse data. Uploads enforce allowlisted MIME/signature, dimensions/size, generated object keys, authorization, and malware scanning where available; never trust filename/extension. Razorpay webhook signatures are verified over raw body before event acceptance; deduplicate provider event ID, store processing state, make transitions idempotent, and reconcile failed processing. Never activate subscriptions from a client redirect.
+OTP endpoints are rate-limited and monitored; lockout behavior avoids easy denial-of-service and is tuned with abuse data. Uploads enforce allowlisted MIME/signature, dimensions/size, generated object keys, authorization, and malware scanning where available; never trust filename/extension. LSOS-030 verifies Razorpay HMAC-SHA256 signatures over the raw body with constant-time comparison before persistence, deduplicates provider event IDs, and stores a minimized payload. Only captured events matching the server-created order, invoice amount, and currency can activate a subscription; admin-reviewed manual transfers require MFA, an external reference, a reason, and audit record. Never activate subscriptions from a client redirect or an authorization-only event. Store `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and a high-entropy `RAZORPAY_WEBHOOK_SECRET` in the deployment secret manager and use test credentials in staging.
 
 ## Audit, monitoring, and response
 

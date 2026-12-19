@@ -47,6 +47,11 @@ localshop:
       refresh-session-ttl: ${JWT_REFRESH_SESSION_TTL:30d}
     mfa:
       encryption-key: ${MFA_ENCRYPTION_KEY}
+  billing:
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
 springdoc:
   api-docs:
     enabled: ${OPENAPI_ENABLED:false}

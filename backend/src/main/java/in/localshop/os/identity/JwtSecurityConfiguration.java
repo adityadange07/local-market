@@ -93,7 +93,8 @@ public class JwtSecurityConfiguration {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/v1/auth/otp/**", "/api/v1/auth/tokens/refresh",
+                        .requestMatchers("/api/v1/subscriptions/webhooks/razorpay",
+                                "/api/v1/auth/otp/**", "/api/v1/auth/tokens/refresh",
                                 "/api/v1/auth/tokens/revoke",
                                 "/actuator/health", "/actuator/health/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
@@ -105,7 +106,8 @@ public class JwtSecurityConfiguration {
                                 "/api/v1/seller/tenants/*/variants/**",
                                 "/api/v1/seller/tenants/*/orders/**",
                                 "/api/v1/admin/shop-applications/**", "/api/v1/admin/subscription-plans/**",
-                                "/api/v1/admin/subscription-invoices/**", "/api/v1/subscriptions/**").authenticated()
+                                "/api/v1/admin/subscription-invoices/**", "/api/v1/admin/subscription-payments/**",
+                                "/api/v1/subscriptions/**").authenticated()
                         .requestMatchers("/api/v1/marketplace/shops/**", "/api/v1/marketplace/categories",
                                 "/api/v1/marketplace/products/search")
                         .permitAll()

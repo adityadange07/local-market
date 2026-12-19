@@ -139,7 +139,13 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | POST | `/api/v1/admin/subscription-plans` | `SubscriptionPlanRequest` → new plan version | MFA + `platform.plans.manage` |
 | POST | `/api/v1/admin/subscription-plans/{planId}/deactivate` | Deactivate plan version | MFA + `platform.plans.manage` |
 | GET | `/api/v1/admin/subscription-invoices?tenantId=&limit=` | Invoice list, limit 1–100 | MFA + `platform.invoices.read` |
+| POST | `/api/v1/subscriptions/tenants/{tenantId}/invoices/{invoiceId}/razorpay-order` | `Idempotency-Key` → `{attemptId,gatewayOrderId,keyId,amountMinor,currency}` | `tenant.subscriptions.manage`; gateway order is created server-side |
+| POST | `/api/v1/subscriptions/tenants/{tenantId}/invoices/{invoiceId}/manual-payment` | `{reference}` + `Idempotency-Key` → `PaymentAttemptView` | `tenant.subscriptions.manage`; pending report only |
+| POST | `/api/v1/subscriptions/webhooks/razorpay` | Raw body + Razorpay signature and event ID headers | Public ingress; HMAC signature required; deduplicated provider event |
+| GET | `/api/v1/admin/subscription-payments?limit=` | Pending manual `PaymentAttemptView[]` | MFA + `platform.subscription_payments.verify` |
+| POST | `/api/v1/admin/subscription-payments/{attemptId}/verify` | `{approved,reason}` → `PaymentAttemptView` | MFA + `platform.subscription_payments.verify`; approval requires amount/currency match |
+| GET | `/api/v1/admin/subscription-payments/webhook-events?status=&limit=` | Sanitized webhook processing records | MFA + `platform.subscription_payments.verify` |
 
-Plan changes create a new version; old versions remain available for invoice and subscription history. Creating a subscription creates an open invoice but does not activate it; LSOS-030 will add verified payment processing.
+Plan changes create a new version; old versions remain available for invoice and subscription history. Creating a subscription creates an open invoice but does not activate it. A signed `payment.captured` event or an MFA-authorized manual approval activates it; redirects and `payment.authorized` events do not.
 
 `CheckoutRequest` selects `DELIVERY` or `PICKUP`, a delivery address when required, and `UPI_DIRECT` or `COD`. Checkout rejects stale/unavailable cart items, changed prices are captured at the current price, enforces minimum order and delivery radius, and reserves stock atomically. UPI Direct responses include only the shop's configured VPA/payee; COD has no gateway charge. Both create a shop-side payment status and never route order funds through the platform. The same idempotency key/body returns the original order; reusing the key with different choices returns `409`.

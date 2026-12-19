@@ -28,3 +28,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 19 — Subscription plans and invoices
 
 `V19__subscription_plans_and_invoices.sql` adds versioned INR monthly/annual plans, one pending/current subscription per tenant, period and grace metadata, and immutable invoice snapshots with controlled OPEN-to-PAID/VOID state transitions. RLS separates tenant reads from MFA-authorized platform plan and invoice operations.
+
+# Version 20 — Subscription payment attempts and webhooks
+
+`V20__subscription_payment_attempts_and_webhooks.sql` adds idempotent Razorpay/manual attempts and a signature-verified provider event inbox. Tenant RLS permits sellers to initiate attempts and review only their shop's records; platform MFA permissions gate manual verification and webhook diagnostics; system scope processes verified gateway captures. Webhook payloads store only selected payment fields, never the raw request.

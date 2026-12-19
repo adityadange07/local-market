@@ -55,19 +55,31 @@ export function LoginPage() {
       <Card sx={{ width: 'min(100%, 440px)', borderRadius: 5 }}>
         <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
           <Stack spacing={3}>
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1.5} sx={{
+              alignItems: "center"
+            }}>
               <Box sx={{ width: 46, height: 46, display: 'grid', placeItems: 'center', borderRadius: 3, bgcolor: 'primary.main', color: 'white' }}>
                 <StorefrontOutlinedIcon />
               </Box>
               <Box>
-                <Typography variant="h5" fontWeight={800}>Local Shop OS</Typography>
-                <Typography variant="body2" color="text.secondary">Seller workspace · Nagpur</Typography>
+                <Typography variant="h5" sx={{
+                  fontWeight: 800
+                }}>Local Shop OS</Typography>
+                <Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>Seller workspace · Nagpur</Typography>
               </Box>
             </Stack>
             <Box>
               <Chip label={challengeId ? 'Step 2 of 2' : 'Secure sign in'} size="small" color="success" variant="outlined" sx={{ mb: 1 }} />
-              <Typography variant="h4" fontWeight={750}>{challengeId ? 'Enter your code' : 'Welcome back'}</Typography>
-              <Typography color="text.secondary" sx={{ mt: 0.75 }}>
+              <Typography variant="h4" sx={{
+                fontWeight: 750
+              }}>{challengeId ? 'Enter your code' : 'Welcome back'}</Typography>
+              <Typography
+                sx={{
+                  color: "text.secondary",
+                  mt: 0.75
+                }}>
                 {challengeId ? `We sent a one-time code to ${phone}.` : 'Manage orders, shop details and billing from one place.'}
               </Typography>
             </Box>
@@ -79,7 +91,9 @@ export function LoginPage() {
                     <ToggleButton value="SELLER_LOGIN">Sign in</ToggleButton>
                     <ToggleButton value="SELLER_REGISTRATION">New seller</ToggleButton>
                   </ToggleButtonGroup>
-                  <TextField label="Mobile number" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required inputProps={{ maxLength: 16 }} helperText="Use your registered number, including +91" />
+                  <TextField label="Mobile number" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required helperText="Use your registered number, including +91" slotProps={{
+                    htmlInput: { maxLength: 16 }
+                  }} />
                   <Button type="submit" variant="contained" size="large" disabled={busy || phone.trim().length < 10}>
                     {busy ? <CircularProgress size={22} color="inherit" /> : 'Send one-time code'}
                   </Button>
@@ -89,7 +103,9 @@ export function LoginPage() {
               <Box component="form" onSubmit={verifyCode}>
                 <Stack spacing={2.5}>
                   <TextField label="6-digit code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
-                    inputProps={{ inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 6, style: { letterSpacing: '0.35em', fontSize: '1.3rem' } }} required autoFocus />
+                    required autoFocus slotProps={{
+                    htmlInput: { inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 6, style: { letterSpacing: '0.35em', fontSize: '1.3rem' } }
+                  }} />
                   <Button type="submit" variant="contained" size="large" disabled={busy || code.length !== 6}>
                     {busy ? <CircularProgress size={22} color="inherit" /> : 'Verify and continue'}
                   </Button>
@@ -97,7 +113,12 @@ export function LoginPage() {
                 </Stack>
               </Box>
             )}
-            <Typography variant="caption" color="text.secondary" textAlign="center">
+            <Typography
+              variant="caption"
+              sx={{
+                color: "text.secondary",
+                textAlign: "center"
+              }}>
               By continuing, you confirm this number is yours and can receive sign-in codes.
             </Typography>
           </Stack>

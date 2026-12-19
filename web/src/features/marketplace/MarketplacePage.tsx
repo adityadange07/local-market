@@ -78,53 +78,112 @@ export function MarketplacePage() {
   const hasMore = offset + 20 < total;
   const title = tab === 'nearby' ? 'Shops near Nagpur' : tab === 'shops' ? 'Search shops' : 'Search products';
 
-  return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-    <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: { xs: 4, md: 6 } }}>
-      <Stack maxWidth={1180} mx="auto" spacing={2.5}>
-        <Stack direction="row" alignItems="center" spacing={1}><StorefrontOutlinedIcon /><Typography fontWeight={800}>Local Shop OS</Typography><Box sx={{ flex: 1 }} /><Button color="inherit" href="/customer/cart">Cart</Button><Button color="inherit" href="/customer/login">Customer sign in</Button><Button color="inherit" href="/seller">Seller sign in</Button></Stack>
-        <Typography variant="h3" fontWeight={800} sx={{ fontSize: { xs: 34, md: 48 }, maxWidth: 760 }}>Your neighborhood, at your fingertips.</Typography>
-        <Typography sx={{ opacity: 0.88 }}>Discover independent shops and products around Nagpur.</Typography>
-        <Stack component="form" onSubmit={(event) => void search(event)} direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ maxWidth: 760, p: 1, bgcolor: 'white', borderRadius: 3 }}>
-          <TextField fullWidth placeholder={tab === 'products' ? 'Search products' : 'Search shops'} value={query} onChange={(event) => setQuery(event.target.value)} inputProps={{ minLength: 2, maxLength: 100 }} sx={{ '& fieldset': { border: 0 } }} />
-          {tab === 'products' && <FormControl sx={{ minWidth: 180 }}><InputLabel id="category-label">Category</InputLabel><Select labelId="category-label" label="Category" value={category} onChange={(event) => setCategory(event.target.value)}><MenuItem value="">All categories</MenuItem>{categories.map((item) => <MenuItem key={item.id} value={item.slug}>{item.name}</MenuItem>)}</Select></FormControl>}
-          <Button type="submit" variant="contained" startIcon={<SearchRoundedIcon />} sx={{ px: 3 }}>Search</Button>
+  return (
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+      <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: { xs: 4, md: 6 } }}>
+        <Stack
+          spacing={2.5}
+          sx={{
+            maxWidth: 1180,
+            mx: "auto"
+          }}>
+          <Stack direction="row" spacing={1} sx={{
+            alignItems: "center"
+          }}><StorefrontOutlinedIcon /><Typography sx={{
+            fontWeight: 800
+          }}>Local Shop OS</Typography><Box sx={{ flex: 1 }} /><Button color="inherit" href="/customer/cart">Cart</Button><Button color="inherit" href="/customer/login">Customer sign in</Button><Button color="inherit" href="/seller">Seller sign in</Button></Stack>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: 34, md: 48 },
+              maxWidth: 760
+            }}>Your neighborhood, at your fingertips.</Typography>
+          <Typography sx={{ opacity: 0.88 }}>Discover independent shops and products around Nagpur.</Typography>
+          <Stack component="form" onSubmit={(event) => void search(event)} direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ maxWidth: 760, p: 1, bgcolor: 'white', borderRadius: 3 }}>
+            <TextField fullWidth placeholder={tab === 'products' ? 'Search products' : 'Search shops'} value={query} onChange={(event) => setQuery(event.target.value)} sx={{ '& fieldset': { border: 0 } }} slotProps={{
+              htmlInput: { minLength: 2, maxLength: 100 }
+            }} />
+            {tab === 'products' && <FormControl sx={{ minWidth: 180 }}><InputLabel id="category-label">Category</InputLabel><Select labelId="category-label" label="Category" value={category} onChange={(event) => setCategory(event.target.value)}><MenuItem value="">All categories</MenuItem>{categories.map((item) => <MenuItem key={item.id} value={item.slug}>{item.name}</MenuItem>)}</Select></FormControl>}
+            <Button type="submit" variant="contained" startIcon={<SearchRoundedIcon />} sx={{ px: 3 }}>Search</Button>
+          </Stack>
         </Stack>
-      </Stack>
-    </Box>
+      </Box>
 
-    <Box maxWidth={1180} mx="auto" px={2} py={4}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={2} sx={{ mb: 3 }}>
-        <Tabs value={tab} onChange={(_, value) => switchTab(value)} aria-label="Marketplace views"><Tab value="nearby" label="Nearby shops" /><Tab value="shops" label="Find a shop" /><Tab value="products" label="Find a product" /></Tabs>
-        {tab === 'nearby' && <Button startIcon={<PlaceOutlinedIcon />} onClick={useMyLocation}>Use my location</Button>}
-      </Stack>
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-      <Typography variant="h5" fontWeight={760} sx={{ mb: 2 }}>{title}</Typography>
-      {loading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 10 }}><CircularProgress /></Box> : tab === 'nearby'
-        ? <ShopGrid items={nearby.map((shop) => ({ storeId: shop.storeId, slug: shop.slug, name: shop.name, description: shop.description, locality: shop.locality, city: shop.city, postalCode: shop.postalCode, deliveryEnabled: shop.deliveryEnabled, pickupEnabled: shop.pickupEnabled, distanceMeters: shop.distanceMeters }))} />
-        : tab === 'shops' ? <ShopGrid items={shops} /> : <ProductGrid items={products} />}
-      {!loading && (tab === 'nearby' ? nearby.length === 0 : tab === 'shops' ? shops.length === 0 : products.length === 0) && <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 4 }}><Typography fontWeight={700}>{tab === 'nearby' && !error ? 'No shops found nearby yet' : query.length >= 2 ? 'No matches found' : 'Search to discover local businesses'}</Typography><Typography color="text.secondary" sx={{ mt: 0.5 }}>Try another search, category, or location.</Typography></Paper>}
-      {!loading && hasMore && <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}><Button variant="outlined" onClick={() => tab === 'nearby' ? void loadNearby(coordinates, true) : void search(undefined, true)} disabled={loadingMore}>{loadingMore ? <CircularProgress size={20} /> : 'Load more'}</Button></Box>}
+      <Box
+        sx={{
+          maxWidth: 1180,
+          mx: "auto",
+          px: 2,
+          py: 4
+        }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={2}
+          sx={{
+            justifyContent: "space-between",
+            alignItems: { sm: 'center' },
+            mb: 3
+          }}>
+          <Tabs value={tab} onChange={(_, value) => switchTab(value)} aria-label="Marketplace views"><Tab value="nearby" label="Nearby shops" /><Tab value="shops" label="Find a shop" /><Tab value="products" label="Find a product" /></Tabs>
+          {tab === 'nearby' && <Button startIcon={<PlaceOutlinedIcon />} onClick={useMyLocation}>Use my location</Button>}
+        </Stack>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography
+          variant="h5"
+          sx={{
+            fontWeight: 760,
+            mb: 2
+          }}>{title}</Typography>
+        {loading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 10 }}><CircularProgress /></Box> : tab === 'nearby'
+          ? <ShopGrid items={nearby.map((shop) => ({ storeId: shop.storeId, slug: shop.slug, name: shop.name, description: shop.description, locality: shop.locality, city: shop.city, postalCode: shop.postalCode, deliveryEnabled: shop.deliveryEnabled, pickupEnabled: shop.pickupEnabled, distanceMeters: shop.distanceMeters }))} />
+          : tab === 'shops' ? <ShopGrid items={shops} /> : <ProductGrid items={products} />}
+        {!loading && (tab === 'nearby' ? nearby.length === 0 : tab === 'shops' ? shops.length === 0 : products.length === 0) && <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 4 }}><Typography sx={{
+          fontWeight: 700
+        }}>{tab === 'nearby' && !error ? 'No shops found nearby yet' : query.length >= 2 ? 'No matches found' : 'Search to discover local businesses'}</Typography><Typography
+          sx={{
+            color: "text.secondary",
+            mt: 0.5
+          }}>Try another search, category, or location.</Typography></Paper>}
+        {!loading && hasMore && <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}><Button variant="outlined" onClick={() => tab === 'nearby' ? void loadNearby(coordinates, true) : void search(undefined, true)} disabled={loadingMore}>{loadingMore ? <CircularProgress size={20} /> : 'Load more'}</Button></Box>}
+      </Box>
     </Box>
-  </Box>;
+  );
 }
 
 type ShopCardModel = ShopSearchResult & { distanceMeters?: number };
 
 function ShopGrid({ items }: { items: ShopCardModel[] }) {
-  return <Grid container spacing={2}>{items.map((shop) => <Grid key={shop.storeId} size={{ xs: 12, sm: 6, md: 4 }}>
-    <Card sx={{ borderRadius: 4, height: '100%' }}><CardActionArea component="a" href={`/shop/${encodeURIComponent(shop.slug)}`} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
-      <Stack spacing={1.2}><Typography variant="h6" fontWeight={760}>{shop.name}</Typography><Typography variant="body2" color="text.secondary">{shop.locality}, {shop.city} {shop.postalCode}</Typography>{shop.description && <Typography variant="body2" sx={{ minHeight: 42 }}>{shop.description}</Typography>}
-        <Stack direction="row" spacing={0.7}>{shop.deliveryEnabled && <Chip size="small" label="Seller delivery" color="primary" variant="outlined" />}{shop.pickupEnabled && <Chip size="small" label="Pickup" variant="outlined" />}</Stack>
-        {shop.distanceMeters !== undefined && <Typography variant="caption" color="text.secondary">{shop.distanceMeters < 1000 ? `${Math.round(shop.distanceMeters)} m away` : `${(shop.distanceMeters / 1000).toFixed(1)} km away`}</Typography>}
-      </Stack>
-    </CardContent></CardActionArea></Card>
-  </Grid>)}</Grid>;
+  return (
+    <Grid container spacing={2}>{items.map((shop) => <Grid key={shop.storeId} size={{ xs: 12, sm: 6, md: 4 }}>
+      <Card sx={{ borderRadius: 4, height: '100%' }}><CardActionArea component="a" href={`/shop/${encodeURIComponent(shop.slug)}`} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
+        <Stack spacing={1.2}><Typography variant="h6" sx={{
+          fontWeight: 760
+        }}>{shop.name}</Typography><Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>{shop.locality}, {shop.city} {shop.postalCode}</Typography>{shop.description && <Typography variant="body2" sx={{ minHeight: 42 }}>{shop.description}</Typography>}
+          <Stack direction="row" spacing={0.7}>{shop.deliveryEnabled && <Chip size="small" label="Seller delivery" color="primary" variant="outlined" />}{shop.pickupEnabled && <Chip size="small" label="Pickup" variant="outlined" />}</Stack>
+          {shop.distanceMeters !== undefined && <Typography variant="caption" sx={{
+            color: "text.secondary"
+          }}>{shop.distanceMeters < 1000 ? `${Math.round(shop.distanceMeters)} m away` : `${(shop.distanceMeters / 1000).toFixed(1)} km away`}</Typography>}
+        </Stack>
+      </CardContent></CardActionArea></Card>
+    </Grid>)}</Grid>
+  );
 }
 
 function ProductGrid({ items }: { items: ProductSearchResult[] }) {
-  return <Grid container spacing={2}>{items.map((product) => <Grid key={product.productId} size={{ xs: 12, sm: 6, md: 4 }}>
-    <Card sx={{ borderRadius: 4, height: '100%' }}><CardActionArea component="a" href={`/shop/${encodeURIComponent(product.shopSlug)}?product=${encodeURIComponent(product.productSlug)}`} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
-      <Stack spacing={1}><Chip size="small" label={product.categoryName} sx={{ alignSelf: 'flex-start' }} /><Typography variant="h6" fontWeight={760}>{product.productName}</Typography><Typography fontWeight={750}>{money(product.priceMinor)}</Typography><Typography variant="body2" color="text.secondary">{product.shopName} · {product.city}</Typography></Stack>
-    </CardContent></CardActionArea></Card>
-  </Grid>)}</Grid>;
+  return (
+    <Grid container spacing={2}>{items.map((product) => <Grid key={product.productId} size={{ xs: 12, sm: 6, md: 4 }}>
+      <Card sx={{ borderRadius: 4, height: '100%' }}><CardActionArea component="a" href={`/shop/${encodeURIComponent(product.shopSlug)}?product=${encodeURIComponent(product.productSlug)}`} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
+        <Stack spacing={1}><Chip size="small" label={product.categoryName} sx={{ alignSelf: 'flex-start' }} /><Typography variant="h6" sx={{
+          fontWeight: 760
+        }}>{product.productName}</Typography><Typography sx={{
+          fontWeight: 750
+        }}>{money(product.priceMinor)}</Typography><Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>{product.shopName} · {product.city}</Typography></Stack>
+      </CardContent></CardActionArea></Card>
+    </Grid>)}</Grid>
+  );
 }

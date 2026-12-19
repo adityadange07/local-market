@@ -160,75 +160,180 @@ export function CatalogPage({ tenantId }: { tenantId: string }) {
     finally { setSaving(false); }
   }
 
-  return <Stack spacing={3}>
-    <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
-      <Box><Typography variant="h4" fontWeight={780}>Catalogue</Typography><Typography color="text.secondary" sx={{ mt: 0.5 }}>Manage products, variants, prices, and available stock.</Typography></Box>
-      <Stack direction="row" spacing={1}><IconButton aria-label="Refresh catalogue" onClick={() => void load()}><RefreshRoundedIcon /></IconButton><Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate}>Add product</Button></Stack>
+  return (
+    <Stack spacing={3}>
+      <Stack
+        direction={{ xs: 'column', sm: 'row' }}
+        spacing={2}
+        sx={{
+          alignItems: { sm: 'center' },
+          justifyContent: "space-between"
+        }}>
+        <Box><Typography variant="h4" sx={{
+          fontWeight: 780
+        }}>Catalogue</Typography><Typography
+          sx={{
+            color: "text.secondary",
+            mt: 0.5
+          }}>Manage products, variants, prices, and available stock.</Typography></Box>
+        <Stack direction="row" spacing={1}><IconButton aria-label="Refresh catalogue" onClick={() => void load()}><RefreshRoundedIcon /></IconButton><Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate}>Add product</Button></Stack>
+      </Stack>
+      {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Retry</Button>}>{error}</Alert>}
+      {notice && <Alert severity="success">{notice}</Alert>}
+      <TableContainer component={Paper} sx={{ borderRadius: 4 }}><Table>
+        <TableHead><TableRow><TableCell>Product</TableCell><TableCell>Category</TableCell><TableCell>Price</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
+        <TableBody>
+          {loading ? <TableRow><TableCell colSpan={5} align="center" sx={{ py: 7 }}><CircularProgress size={28} /></TableCell></TableRow>
+            : products.map((product) => <TableRow key={product.id} hover>
+              <TableCell><Button color="inherit" onClick={() => void loadVariants(product)} sx={{ p: 0, textAlign: 'left', textTransform: 'none', display: 'block' }}><Typography sx={{
+                fontWeight: 700
+              }}>{product.name}</Typography><Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>{product.slug}{product.sku ? ` · ${product.sku}` : ''}</Typography></Button></TableCell>
+              <TableCell>{product.categoryName}</TableCell><TableCell>{money(product.priceMinor)}</TableCell><TableCell><Chip size="small" label={product.status} color={product.status === 'PUBLISHED' ? 'success' : product.status === 'ARCHIVED' ? 'default' : 'warning'} /></TableCell>
+              <TableCell align="right"><Stack direction="row" sx={{
+                justifyContent: "flex-end"
+              }}><Button size="small" onClick={() => openEdit(product)} disabled={product.status === 'ARCHIVED'}>Edit</Button>{product.status === 'DRAFT' && <Button size="small" onClick={() => void changeProductState(product, 'publish')} disabled={saving}>Publish</Button>}{product.status !== 'ARCHIVED' && <Button size="small" color="error" onClick={() => void changeProductState(product, 'archive')} disabled={saving}>Archive</Button>}</Stack></TableCell>
+            </TableRow>)}
+          {!loading && products.length === 0 && <TableRow><TableCell colSpan={5} align="center" sx={{ py: 7 }}><Typography sx={{
+            fontWeight: 700
+          }}>No products yet</Typography><Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>Add your first product to start building the shop catalogue.</Typography></TableCell></TableRow>}
+        </TableBody>
+      </Table></TableContainer>
+
+      <Dialog open={productDialog} onClose={() => setProductDialog(false)} fullWidth maxWidth="sm"><Box component="form" onSubmit={saveProduct}>
+        <DialogTitle>{editingProduct ? 'Edit product' : 'Add product'}</DialogTitle>
+        <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
+          <TextField select required label="Category" value={productForm.categoryId} onChange={(event) => setProductForm({ ...productForm, categoryId: event.target.value })}>{categories.map((category) => <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>)}</TextField>
+          <TextField required label="Product name" value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value })} slotProps={{
+            htmlInput: { minLength: 2, maxLength: 180 }
+          }} />
+          <TextField required label="URL slug" helperText="Lowercase letters, numbers, and hyphens" value={productForm.slug} onChange={(event) => setProductForm({ ...productForm, slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} slotProps={{
+            htmlInput: { pattern: '[a-z0-9]+(-[a-z0-9]+)*', minLength: 2 }
+          }} />
+          <TextField label="SKU" value={productForm.sku} onChange={(event) => setProductForm({ ...productForm, sku: event.target.value.toUpperCase() })} slotProps={{
+            htmlInput: { maxLength: 64 }
+          }} />
+          <TextField required type="number" label="Price (₹)" value={productForm.price} onChange={(event) => setProductForm({ ...productForm, price: event.target.value })} slotProps={{
+            htmlInput: { min: 0.01, step: 0.01 }
+          }} />
+          <TextField type="number" label="Compare at (₹)" value={productForm.compareAt} onChange={(event) => setProductForm({ ...productForm, compareAt: event.target.value })} slotProps={{
+            htmlInput: { min: 0.01, step: 0.01 }
+          }} />
+          <TextField multiline minRows={3} label="Description" value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} slotProps={{
+            htmlInput: { maxLength: 4000 }
+          }} />
+        </Stack></DialogContent>
+        <DialogActions sx={{ p: 3, pt: 1 }}><Button onClick={() => setProductDialog(false)}>Cancel</Button><Button type="submit" variant="contained" disabled={saving || !categories.length}>{saving ? <CircularProgress size={20} /> : 'Save draft'}</Button></DialogActions>
+      </Box></Dialog>
+
+      <Drawer anchor="right" open={selected !== null} onClose={() => setSelected(null)} slotProps={{ paper: { sx: { width: { xs: '100%', sm: 600 }, p: 3 } } }}>
+        {selected && <Stack spacing={2.5}>
+          <Stack
+            direction="row"
+            sx={{
+              justifyContent: "space-between",
+              alignItems: "flex-start"
+            }}><Box><Typography variant="overline" sx={{
+            color: "primary.main"
+          }}>Product inventory</Typography><Typography variant="h5" sx={{
+            fontWeight: 760
+          }}>{selected.name}</Typography><Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>Stock adjustments are recorded in the movement history.</Typography></Box><IconButton aria-label="Close product details" onClick={() => setSelected(null)}><CloseRoundedIcon /></IconButton></Stack>
+          <Paper variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack spacing={1.5}>
+            <Stack
+              direction="row"
+              sx={{
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}><Box><Typography sx={{
+              fontWeight: 750
+            }}>Product images</Typography><Typography variant="caption" sx={{
+              color: "text.secondary"
+            }}>JPEG, PNG, or WebP · up to 5 MiB per image</Typography></Box>
+              <Button component="label" variant="outlined" disabled={saving || selected.status === 'ARCHIVED'}>Upload image<input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImage(event)} /></Button>
+            </Stack>
+            {images.length === 0 ? <Typography variant="body2" sx={{
+              color: "text.secondary"
+            }}>No images uploaded yet.</Typography> : <Stack spacing={1}>
+              {images.map((image) => <Stack
+                key={image.id}
+                direction="row"
+                spacing={1.5}
+                sx={{
+                  alignItems: "center",
+                  p: 1,
+                  bgcolor: 'background.default',
+                  borderRadius: 2
+                }}>
+                {image.scanStatus === 'CLEAN' && selected.status === 'PUBLISHED'
+                  ? <Box component="img" src={apiUrl(`/api/v1/marketplace/shops/${encodeURIComponent(shopSlug)}/products/${encodeURIComponent(selected.slug)}/images/${image.id}`)} alt={`${selected.name} product`} sx={{ width: 64, height: 64, borderRadius: 1.5, objectFit: 'cover' }} />
+                  : <Box sx={{ width: 64, height: 64, borderRadius: 1.5, bgcolor: 'divider', display: 'grid', placeItems: 'center' }}><Typography variant="caption">Image</Typography></Box>}
+                <Box sx={{ flex: 1 }}><Typography variant="body2" sx={{
+                  fontWeight: 650
+                }}>{image.contentType.replace('image/', '').toUpperCase()} · {(image.byteSize / 1024).toFixed(0)} KiB</Typography><Typography variant="caption" sx={{
+                  color: "text.secondary"
+                }}>Safety scan: {image.scanStatus.replaceAll('_', ' ').toLowerCase()}</Typography></Box>
+                <Button size="small" color="error" onClick={() => void deleteImage(image)} disabled={saving}>Delete</Button>
+              </Stack>)}
+            </Stack>}
+          </Stack></Paper>
+          <Button variant="outlined" startIcon={<AddRoundedIcon />} onClick={() => setVariantDialog(true)} disabled={selected.status === 'ARCHIVED'}>Add variant</Button>
+          {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 5 }}><CircularProgress /></Box> : variants.length === 0 ? <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}><Typography sx={{
+            fontWeight: 700
+          }}>No variants</Typography><Typography variant="body2" sx={{
+            color: "text.secondary"
+          }}>Add a variant before you can manage inventory.</Typography></Paper> : variants.map((variant) => {
+            const inventory = inventories[variant.id];
+            return (
+              <Paper key={variant.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack spacing={1.5}>
+                  <Stack direction="row" sx={{
+                    justifyContent: "space-between"
+                  }}><Box><Typography sx={{
+                    fontWeight: 750
+                  }}>{variant.name}</Typography><Typography variant="caption" sx={{
+                    color: "text.secondary"
+                  }}>{variant.variantCode}{variant.sku ? ` · ${variant.sku}` : ''}</Typography></Box><Typography sx={{
+                    fontWeight: 750
+                  }}>{money(variant.priceMinor ?? selected.priceMinor)}</Typography></Stack>
+                  {inventory && <Stack direction="row" spacing={2}><Typography variant="body2">On hand: <b>{inventory.quantityOnHand}</b></Typography><Typography variant="body2">Reserved: <b>{inventory.reservedQuantity}</b></Typography><Typography variant="body2">Available: <b>{inventory.availableQuantity}</b></Typography></Stack>}
+                  <Box component="form" onSubmit={(event: FormEvent) => void adjustStock(variant.id, event)}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField size="small" type="number" label="Quantity change (+ / −)" value={stockDeltas[variant.id] ?? ''} onChange={(event) => setStockDeltas((current) => ({ ...current, [variant.id]: event.target.value }))} required slotProps={{
+                    htmlInput: { step: 1 }
+                  }} /><TextField size="small" fullWidth label="Reason" value={stockReasons[variant.id] ?? ''} onChange={(event) => setStockReasons((current) => ({ ...current, [variant.id]: event.target.value }))} required slotProps={{
+                    htmlInput: { maxLength: 240 }
+                  }} /><Button type="submit" variant="contained" disabled={saving || !stockDeltas[variant.id] || Number(stockDeltas[variant.id]) === 0 || !stockReasons[variant.id]?.trim()}>Adjust</Button></Stack></Box>
+                  {(movements[variant.id] ?? []).length > 0 && <Box><Typography variant="caption" sx={{
+                    fontWeight: 700
+                  }}>Recent stock movements</Typography>{movements[variant.id].map((movement) => <Stack
+                    key={movement.id}
+                    direction="row"
+                    sx={{
+                      justifyContent: "space-between",
+                      mt: 0.5
+                    }}><Typography variant="caption">{movement.reason}</Typography><Typography variant="caption" color={movement.quantityDelta > 0 ? 'success.main' : 'text.secondary'}>{movement.quantityDelta > 0 ? '+' : ''}{movement.quantityDelta} · {new Date(movement.createdAt).toLocaleDateString('en-IN')}</Typography></Stack>)}</Box>}
+                </Stack></Paper>
+            );
+          })}
+        </Stack>}
+      </Drawer>
+
+      <Dialog open={variantDialog} onClose={() => setVariantDialog(false)} fullWidth maxWidth="xs"><Box component="form" onSubmit={saveVariant}><DialogTitle>Add product variant</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
+        <TextField required label="Variant code" helperText="Unique code, such as 1KG" value={variantForm.variantCode} onChange={(event) => setVariantForm({ ...variantForm, variantCode: event.target.value.toUpperCase() })} slotProps={{
+          htmlInput: { pattern: '[A-Z0-9][A-Z0-9._-]{0,63}', maxLength: 64 }
+        }} />
+        <TextField required label="Display name" value={variantForm.name} onChange={(event) => setVariantForm({ ...variantForm, name: event.target.value })} slotProps={{
+          htmlInput: { maxLength: 120 }
+        }} />
+        <TextField label="Variant SKU" value={variantForm.sku} onChange={(event) => setVariantForm({ ...variantForm, sku: event.target.value.toUpperCase() })} slotProps={{
+          htmlInput: { maxLength: 64 }
+        }} />
+        <TextField type="number" label="Override price (₹)" helperText="Leave blank to use product price" value={variantForm.price} onChange={(event) => setVariantForm({ ...variantForm, price: event.target.value })} slotProps={{
+          htmlInput: { min: 0.01, step: 0.01 }
+        }} />
+      </Stack></DialogContent><DialogActions sx={{ p: 3, pt: 1 }}><Button onClick={() => setVariantDialog(false)}>Cancel</Button><Button type="submit" variant="contained" disabled={saving}>{saving ? <CircularProgress size={20} /> : 'Add variant'}</Button></DialogActions></Box></Dialog>
     </Stack>
-    {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Retry</Button>}>{error}</Alert>}
-    {notice && <Alert severity="success">{notice}</Alert>}
-    <TableContainer component={Paper} sx={{ borderRadius: 4 }}><Table>
-      <TableHead><TableRow><TableCell>Product</TableCell><TableCell>Category</TableCell><TableCell>Price</TableCell><TableCell>Status</TableCell><TableCell align="right">Actions</TableCell></TableRow></TableHead>
-      <TableBody>
-        {loading ? <TableRow><TableCell colSpan={5} align="center" sx={{ py: 7 }}><CircularProgress size={28} /></TableCell></TableRow>
-          : products.map((product) => <TableRow key={product.id} hover>
-            <TableCell><Button color="inherit" onClick={() => void loadVariants(product)} sx={{ p: 0, textAlign: 'left', textTransform: 'none', display: 'block' }}><Typography fontWeight={700}>{product.name}</Typography><Typography variant="caption" color="text.secondary">{product.slug}{product.sku ? ` · ${product.sku}` : ''}</Typography></Button></TableCell>
-            <TableCell>{product.categoryName}</TableCell><TableCell>{money(product.priceMinor)}</TableCell><TableCell><Chip size="small" label={product.status} color={product.status === 'PUBLISHED' ? 'success' : product.status === 'ARCHIVED' ? 'default' : 'warning'} /></TableCell>
-            <TableCell align="right"><Stack direction="row" justifyContent="flex-end"><Button size="small" onClick={() => openEdit(product)} disabled={product.status === 'ARCHIVED'}>Edit</Button>{product.status === 'DRAFT' && <Button size="small" onClick={() => void changeProductState(product, 'publish')} disabled={saving}>Publish</Button>}{product.status !== 'ARCHIVED' && <Button size="small" color="error" onClick={() => void changeProductState(product, 'archive')} disabled={saving}>Archive</Button>}</Stack></TableCell>
-          </TableRow>)}
-        {!loading && products.length === 0 && <TableRow><TableCell colSpan={5} align="center" sx={{ py: 7 }}><Typography fontWeight={700}>No products yet</Typography><Typography variant="body2" color="text.secondary">Add your first product to start building the shop catalogue.</Typography></TableCell></TableRow>}
-      </TableBody>
-    </Table></TableContainer>
-
-    <Dialog open={productDialog} onClose={() => setProductDialog(false)} fullWidth maxWidth="sm"><Box component="form" onSubmit={saveProduct}>
-      <DialogTitle>{editingProduct ? 'Edit product' : 'Add product'}</DialogTitle>
-      <DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
-        <TextField select required label="Category" value={productForm.categoryId} onChange={(event) => setProductForm({ ...productForm, categoryId: event.target.value })}>{categories.map((category) => <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>)}</TextField>
-        <TextField required label="Product name" value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value })} inputProps={{ minLength: 2, maxLength: 180 }} />
-        <TextField required label="URL slug" helperText="Lowercase letters, numbers, and hyphens" value={productForm.slug} onChange={(event) => setProductForm({ ...productForm, slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })} inputProps={{ pattern: '[a-z0-9]+(-[a-z0-9]+)*', minLength: 2 }} />
-        <TextField label="SKU" value={productForm.sku} onChange={(event) => setProductForm({ ...productForm, sku: event.target.value.toUpperCase() })} inputProps={{ maxLength: 64 }} />
-        <TextField required type="number" label="Price (₹)" value={productForm.price} onChange={(event) => setProductForm({ ...productForm, price: event.target.value })} inputProps={{ min: 0.01, step: 0.01 }} />
-        <TextField type="number" label="Compare at (₹)" value={productForm.compareAt} onChange={(event) => setProductForm({ ...productForm, compareAt: event.target.value })} inputProps={{ min: 0.01, step: 0.01 }} />
-        <TextField multiline minRows={3} label="Description" value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} inputProps={{ maxLength: 4000 }} />
-      </Stack></DialogContent>
-      <DialogActions sx={{ p: 3, pt: 1 }}><Button onClick={() => setProductDialog(false)}>Cancel</Button><Button type="submit" variant="contained" disabled={saving || !categories.length}>{saving ? <CircularProgress size={20} /> : 'Save draft'}</Button></DialogActions>
-    </Box></Dialog>
-
-    <Drawer anchor="right" open={selected !== null} onClose={() => setSelected(null)} PaperProps={{ sx: { width: { xs: '100%', sm: 600 }, p: 3 } }}>
-      {selected && <Stack spacing={2.5}>
-        <Stack direction="row" justifyContent="space-between" alignItems="flex-start"><Box><Typography variant="overline" color="primary.main">Product inventory</Typography><Typography variant="h5" fontWeight={760}>{selected.name}</Typography><Typography variant="body2" color="text.secondary">Stock adjustments are recorded in the movement history.</Typography></Box><IconButton aria-label="Close product details" onClick={() => setSelected(null)}><CloseRoundedIcon /></IconButton></Stack>
-        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack spacing={1.5}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center"><Box><Typography fontWeight={750}>Product images</Typography><Typography variant="caption" color="text.secondary">JPEG, PNG, or WebP · up to 5 MiB per image</Typography></Box>
-            <Button component="label" variant="outlined" disabled={saving || selected.status === 'ARCHIVED'}>Upload image<input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImage(event)} /></Button>
-          </Stack>
-          {images.length === 0 ? <Typography variant="body2" color="text.secondary">No images uploaded yet.</Typography> : <Stack spacing={1}>
-            {images.map((image) => <Stack key={image.id} direction="row" alignItems="center" spacing={1.5} sx={{ p: 1, bgcolor: 'background.default', borderRadius: 2 }}>
-              {image.scanStatus === 'CLEAN' && selected.status === 'PUBLISHED'
-                ? <Box component="img" src={apiUrl(`/api/v1/marketplace/shops/${encodeURIComponent(shopSlug)}/products/${encodeURIComponent(selected.slug)}/images/${image.id}`)} alt={`${selected.name} product`} sx={{ width: 64, height: 64, borderRadius: 1.5, objectFit: 'cover' }} />
-                : <Box sx={{ width: 64, height: 64, borderRadius: 1.5, bgcolor: 'divider', display: 'grid', placeItems: 'center' }}><Typography variant="caption">Image</Typography></Box>}
-              <Box sx={{ flex: 1 }}><Typography variant="body2" fontWeight={650}>{image.contentType.replace('image/', '').toUpperCase()} · {(image.byteSize / 1024).toFixed(0)} KiB</Typography><Typography variant="caption" color="text.secondary">Safety scan: {image.scanStatus.replaceAll('_', ' ').toLowerCase()}</Typography></Box>
-              <Button size="small" color="error" onClick={() => void deleteImage(image)} disabled={saving}>Delete</Button>
-            </Stack>)}
-          </Stack>}
-        </Stack></Paper>
-        <Button variant="outlined" startIcon={<AddRoundedIcon />} onClick={() => setVariantDialog(true)} disabled={selected.status === 'ARCHIVED'}>Add variant</Button>
-        {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 5 }}><CircularProgress /></Box> : variants.length === 0 ? <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}><Typography fontWeight={700}>No variants</Typography><Typography variant="body2" color="text.secondary">Add a variant before you can manage inventory.</Typography></Paper> : variants.map((variant) => {
-          const inventory = inventories[variant.id];
-          return <Paper key={variant.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack spacing={1.5}>
-            <Stack direction="row" justifyContent="space-between"><Box><Typography fontWeight={750}>{variant.name}</Typography><Typography variant="caption" color="text.secondary">{variant.variantCode}{variant.sku ? ` · ${variant.sku}` : ''}</Typography></Box><Typography fontWeight={750}>{money(variant.priceMinor ?? selected.priceMinor)}</Typography></Stack>
-            {inventory && <Stack direction="row" spacing={2}><Typography variant="body2">On hand: <b>{inventory.quantityOnHand}</b></Typography><Typography variant="body2">Reserved: <b>{inventory.reservedQuantity}</b></Typography><Typography variant="body2">Available: <b>{inventory.availableQuantity}</b></Typography></Stack>}
-            <Box component="form" onSubmit={(event: FormEvent) => void adjustStock(variant.id, event)}><Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}><TextField size="small" type="number" label="Quantity change (+ / −)" value={stockDeltas[variant.id] ?? ''} onChange={(event) => setStockDeltas((current) => ({ ...current, [variant.id]: event.target.value }))} inputProps={{ step: 1 }} required /><TextField size="small" fullWidth label="Reason" value={stockReasons[variant.id] ?? ''} onChange={(event) => setStockReasons((current) => ({ ...current, [variant.id]: event.target.value }))} inputProps={{ maxLength: 240 }} required /><Button type="submit" variant="contained" disabled={saving || !stockDeltas[variant.id] || Number(stockDeltas[variant.id]) === 0 || !stockReasons[variant.id]?.trim()}>Adjust</Button></Stack></Box>
-            {(movements[variant.id] ?? []).length > 0 && <Box><Typography variant="caption" fontWeight={700}>Recent stock movements</Typography>{movements[variant.id].map((movement) => <Stack key={movement.id} direction="row" justifyContent="space-between" sx={{ mt: 0.5 }}><Typography variant="caption">{movement.reason}</Typography><Typography variant="caption" color={movement.quantityDelta > 0 ? 'success.main' : 'text.secondary'}>{movement.quantityDelta > 0 ? '+' : ''}{movement.quantityDelta} · {new Date(movement.createdAt).toLocaleDateString('en-IN')}</Typography></Stack>)}</Box>}
-          </Stack></Paper>;
-        })}
-      </Stack>}
-    </Drawer>
-
-    <Dialog open={variantDialog} onClose={() => setVariantDialog(false)} fullWidth maxWidth="xs"><Box component="form" onSubmit={saveVariant}><DialogTitle>Add product variant</DialogTitle><DialogContent><Stack spacing={2} sx={{ pt: 1 }}>
-      <TextField required label="Variant code" helperText="Unique code, such as 1KG" value={variantForm.variantCode} onChange={(event) => setVariantForm({ ...variantForm, variantCode: event.target.value.toUpperCase() })} inputProps={{ pattern: '[A-Z0-9][A-Z0-9._-]{0,63}', maxLength: 64 }} />
-      <TextField required label="Display name" value={variantForm.name} onChange={(event) => setVariantForm({ ...variantForm, name: event.target.value })} inputProps={{ maxLength: 120 }} />
-      <TextField label="Variant SKU" value={variantForm.sku} onChange={(event) => setVariantForm({ ...variantForm, sku: event.target.value.toUpperCase() })} inputProps={{ maxLength: 64 }} />
-      <TextField type="number" label="Override price (₹)" helperText="Leave blank to use product price" value={variantForm.price} onChange={(event) => setVariantForm({ ...variantForm, price: event.target.value })} inputProps={{ min: 0.01, step: 0.01 }} />
-    </Stack></DialogContent><DialogActions sx={{ p: 3, pt: 1 }}><Button onClick={() => setVariantDialog(false)}>Cancel</Button><Button type="submit" variant="contained" disabled={saving}>{saving ? <CircularProgress size={20} /> : 'Add variant'}</Button></DialogActions></Box></Dialog>
-  </Stack>;
+  );
 }

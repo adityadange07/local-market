@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Alert, Box, Button, Card, CardContent, CircularProgress, Divider, Grid, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, CircularProgress, Divider, Grid, Paper, Stack, TextField, Typography } from '@mui/material';
 import { ApiError, apiPost, apiRequest } from '../../api/client';
 import type { PaymentAttempt, Subscription, SubscriptionInvoice, SubscriptionPlan } from '../../api/contracts';
 
@@ -110,63 +110,117 @@ export function BillingPage({ tenantId }: { tenantId: string }) {
 
   if (loading) return <Box sx={{ display: 'grid', placeItems: 'center', py: 12 }}><CircularProgress /></Box>;
 
-  return <Stack spacing={3}>
-    <Box><Typography variant="h4" fontWeight={780}>Subscription & billing</Typography><Typography color="text.secondary" sx={{ mt: 0.5 }}>Manage your shop plan and platform subscription invoices.</Typography></Box>
-    {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Retry</Button>}>{error}</Alert>}
-    {notice && <Alert severity="info">{notice}</Alert>}
-    {subscription && <Paper sx={{ p: 3, borderRadius: 4 }}>
-      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2}>
-        <Box><Typography variant="overline" color="primary.main">Current subscription</Typography><Typography variant="h5" fontWeight={750}>{subscription.planName}</Typography>
-          <Typography color="text.secondary">Status: {subscription.status.replaceAll('_', ' ').toLowerCase()} · Renews/ends {new Date(subscription.periodEnd).toLocaleDateString('en-IN')}</Typography></Box>
-        <Button variant="outlined" onClick={() => void load()}>Refresh status</Button>
-      </Stack>
-    </Paper>}
-    {!subscription && <Box>
-      <Typography variant="h6" fontWeight={720} mb={1}>Choose a plan</Typography>
-      <Typography color="text.secondary" mb={2}>A plan becomes active only after payment is confirmed.</Typography>
-      <Grid container spacing={2}>
-        {plans.map((plan) => <Grid key={plan.id} size={{ xs: 12, md: 6 }}>
-          <Card sx={{ borderRadius: 4, height: '100%' }}><CardContent sx={{ p: 3 }}>
-            <Stack spacing={2}>
-              <Box><Typography variant="h6" fontWeight={750}>{plan.name}</Typography><Typography variant="body2" color="text.secondary">{plan.description ?? `${plan.billingInterval.toLowerCase()} shop subscription`}</Typography></Box>
-              <Typography variant="h4" fontWeight={800}>{money(plan.priceMinor)}<Typography component="span" variant="body2" color="text.secondary"> / {plan.billingInterval.toLowerCase()}</Typography></Typography>
-              <Button variant="contained" onClick={() => void subscribe(plan.id)} disabled={busy !== null}>{busy === plan.id ? <CircularProgress size={22} color="inherit" /> : 'Select plan'}</Button>
-            </Stack>
-          </CardContent></Card>
-        </Grid>)}
-        {plans.length === 0 && <Grid size={12}><Alert severity="info">No subscription plans are currently available. Contact Local Shop OS support.</Alert></Grid>}
-      </Grid>
-    </Box>}
-    <Box>
-      <Typography variant="h6" fontWeight={720} mb={1.5}>Invoices</Typography>
-      {invoices.length === 0 ? <Paper sx={{ p: 3, borderRadius: 4 }}><Typography color="text.secondary">Invoices will appear here after you select a plan.</Typography></Paper> :
-        <Stack spacing={2}>{invoices.map((invoice) => <InvoiceCard key={invoice.id} invoice={invoice}
-          busy={busy === invoice.id} reference={references[invoice.id] ?? ''} attempt={attempts[invoice.id]}
-          onReference={(value) => setReferences((current) => ({ ...current, [invoice.id]: value }))}
-          onManual={(event) => void submitManual(invoice, event)} onOnline={() => void payOnline(invoice)} />)}</Stack>}
-    </Box>
-  </Stack>;
+  return (
+    <Stack spacing={3}>
+      <Box><Typography variant="h4" sx={{
+        fontWeight: 780
+      }}>Subscription & billing</Typography><Typography
+        sx={{
+          color: "text.secondary",
+          mt: 0.5
+        }}>Manage your shop plan and platform subscription invoices.</Typography></Box>
+      {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => void load()}>Retry</Button>}>{error}</Alert>}
+      {notice && <Alert severity="info">{notice}</Alert>}
+      {subscription && <Paper sx={{ p: 3, borderRadius: 4 }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{
+          justifyContent: "space-between"
+        }}>
+          <Box><Typography variant="overline" sx={{
+            color: "primary.main"
+          }}>Current subscription</Typography><Typography variant="h5" sx={{
+            fontWeight: 750
+          }}>{subscription.planName}</Typography>
+            <Typography sx={{
+              color: "text.secondary"
+            }}>Status: {subscription.status.replaceAll('_', ' ').toLowerCase()} · Renews/ends {new Date(subscription.periodEnd).toLocaleDateString('en-IN')}</Typography></Box>
+          <Button variant="outlined" onClick={() => void load()}>Refresh status</Button>
+        </Stack>
+      </Paper>}
+      {!subscription && <Box>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 720,
+            mb: 1
+          }}>Choose a plan</Typography>
+        <Typography
+          sx={{
+            color: "text.secondary",
+            mb: 2
+          }}>A plan becomes active only after payment is confirmed.</Typography>
+        <Grid container spacing={2}>
+          {plans.map((plan) => <Grid key={plan.id} size={{ xs: 12, md: 6 }}>
+            <Card sx={{ borderRadius: 4, height: '100%' }}><CardContent sx={{ p: 3 }}>
+              <Stack spacing={2}>
+                <Box><Typography variant="h6" sx={{
+                  fontWeight: 750
+                }}>{plan.name}</Typography><Typography variant="body2" sx={{
+                  color: "text.secondary"
+                }}>{plan.description ?? `${plan.billingInterval.toLowerCase()} shop subscription`}</Typography></Box>
+                <Typography variant="h4" sx={{
+                  fontWeight: 800
+                }}>{money(plan.priceMinor)}<Typography component="span" variant="body2" sx={{
+                  color: "text.secondary"
+                }}> / {plan.billingInterval.toLowerCase()}</Typography></Typography>
+                <Button variant="contained" onClick={() => void subscribe(plan.id)} disabled={busy !== null}>{busy === plan.id ? <CircularProgress size={22} color="inherit" /> : 'Select plan'}</Button>
+              </Stack>
+            </CardContent></Card>
+          </Grid>)}
+          {plans.length === 0 && <Grid size={12}><Alert severity="info">No subscription plans are currently available. Contact Local Shop OS support.</Alert></Grid>}
+        </Grid>
+      </Box>}
+      <Box>
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 720,
+            mb: 1.5
+          }}>Invoices</Typography>
+        {invoices.length === 0 ? <Paper sx={{ p: 3, borderRadius: 4 }}><Typography sx={{
+          color: "text.secondary"
+        }}>Invoices will appear here after you select a plan.</Typography></Paper> :
+          <Stack spacing={2}>{invoices.map((invoice) => <InvoiceCard key={invoice.id} invoice={invoice}
+            busy={busy === invoice.id} reference={references[invoice.id] ?? ''} attempt={attempts[invoice.id]}
+            onReference={(value) => setReferences((current) => ({ ...current, [invoice.id]: value }))}
+            onManual={(event) => void submitManual(invoice, event)} onOnline={() => void payOnline(invoice)} />)}</Stack>}
+      </Box>
+    </Stack>
+  );
 }
 
 function InvoiceCard({ invoice, busy, reference, attempt, onReference, onManual, onOnline }: {
   invoice: SubscriptionInvoice; busy: boolean; reference: string; attempt?: PaymentAttempt;
   onReference: (value: string) => void; onManual: (event: FormEvent) => void; onOnline: () => void;
 }) {
-  return <Paper sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}>
-    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2}>
-      <Box><Typography fontWeight={750}>{invoice.invoiceNumber}</Typography><Typography variant="body2" color="text.secondary">{invoice.planName} · {invoice.billingInterval.toLowerCase()} · due {new Date(invoice.dueAt).toLocaleDateString('en-IN')}</Typography></Box>
-      <Stack direction="row" spacing={1} alignItems="center"><Typography fontWeight={750}>{money(invoice.amountMinor, invoice.currency)}</Typography><Typography variant="caption" sx={{ px: 1, py: 0.5, borderRadius: 8, bgcolor: invoice.status === 'PAID' ? 'success.light' : 'warning.light' }}>{invoice.status}</Typography></Stack>
-    </Stack>
-    {invoice.status === 'OPEN' && <>
-      <Divider sx={{ my: 2 }} />
-      {attempt && <Alert severity="info" sx={{ mb: 2 }}>{attempt.method === 'MANUAL'
-        ? `Transfer reference ${attempt.reference} is awaiting platform verification.`
-        : 'A Razorpay payment is already in progress. Continue checkout to resume it.'}</Alert>}
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} component="form" onSubmit={onManual}>
-        <TextField size="small" fullWidth label="UPI / bank transfer reference" value={reference} onChange={(e) => onReference(e.target.value)} inputProps={{ minLength: 6, maxLength: 100 }} disabled={busy || Boolean(attempt)} />
-        <Button type="submit" variant="outlined" disabled={busy || reference.trim().length < 6 || Boolean(attempt)} sx={{ minWidth: 190 }}>Report transfer</Button>
-        <Button variant="contained" onClick={onOnline} disabled={busy || attempt?.method === 'MANUAL'} sx={{ minWidth: 190 }}>{attempt?.method === 'RAZORPAY' ? 'Continue checkout' : 'Pay with Razorpay'}</Button>
+  return (
+    <Paper sx={{ p: { xs: 2, sm: 3 }, borderRadius: 4 }}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{
+        justifyContent: "space-between"
+      }}>
+        <Box><Typography sx={{
+          fontWeight: 750
+        }}>{invoice.invoiceNumber}</Typography><Typography variant="body2" sx={{
+          color: "text.secondary"
+        }}>{invoice.planName} · {invoice.billingInterval.toLowerCase()} · due {new Date(invoice.dueAt).toLocaleDateString('en-IN')}</Typography></Box>
+        <Stack direction="row" spacing={1} sx={{
+          alignItems: "center"
+        }}><Typography sx={{
+          fontWeight: 750
+        }}>{money(invoice.amountMinor, invoice.currency)}</Typography><Typography variant="caption" sx={{ px: 1, py: 0.5, borderRadius: 8, bgcolor: invoice.status === 'PAID' ? 'success.light' : 'warning.light' }}>{invoice.status}</Typography></Stack>
       </Stack>
-    </>}
-  </Paper>;
+      {invoice.status === 'OPEN' && <>
+        <Divider sx={{ my: 2 }} />
+        {attempt && <Alert severity="info" sx={{ mb: 2 }}>{attempt.method === 'MANUAL'
+          ? `Transfer reference ${attempt.reference} is awaiting platform verification.`
+          : 'A Razorpay payment is already in progress. Continue checkout to resume it.'}</Alert>}
+        <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} component="form" onSubmit={onManual}>
+          <TextField size="small" fullWidth label="UPI / bank transfer reference" value={reference} onChange={(e) => onReference(e.target.value)} disabled={busy || Boolean(attempt)} slotProps={{
+            htmlInput: { minLength: 6, maxLength: 100 }
+          }} />
+          <Button type="submit" variant="outlined" disabled={busy || reference.trim().length < 6 || Boolean(attempt)} sx={{ minWidth: 190 }}>Report transfer</Button>
+          <Button variant="contained" onClick={onOnline} disabled={busy || attempt?.method === 'MANUAL'} sx={{ minWidth: 190 }}>{attempt?.method === 'RAZORPAY' ? 'Continue checkout' : 'Pay with Razorpay'}</Button>
+        </Stack>
+      </>}
+    </Paper>
+  );
 }

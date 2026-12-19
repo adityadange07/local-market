@@ -30,15 +30,32 @@ export function OnboardingPage({ onCreated }: { onCreated: (application: ShopApp
       <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
         <Stack spacing={3} component="form" onSubmit={submit}>
           <div>
-            <Typography variant="overline" color="primary.main" fontWeight={800}>Seller onboarding</Typography>
-            <Typography variant="h4" fontWeight={750}>Bring your shop online</Typography>
-            <Typography color="text.secondary" sx={{ mt: 1 }}>Create your shop application. Our team will review it before your public storefront is enabled.</Typography>
+            <Typography
+              variant="overline"
+              sx={{
+                color: "primary.main",
+                fontWeight: 800
+              }}>Seller onboarding</Typography>
+            <Typography variant="h4" sx={{
+              fontWeight: 750
+            }}>Bring your shop online</Typography>
+            <Typography
+              sx={{
+                color: "text.secondary",
+                mt: 1
+              }}>Create your shop application. Our team will review it before your public storefront is enabled.</Typography>
           </div>
           {error && <Alert severity="error">{error}</Alert>}
-          <TextField label="Business or account name" value={accountName} onChange={(e) => setAccountName(e.target.value)} required inputProps={{ minLength: 2, maxLength: 160 }} />
-          <TextField label="Shop display name" value={storeName} onChange={(e) => updateStoreName(e.target.value)} required inputProps={{ minLength: 2, maxLength: 160 }} />
+          <TextField label="Business or account name" value={accountName} onChange={(e) => setAccountName(e.target.value)} required slotProps={{
+            htmlInput: { minLength: 2, maxLength: 160 }
+          }} />
+          <TextField label="Shop display name" value={storeName} onChange={(e) => updateStoreName(e.target.value)} required slotProps={{
+            htmlInput: { minLength: 2, maxLength: 160 }
+          }} />
           <TextField label="Storefront URL name" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80))}
-            required inputProps={{ pattern: '[a-z0-9]+(-[a-z0-9]+)*', minLength: 2, maxLength: 80 }} helperText={`Your shop link will include /shop/${slug || 'your-shop-name'}`} />
+            required helperText={`Your shop link will include /shop/${slug || 'your-shop-name'}`} slotProps={{
+            htmlInput: { pattern: '[a-z0-9]+(-[a-z0-9]+)*', minLength: 2, maxLength: 80 }
+          }} />
           <Button type="submit" variant="contained" size="large" disabled={busy || accountName.trim().length < 2 || storeName.trim().length < 2 || slug.length < 2}>
             {busy ? <CircularProgress size={22} color="inherit" /> : 'Submit shop for review'}
           </Button>

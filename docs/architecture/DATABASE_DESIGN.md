@@ -116,3 +116,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 ## V17: Checkout orders and reservations
 
 `orders` records customer, shop, cart, idempotency key/fingerprint, lifecycle state, fulfillment, and INR totals. `order_items` and `order_address_snapshots` preserve product, variant, price, and delivery details at checkout. One `payment_records` row stores UPI Direct or COD instructions/status and enforces `platform_collected = false`. Initial status history is append-only. Inventory tracks `reserved_quantity`; checkout locks inventory rows in variant order and atomically reserves all requested units with order creation. Seller UPI VPAs are stored per shop and snapshotted into the direct-payment record. Cancellation/rejection release behavior is implemented with seller order transitions in LSOS-028.
+
+## V18: Seller order workflow
+
+`orders.version` supports compare-and-set transitions. Seller transitions append immutable `order_status_history` events. Rejection releases reservations without changing on-hand stock; completion consumes reservations and on-hand quantities and appends `SALE` stock movements. Valid transitions are pending → accepted/rejected, accepted → preparing, preparing → ready, delivery-ready → out-for-delivery, and pickup-ready/delivery → completed. Cancellation is not exposed in this release; customer cancellation policy remains open for product confirmation.

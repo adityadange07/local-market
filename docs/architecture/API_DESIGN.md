@@ -121,5 +121,10 @@ Address labels/recipient/address fields are validated; optional coordinates must
 |---|---|---|---|
 | PUT | `/api/v1/seller/tenants/{tenantId}/store/payment-settings` | `{upiVpa, payeeName}` → `StorePaymentSettingsView` | `tenant.store.manage` |
 | POST | `/api/v1/customer/checkout` | `CheckoutRequest` + `Idempotency-Key` header → `OrderView` | `customer.orders.create` |
+| GET | `/api/v1/customer/orders?offset=&limit=` | `OrderPage` with current status and history | `customer.orders.read_own`; owner scope; offset 0–10000, limit 1–100 |
+| GET | `/api/v1/customer/orders/{orderId}` | `OrderDetailView` | `customer.orders.read_own`; order owner only |
+| GET | `/api/v1/seller/tenants/{tenantId}/orders?status=&offset=&limit=` | `OrderPage` | `tenant.orders.read`; active membership; forced tenant RLS |
+| GET | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}` | `OrderDetailView` | `tenant.orders.read`; order must belong to tenant |
+| POST | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}/transitions` | `{targetStatus, expectedVersion, note}` → `OrderDetailView` | `tenant.orders.manage`; stale version or invalid transition returns 409 |
 
 `CheckoutRequest` selects `DELIVERY` or `PICKUP`, a delivery address when required, and `UPI_DIRECT` or `COD`. Checkout rejects stale/unavailable cart items, changed prices are captured at the current price, enforces minimum order and delivery radius, and reserves stock atomically. UPI Direct responses include only the shop's configured VPA/payee; COD has no gateway charge. Both create a shop-side payment status and never route order funds through the platform. The same idempotency key/body returns the original order; reusing the key with different choices returns `409`.

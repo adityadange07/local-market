@@ -1,0 +1,6 @@
+package in.localshop.os.orders;
+
+public enum OrderStatus {
+    PENDING_SELLER_ACCEPTANCE, ACCEPTED, PREPARING, READY, OUT_FOR_DELIVERY,
+    COMPLETED, REJECTED, CANCELLED
+}

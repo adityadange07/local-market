@@ -1,5 +1,5 @@
 INSERT INTO permissions (id, code, description)
-VALUES ('00000000-0000-4000-8000-000000000138', 'customer.support.manage', 'Create and read own support tickets.')
+VALUES ('00000000-0000-4000-8000-000000000139', 'customer.support.manage', 'Create and read own support tickets.')
 ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO role_permissions (role_id, permission_id)

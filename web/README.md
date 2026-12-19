@@ -1,6 +1,6 @@
 # Local Shop OS — Seller Web
 
-React, TypeScript, Vite, and Material UI seller dashboard. The initial vertical slices support seller OTP login, shop application selection/onboarding, store settings and publication, product images and inventory, order queue/status transitions, and subscription/invoice management.
+React, TypeScript, Vite, and Material UI marketplace and operations web app. It includes public shop discovery/storefronts, customer OTP ordering and order tracking, and seller onboarding, store settings, catalogue/inventory, order operations, and billing.
 
 ## Run locally
 
@@ -11,14 +11,14 @@ npm run dev
 
 Vite proxies `/api` to `http://localhost:8080`; set `VITE_API_PROXY_TARGET` to override. Production should serve the SPA and API on one origin behind Nginx. No access token is placed in a URL or persistent local storage; the current MVP keeps the auth session in tab-scoped `sessionStorage` and rotates access tokens through the refresh API.
 
-The public marketplace is served at `/`, shareable shop storefronts use `/shop/{slug}`, and the seller workspace is at `/seller`.
+The public marketplace is served at `/`, shareable shop storefronts use `/shop/{slug}`, customer login/cart/orders use `/customer/login`, `/customer/cart`, and `/customer/orders`, and the seller workspace is at `/seller`.
 
 ## Structure
 
 ```text
 src/app/       providers and seller app shell
 src/api/       typed contracts and HTTP/auth client
-src/features/  auth, onboarding, store settings, catalogue/images/inventory, orders, billing
+src/features/  marketplace, customer auth/cart/checkout/orders, seller onboarding/settings/catalogue/orders/billing
 src/shared/    shared loading/error/status components
 src/theme/     Material UI theme
 ```

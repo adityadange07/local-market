@@ -1,4 +1,4 @@
-export type OtpPurpose = 'SELLER_LOGIN' | 'SELLER_REGISTRATION';
+export type OtpPurpose = 'CUSTOMER_LOGIN' | 'SELLER_LOGIN' | 'SELLER_REGISTRATION';
 
 export interface TokenResponse {
   accessToken: string;
@@ -301,6 +301,51 @@ export interface PublicProductVariant {
   variantCode: string;
   name: string;
   priceMinor: number | null;
+}
+
+export interface CustomerAddress {
+  id: string;
+  label: string;
+  recipientName: string;
+  recipientPhone: string | null;
+  addressLine1: string;
+  addressLine2: string | null;
+  landmark: string | null;
+  locality: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  latitude: number | null;
+  longitude: number | null;
+  defaultAddress: boolean;
+  updatedAt: string;
+}
+
+export interface CartItem {
+  id: string;
+  variantId: string;
+  productSlug: string;
+  productName: string;
+  variantCode: string;
+  variantName: string;
+  quantity: number;
+  unitPriceMinor: number;
+  lineTotalMinor: number;
+}
+
+export interface CustomerCart {
+  id: string | null;
+  shopSlug: string | null;
+  shopName: string | null;
+  items: CartItem[];
+  subtotalMinor: number;
+}
+
+export interface CustomerOrderPage {
+  items: Array<{ order: OrderView; version: number; history: Array<{ status: string; note: string | null; createdAt: string }> }>;
+  offset: number;
+  limit: number;
+  hasMore: boolean;
 }
 
 export interface ApiProblem {

@@ -375,3 +375,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 28.
 
 **Implemented:** Root web route now shows a Nagpur-centric nearby marketplace with optional location, shop/product search, and categories. `/shop/{slug}` renders the public storefront, products, hours, fulfillment details, and product variant prices. Seller workspace remains at `/seller`. Customer authentication and checkout are not included in this read-only discovery slice; frontend build was not run because dependencies are not installed.
+
+## LSOS-038 — Customer web sign-in, cart, checkout, and order tracking
+
+- **Epic:** Customer Ordering. **Description:** Connect public shop product choices to customer OTP sign-in, one-shop cart, customer-owned addresses, checkout, and order history. **Business value:** Completes an end-to-end web ordering path while preserving direct-to-shop payment and seller-managed fulfillment.
+- **Technical requirements:** `CUSTOMER_LOGIN` OTP; customer session on protected routes; validated local return paths; one-shop cart; item quantity bounds; customer address ownership; delivery/pickup based on store settings; UPI Direct/COD; checkout idempotency key retained across retry; order history/status and seller UPI instructions. No platform order payment collection.
+- **Affected modules:** `web/` customer auth/portal/storefront; existing auth, customer address/cart, checkout, and order APIs. **Database:** No change; uses V2, V15–V18. **API:** OTP request/verify, customer addresses/cart/checkout/orders, public shop fulfillment. **UI:** Customer login, cart/checkout, address dialog, order receipt/history, add-to-cart controls.
+- **Implementation steps:** Add customer OTP page; mount customer routes; add cart and address contracts; add variant-to-cart action and login return; implement cart quantity/removal; configure address/fulfillment/payment; submit idempotent checkout; show direct-payment guidance and order tracking.
+- **Dependencies:** LSOS-015, LSOS-016, LSOS-026, LSOS-027, LSOS-028, LSOS-037.
+- **Tests:** Typecheck/build when dependencies are available; OTP customer role and session cases; cart owner/single-shop behavior; address ownership and validation; final-stock checkout race, delivery/pickup, UPI/COD, retry after lost response; order history tenant/customer isolation.
+- **Acceptance criteria:** A visitor can sign in as a customer, add an available variant, manage a one-shop cart, save an address, place a delivery or pickup order using UPI Direct or COD, and see order status. Payment details clearly say the customer pays the shop directly.
+- **Definition of Done:** API authorization remains authoritative, checkout requires idempotency, no stock is claimed by public APIs, all journeys have loading/error/empty states, docs and acceptance checks updated.
+- **Priority:** P0. **Estimated hours:** 36.
+
+**Implemented:** Storefront variants can be added to the customer cart. Customer OTP login, customer addresses, cart quantity/removal, delivery/pickup and UPI Direct/COD selection, idempotent checkout, receipt, and order history/status views are connected to existing APIs. Customer order funds go directly to the shop. Frontend build was not run because dependencies are not installed.

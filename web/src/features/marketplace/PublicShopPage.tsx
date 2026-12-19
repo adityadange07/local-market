@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, FormControl, Grid, IconButton, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { apiRequest } from '../../api/client';
-import type { Category, Product, PublicProductVariant, PublicStorefront } from '../../api/contracts';
+import { ApiError, apiPost, apiRequest, readSession } from '../../api/client';
+import type { Category, CustomerCart, Product, PublicProductVariant, PublicStorefront } from '../../api/contracts';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const money = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(minor / 100);
@@ -16,6 +16,9 @@ export function PublicShopPage({ slug }: { slug: string }) {
   const [selected, setSelected] = useState<Product | null>(null);
   const [variants, setVariants] = useState<PublicProductVariant[]>([]);
   const [variantsLoading, setVariantsLoading] = useState(false);
+  const [addingVariant, setAddingVariant] = useState('');
+  const [needsCustomerLogin, setNeedsCustomerLogin] = useState(false);
+  const [cartConflict, setCartConflict] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -48,10 +51,26 @@ export function PublicShopPage({ slug }: { slug: string }) {
   }, [products]);
 
   async function openProduct(product: Product) {
-    setSelected(product); setVariants([]); setVariantsLoading(true);
+    setSelected(product); setVariants([]); setVariantsLoading(true); setNeedsCustomerLogin(false); setCartConflict(false);
     try { setVariants(await apiRequest<PublicProductVariant[]>(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}/products/${encodeURIComponent(product.slug)}/variants`)); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Product options could not be loaded.'); }
     finally { setVariantsLoading(false); }
+  }
+
+  async function addToCart(variant: PublicProductVariant) {
+    if (!selected) return;
+    const returnTo = `/shop/${encodeURIComponent(slug)}?product=${encodeURIComponent(selected.slug)}`;
+    if (!readSession()) { window.location.assign(`/customer/login?returnTo=${encodeURIComponent(returnTo)}`); return; }
+    setAddingVariant(variant.id); setError('');
+    setNeedsCustomerLogin(false); setCartConflict(false);
+    try {
+      await apiPost<CustomerCart>('/api/v1/customer/cart/items', { shopSlug: slug, variantId: variant.id, quantity: 1 });
+      window.location.assign('/customer/cart');
+    } catch (reason) {
+      if (reason instanceof ApiError && (reason.status === 401 || reason.status === 403)) setNeedsCustomerLogin(true);
+      if (reason instanceof ApiError && reason.status === 409) setCartConflict(true);
+      setError(reason instanceof Error ? reason.message : 'This item could not be added to your cart.');
+    } finally { setAddingVariant(''); }
   }
 
   if (loading) return <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>;
@@ -61,7 +80,7 @@ export function PublicShopPage({ slug }: { slug: string }) {
   const todaysHours = store.hours.find((hour) => hour.dayOfWeek === today);
   const fulfillment = store.fulfillment;
   return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
-    <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: 2 }}><Stack direction="row" alignItems="center" maxWidth={1120} mx="auto"><Button href="/" color="inherit" startIcon={<ArrowBackRoundedIcon />}>Marketplace</Button><Box sx={{ flex: 1 }} /><Typography fontWeight={800}>Local Shop OS</Typography></Stack></Box>
+    <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: 2 }}><Stack direction="row" alignItems="center" maxWidth={1120} mx="auto"><Button href="/" color="inherit" startIcon={<ArrowBackRoundedIcon />}>Marketplace</Button><Box sx={{ flex: 1 }} /><Button href="/customer/cart" color="inherit">Cart</Button><Typography fontWeight={800} sx={{ ml: 2 }}>Local Shop OS</Typography></Stack></Box>
     <Box maxWidth={1120} mx="auto" px={2} py={{ xs: 3, md: 5 }}>
       <Paper sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 5, mb: 4 }}>
         <Stack spacing={2}>
@@ -92,7 +111,8 @@ export function PublicShopPage({ slug }: { slug: string }) {
 
     <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="sm"><DialogTitle sx={{ pr: 7 }}>{selected?.name}<IconButton aria-label="Close product options" onClick={() => setSelected(null)} sx={{ position: 'absolute', right: 8, top: 8 }}><CloseRoundedIcon /></IconButton></DialogTitle>
       <DialogContent><Stack spacing={2} sx={{ pb: 2 }}>{selected?.description && <Typography color="text.secondary">{selected.description}</Typography>}
-        {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 4 }}><CircularProgress /></Box> : variants.length === 0 ? <Alert severity="info">Contact the shop to confirm available options and current stock.</Alert> : variants.map((variant) => <Paper key={variant.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack direction="row" justifyContent="space-between"><Box><Typography fontWeight={700}>{variant.name}</Typography><Typography variant="caption" color="text.secondary">{variant.variantCode}</Typography></Box><Typography fontWeight={750}>{money(variant.priceMinor ?? selected?.priceMinor ?? 0)}</Typography></Stack></Paper>)}
+        {error && <Alert severity="error">{error}{needsCustomerLogin && <Button href={`/customer/login?returnTo=${encodeURIComponent(`/shop/${slug}?product=${selected?.slug ?? ''}`)}`} size="small" sx={{ ml: 1 }}>Sign in as a customer</Button>}{cartConflict && <Button href="/customer/cart" size="small" sx={{ ml: 1 }}>Review your cart</Button>}</Alert>}
+        {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 4 }}><CircularProgress /></Box> : variants.length === 0 ? <Alert severity="info">This product has no active options available right now.</Alert> : variants.map((variant) => <Paper key={variant.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}><Box><Typography fontWeight={700}>{variant.name}</Typography><Typography variant="caption" color="text.secondary">{variant.variantCode}</Typography></Box><Typography fontWeight={750}>{money(variant.priceMinor ?? selected?.priceMinor ?? 0)}</Typography><Button variant="contained" onClick={() => void addToCart(variant)} disabled={addingVariant !== ''}>{addingVariant === variant.id ? <CircularProgress size={20} color="inherit" /> : 'Add to cart'}</Button></Stack></Paper>)}
         {fulfillment?.minimumOrderMinor != null && fulfillment.minimumOrderMinor > 0 && <Typography variant="caption" color="text.secondary">Minimum order {money(fulfillment.minimumOrderMinor)}. Delivery is managed by the shop.</Typography>}
       </Stack></DialogContent>
     </Dialog>

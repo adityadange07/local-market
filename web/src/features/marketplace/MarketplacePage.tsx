@@ -81,7 +81,7 @@ export function MarketplacePage() {
   return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
     <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: { xs: 4, md: 6 } }}>
       <Stack maxWidth={1180} mx="auto" spacing={2.5}>
-        <Stack direction="row" alignItems="center" spacing={1}><StorefrontOutlinedIcon /><Typography fontWeight={800}>Local Shop OS</Typography><Box sx={{ flex: 1 }} /><Button color="inherit" href="/seller">Seller sign in</Button></Stack>
+        <Stack direction="row" alignItems="center" spacing={1}><StorefrontOutlinedIcon /><Typography fontWeight={800}>Local Shop OS</Typography><Box sx={{ flex: 1 }} /><Button color="inherit" href="/customer/cart">Cart</Button><Button color="inherit" href="/customer/login">Customer sign in</Button><Button color="inherit" href="/seller">Seller sign in</Button></Stack>
         <Typography variant="h3" fontWeight={800} sx={{ fontSize: { xs: 34, md: 48 }, maxWidth: 760 }}>Your neighborhood, at your fingertips.</Typography>
         <Typography sx={{ opacity: 0.88 }}>Discover independent shops and products around Nagpur.</Typography>
         <Stack component="form" onSubmit={(event) => void search(event)} direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ maxWidth: 760, p: 1, bgcolor: 'white', borderRadius: 3 }}>

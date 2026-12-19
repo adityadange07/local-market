@@ -428,3 +428,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 16.
 
 **Implemented:** The MFA-gated admin workspace now lists pending applications, supports approval and reasoned rejection, and reloads after each decision. A 403 prompts step-up verification again; the existing backend remains the source of authorization and audit records.
+
+## LSOS-042 — Admin subscription plan management
+
+- **Epic:** Admin Web and Subscription Billing. **Description:** Manage versioned monthly and annual subscription plans through existing admin APIs. **Business value:** Lets platform operators configure seller pricing without changing existing invoice snapshots.
+- **Technical requirements:** List all versions and active state; create plan versions with code/name/description/interval/INR amount/grace days; deactivate active versions with confirmation; convert rupees to minor units; recover from expired MFA step-up.
+- **Affected modules:** Web admin/subscriptions. **Database/API:** Existing subscription plan routes; no schema changes. **UI:** Plan list, create version dialog, deactivate confirmation.
+- **Implementation steps:** Add plan DTO/request; list plans; validate and submit creation; show immutable version semantics; deactivate and refresh; return to MFA verification on authorization expiry.
+- **Dependencies:** LSOS-029, LSOS-030, LSOS-040. **Test cases:** Typecheck/build; empty/list states; price conversion; monthly/annual creation; deactivate confirmation; 403 step-up recovery.
+- **Acceptance criteria:** Admins can create a new plan version and deactivate an existing active plan; prior subscriptions remain unchanged.
+- **Definition of Done:** Backend validation and audit remain authoritative; currency uses minor units; responsive form and error states; docs updated.
+- **Priority:** P0. **Estimated hours:** 12.
+
+**Implemented:** Admin can list plan versions, create monthly/annual versions using INR to minor-unit conversion, and deactivate plans with confirmation. The existing API keeps prior subscription snapshots intact.

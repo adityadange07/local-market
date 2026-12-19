@@ -94,6 +94,15 @@ export interface SubscriptionPlan {
   active: boolean;
 }
 
+export interface SubscriptionPlanRequest {
+  code: string;
+  name: string;
+  description: string;
+  billingInterval: 'MONTHLY' | 'ANNUAL';
+  priceMinor: number;
+  graceDays: number;
+}
+
 export interface Subscription {
   id: string;
   tenantId: string;

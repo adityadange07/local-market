@@ -347,3 +347,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 20.
 
 **Implemented:** Store settings now cover public profile, address/location, fulfillment, weekly hours, direct UPI details, and guarded shop publication using the existing seller APIs. Publishing is disabled until approval and required settings are complete and requires confirmation. Frontend dependencies remain uninstalled; web build was not run.
+
+## LSOS-036 — Seller product image management
+
+- **Epic:** Seller Web and Catalogue. **Description:** Connect product image list/upload/delete APIs to the seller catalogue drawer. **Business value:** Gives shops a way to add inspected product photos to their public catalogue.
+- **Technical requirements:** Multipart upload without a manually set content type; browser-side 5 MiB guard; JPEG/PNG/WebP selection; backend signature verification and malware scan remain authoritative; show scan status; render public image bytes only for clean images on published products; tenant-scoped deletion.
+- **Affected modules:** `web/` API client/catalogue, image API and storage adapter. **Database:** No change; uses V14 `product_images`. **API:** Seller image list/upload/delete and public clean image download. **UI:** Image status list, upload action, published image preview, confirmed delete.
+- **Implementation steps:** Extend API client multipart and empty response handling; add image DTO; load image metadata with product details; add upload validation and progress/busy state; render clean published images; add confirmed deletion and safety status copy.
+- **Dependencies:** LSOS-024, LSOS-033, LSOS-034.
+- **Tests:** Typecheck/build when dependencies are available; API coverage for spoofed MIME, oversize and rejected scan; UI cases for pending scan, clean/published preview, upload errors, and deletion.
+- **Acceptance criteria:** Seller can upload supported images under 5 MiB, see scan status, and delete owned images; no image is publicly fetched from seller UI unless it is clean and product/store are public.
+- **Definition of Done:** Multipart boundary is browser-generated, server-side validation remains authoritative, storage keys never reach the UI, docs updated, relevant checks pass.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Seller product details now list scan statuses, accept JPEG/PNG/WebP uploads up to 5 MiB, show clean public thumbnails for published products, and confirm image deletion. The typed client now supports multipart requests and empty success bodies. Scanner status remains visible because unscanned files are not public. Frontend build was not run; web dependencies remain uninstalled.

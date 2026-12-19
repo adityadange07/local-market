@@ -188,6 +188,17 @@ export interface StockMovement {
   createdAt: string;
 }
 
+export interface ProductImage {
+  id: string;
+  productId: string;
+  contentType: 'image/jpeg' | 'image/png' | 'image/webp';
+  byteSize: number;
+  sha256: string;
+  scanStatus: string;
+  sortOrder: number;
+  createdAt: string;
+}
+
 export interface StoreAddress {
   addressLine1: string;
   addressLine2: string | null;

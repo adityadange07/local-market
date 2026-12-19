@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, IconButton, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import { apiPost, apiPut, apiRequest } from '../../api/client';
-import type { Category, Inventory, Product, ProductVariant, StockMovement } from '../../api/contracts';
+import { apiPost, apiPut, apiRequest, apiUrl } from '../../api/client';
+import type { Category, Inventory, Product, ProductImage, ProductVariant, StockMovement } from '../../api/contracts';
 
 type ProductForm = { categoryId: string; sku: string; slug: string; name: string; description: string; price: string; compareAt: string };
 type VariantForm = { variantCode: string; name: string; sku: string; price: string };
@@ -15,11 +15,13 @@ const money = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'curren
 export function CatalogPage({ tenantId }: { tenantId: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [shopSlug, setShopSlug] = useState('');
   const [selected, setSelected] = useState<Product | null>(null);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [inventories, setInventories] = useState<Record<string, Inventory>>({});
   const [movements, setMovements] = useState<Record<string, StockMovement[]>>({});
+  const [images, setImages] = useState<ProductImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -35,11 +37,12 @@ export function CatalogPage({ tenantId }: { tenantId: string }) {
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [productList, categoryList] = await Promise.all([
+      const [productList, categoryList, store] = await Promise.all([
         apiRequest<{ items: Product[] }>(`/api/v1/seller/tenants/${tenantId}/products?limit=100`),
         apiRequest<Category[]>('/api/v1/marketplace/categories'),
+        apiRequest<{ slug: string }>(`/api/v1/seller/tenants/${tenantId}/store`),
       ]);
-      setProducts(productList.items); setCategories(categoryList);
+      setProducts(productList.items); setCategories(categoryList); setShopSlug(store.slug);
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Catalogue could not be loaded.'); }
     finally { setLoading(false); }
   }, [tenantId]);
@@ -48,9 +51,13 @@ export function CatalogPage({ tenantId }: { tenantId: string }) {
 
   const loadVariants = useCallback(async (product: Product) => {
     setSelected(product); setError(''); setVariantsLoading(true);
-    setVariants([]); setInventories({}); setMovements({});
+    setVariants([]); setInventories({}); setMovements({}); setImages([]);
     try {
-      const result = await apiRequest<ProductVariant[]>(`/api/v1/seller/tenants/${tenantId}/products/${product.id}/variants`);
+      const [result, imageList] = await Promise.all([
+        apiRequest<ProductVariant[]>(`/api/v1/seller/tenants/${tenantId}/products/${product.id}/variants`),
+        apiRequest<ProductImage[]>(`/api/v1/seller/tenants/${tenantId}/products/${product.id}/images`),
+      ]);
+      setImages(imageList);
       setVariants(result);
       const inventoryPairs = await Promise.all(result.map(async (variant) => {
         const [inventory, history] = await Promise.all([
@@ -129,6 +136,30 @@ export function CatalogPage({ tenantId }: { tenantId: string }) {
     finally { setSaving(false); }
   }
 
+  async function uploadImage(event: ChangeEvent<HTMLInputElement>) {
+    if (!selected) return;
+    const file = event.target.files?.[0]; event.target.value = '';
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setError('Choose an image no larger than 5 MiB.'); return; }
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const form = new FormData(); form.append('file', file);
+      await apiRequest<ProductImage>(`/api/v1/seller/tenants/${tenantId}/products/${selected.id}/images`, { method: 'POST', body: form });
+      await loadVariants(selected); setNotice('Image uploaded. It will be public only after passing the safety scan and product publication.');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Image could not be uploaded.'); }
+    finally { setSaving(false); }
+  }
+
+  async function deleteImage(image: ProductImage) {
+    if (!selected || !window.confirm('Delete this product image?')) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      await apiRequest<void>(`/api/v1/seller/tenants/${tenantId}/products/${selected.id}/images/${image.id}`, { method: 'DELETE' });
+      await loadVariants(selected); setNotice('Product image deleted.');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Image could not be deleted.'); }
+    finally { setSaving(false); }
+  }
+
   return <Stack spacing={3}>
     <Stack direction={{ xs: 'column', sm: 'row' }} alignItems={{ sm: 'center' }} justifyContent="space-between" spacing={2}>
       <Box><Typography variant="h4" fontWeight={780}>Catalogue</Typography><Typography color="text.secondary" sx={{ mt: 0.5 }}>Manage products, variants, prices, and available stock.</Typography></Box>
@@ -166,6 +197,20 @@ export function CatalogPage({ tenantId }: { tenantId: string }) {
     <Drawer anchor="right" open={selected !== null} onClose={() => setSelected(null)} PaperProps={{ sx: { width: { xs: '100%', sm: 600 }, p: 3 } }}>
       {selected && <Stack spacing={2.5}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start"><Box><Typography variant="overline" color="primary.main">Product inventory</Typography><Typography variant="h5" fontWeight={760}>{selected.name}</Typography><Typography variant="body2" color="text.secondary">Stock adjustments are recorded in the movement history.</Typography></Box><IconButton aria-label="Close product details" onClick={() => setSelected(null)}><CloseRoundedIcon /></IconButton></Stack>
+        <Paper variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack spacing={1.5}>
+          <Stack direction="row" justifyContent="space-between" alignItems="center"><Box><Typography fontWeight={750}>Product images</Typography><Typography variant="caption" color="text.secondary">JPEG, PNG, or WebP · up to 5 MiB per image</Typography></Box>
+            <Button component="label" variant="outlined" disabled={saving || selected.status === 'ARCHIVED'}>Upload image<input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => void uploadImage(event)} /></Button>
+          </Stack>
+          {images.length === 0 ? <Typography variant="body2" color="text.secondary">No images uploaded yet.</Typography> : <Stack spacing={1}>
+            {images.map((image) => <Stack key={image.id} direction="row" alignItems="center" spacing={1.5} sx={{ p: 1, bgcolor: 'background.default', borderRadius: 2 }}>
+              {image.scanStatus === 'CLEAN' && selected.status === 'PUBLISHED'
+                ? <Box component="img" src={apiUrl(`/api/v1/marketplace/shops/${encodeURIComponent(shopSlug)}/products/${encodeURIComponent(selected.slug)}/images/${image.id}`)} alt={`${selected.name} product`} sx={{ width: 64, height: 64, borderRadius: 1.5, objectFit: 'cover' }} />
+                : <Box sx={{ width: 64, height: 64, borderRadius: 1.5, bgcolor: 'divider', display: 'grid', placeItems: 'center' }}><Typography variant="caption">Image</Typography></Box>}
+              <Box sx={{ flex: 1 }}><Typography variant="body2" fontWeight={650}>{image.contentType.replace('image/', '').toUpperCase()} · {(image.byteSize / 1024).toFixed(0)} KiB</Typography><Typography variant="caption" color="text.secondary">Safety scan: {image.scanStatus.replaceAll('_', ' ').toLowerCase()}</Typography></Box>
+              <Button size="small" color="error" onClick={() => void deleteImage(image)} disabled={saving}>Delete</Button>
+            </Stack>)}
+          </Stack>}
+        </Stack></Paper>
         <Button variant="outlined" startIcon={<AddRoundedIcon />} onClick={() => setVariantDialog(true)} disabled={selected.status === 'ARCHIVED'}>Add variant</Button>
         {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 5 }}><CircularProgress /></Box> : variants.length === 0 ? <Paper variant="outlined" sx={{ p: 3, borderRadius: 3 }}><Typography fontWeight={700}>No variants</Typography><Typography variant="body2" color="text.secondary">Add a variant before you can manage inventory.</Typography></Paper> : variants.map((variant) => {
           const inventory = inventories[variant.id];

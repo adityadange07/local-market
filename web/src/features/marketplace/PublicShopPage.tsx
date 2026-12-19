@@ -1,0 +1,100 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, FormControl, Grid, IconButton, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { apiRequest } from '../../api/client';
+import type { Category, Product, PublicProductVariant, PublicStorefront } from '../../api/contracts';
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const money = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(minor / 100);
+
+export function PublicShopPage({ slug }: { slug: string }) {
+  const [store, setStore] = useState<PublicStorefront | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [category, setCategory] = useState('');
+  const [selected, setSelected] = useState<Product | null>(null);
+  const [variants, setVariants] = useState<PublicProductVariant[]>([]);
+  const [variantsLoading, setVariantsLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadProducts = useCallback(async (categorySlug: string) => {
+    const params = new URLSearchParams({ limit: '100' });
+    if (categorySlug) params.set('category', categorySlug);
+    const result = await apiRequest<{ items: Product[] }>(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}/products?${params}`);
+    setProducts(result.items);
+  }, [slug]);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try {
+      const [storeData, categoryList] = await Promise.all([
+        apiRequest<PublicStorefront>(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}`),
+        apiRequest<Category[]>('/api/v1/marketplace/categories'),
+      ]);
+      setStore(storeData); setCategories(categoryList); await loadProducts('');
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'This shop could not be loaded.'); }
+    finally { setLoading(false); }
+  }, [loadProducts, slug]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    const productSlug = new URLSearchParams(window.location.search).get('product');
+    const product = productSlug ? products.find((item) => item.slug === productSlug) : undefined;
+    if (product && !autoOpened.current) { autoOpened.current = true; void openProduct(product); }
+  }, [products]);
+
+  async function openProduct(product: Product) {
+    setSelected(product); setVariants([]); setVariantsLoading(true);
+    try { setVariants(await apiRequest<PublicProductVariant[]>(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}/products/${encodeURIComponent(product.slug)}/variants`)); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : 'Product options could not be loaded.'); }
+    finally { setVariantsLoading(false); }
+  }
+
+  if (loading) return <Box sx={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>;
+  if (!store) return <Box maxWidth={760} mx="auto" px={2} py={8}><Alert severity="error">{error || 'This shop is not available.'}</Alert><Button href="/" startIcon={<ArrowBackRoundedIcon />} sx={{ mt: 2 }}>Back to marketplace</Button></Box>;
+
+  const today = new Date().getDay() === 0 ? 7 : new Date().getDay();
+  const todaysHours = store.hours.find((hour) => hour.dayOfWeek === today);
+  const fulfillment = store.fulfillment;
+  return <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box sx={{ bgcolor: 'primary.main', color: 'white', px: 2, py: 2 }}><Stack direction="row" alignItems="center" maxWidth={1120} mx="auto"><Button href="/" color="inherit" startIcon={<ArrowBackRoundedIcon />}>Marketplace</Button><Box sx={{ flex: 1 }} /><Typography fontWeight={800}>Local Shop OS</Typography></Stack></Box>
+    <Box maxWidth={1120} mx="auto" px={2} py={{ xs: 3, md: 5 }}>
+      <Paper sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 5, mb: 4 }}>
+        <Stack spacing={2}>
+          <Typography variant="overline" color="primary.main">Neighborhood storefront</Typography>
+          <Typography variant="h3" fontWeight={800} sx={{ fontSize: { xs: 34, md: 48 } }}>{store.displayName}</Typography>
+          {store.description && <Typography color="text.secondary" maxWidth={760}>{store.description}</Typography>}
+          <Stack direction="row" flexWrap="wrap" gap={1}><Chip label={`${store.address?.locality ?? ''}, ${store.address?.city ?? ''}`} /><Chip label={todaysHours?.closed ? 'Closed today' : todaysHours?.opensAt && todaysHours.closesAt ? `Today ${todaysHours.opensAt.slice(0, 5)}–${todaysHours.closesAt.slice(0, 5)}` : 'Hours unavailable'} color="primary" variant="outlined" />
+            {fulfillment?.deliveryEnabled && <Chip label={`Delivery · ${(fulfillment.deliveryRadiusMeters ?? 0) / 1000} km radius`} variant="outlined" />}{fulfillment?.pickupEnabled && <Chip label="Pickup available" variant="outlined" />}</Stack>
+          {store.address && <Typography variant="body2" color="text.secondary">{store.address.addressLine1}{store.address.addressLine2 ? `, ${store.address.addressLine2}` : ''}, {store.address.locality}, {store.address.city}, {store.address.state} {store.address.postalCode}</Typography>}
+        </Stack>
+      </Paper>
+
+      <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={2} sx={{ mb: 2.5 }}>
+        <Box><Typography variant="h4" fontWeight={780}>Shop products</Typography><Typography color="text.secondary">Prices and availability are confirmed by the shop.</Typography></Box>
+        <FormControl size="small" sx={{ minWidth: 200 }}><Select aria-label="Filter by category" displayEmpty value={category} onChange={async (event) => { setCategory(event.target.value); setLoading(true); try { await loadProducts(event.target.value); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Products could not be loaded.'); } finally { setLoading(false); } }}>
+          <MenuItem value="">All categories</MenuItem>{categories.map((item) => <MenuItem key={item.id} value={item.slug}>{item.name}</MenuItem>)}
+        </Select></FormControl>
+      </Stack>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {products.length === 0 ? <Paper sx={{ p: 5, textAlign: 'center', borderRadius: 4 }}><Typography fontWeight={700}>No products in this category</Typography><Typography color="text.secondary" sx={{ mt: 0.5 }}>Check back soon or choose another category.</Typography></Paper>
+        : <Grid container spacing={2}>{products.map((product) => <Grid key={product.id} size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card sx={{ height: '100%', borderRadius: 4 }}><CardActionArea onClick={() => void openProduct(product)} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
+            <Stack spacing={1}><Chip size="small" label={product.categoryName} sx={{ alignSelf: 'flex-start' }} /><Typography variant="h6" fontWeight={750}>{product.name}</Typography>{product.description && <Typography variant="body2" color="text.secondary" sx={{ minHeight: 42 }}>{product.description}</Typography>}<Typography variant="h6" fontWeight={800}>{money(product.priceMinor)}{product.compareAtPriceMinor && product.compareAtPriceMinor > product.priceMinor && <Typography component="span" variant="body2" color="text.secondary" sx={{ textDecoration: 'line-through', ml: 1 }}>{money(product.compareAtPriceMinor)}</Typography>}</Typography><Button size="small" sx={{ alignSelf: 'flex-start' }}>View options</Button></Stack>
+          </CardContent></CardActionArea></Card>
+        </Grid>)}</Grid>}
+      {store.hours.length > 0 && <Paper sx={{ mt: 4, p: 3, borderRadius: 4 }}><Typography variant="h6" fontWeight={720} mb={1.5}>Weekly hours</Typography><Stack spacing={0.7}>{[...store.hours].sort((a, b) => a.dayOfWeek - b.dayOfWeek).map((hour) => <Stack key={hour.dayOfWeek} direction="row" justifyContent="space-between"><Typography variant="body2">{DAYS[hour.dayOfWeek - 1]}</Typography><Typography variant="body2" color="text.secondary">{hour.closed ? 'Closed' : `${hour.opensAt?.slice(0, 5)}–${hour.closesAt?.slice(0, 5)}`}</Typography></Stack>)}</Stack></Paper>}
+    </Box>
+
+    <Dialog open={selected !== null} onClose={() => setSelected(null)} fullWidth maxWidth="sm"><DialogTitle sx={{ pr: 7 }}>{selected?.name}<IconButton aria-label="Close product options" onClick={() => setSelected(null)} sx={{ position: 'absolute', right: 8, top: 8 }}><CloseRoundedIcon /></IconButton></DialogTitle>
+      <DialogContent><Stack spacing={2} sx={{ pb: 2 }}>{selected?.description && <Typography color="text.secondary">{selected.description}</Typography>}
+        {variantsLoading ? <Box sx={{ display: 'grid', placeItems: 'center', py: 4 }}><CircularProgress /></Box> : variants.length === 0 ? <Alert severity="info">Contact the shop to confirm available options and current stock.</Alert> : variants.map((variant) => <Paper key={variant.id} variant="outlined" sx={{ p: 2, borderRadius: 3 }}><Stack direction="row" justifyContent="space-between"><Box><Typography fontWeight={700}>{variant.name}</Typography><Typography variant="caption" color="text.secondary">{variant.variantCode}</Typography></Box><Typography fontWeight={750}>{money(variant.priceMinor ?? selected?.priceMinor ?? 0)}</Typography></Stack></Paper>)}
+        {fulfillment?.minimumOrderMinor != null && fulfillment.minimumOrderMinor > 0 && <Typography variant="caption" color="text.secondary">Minimum order {money(fulfillment.minimumOrderMinor)}. Delivery is managed by the shop.</Typography>}
+      </Stack></DialogContent>
+    </Dialog>
+  </Box>;
+}

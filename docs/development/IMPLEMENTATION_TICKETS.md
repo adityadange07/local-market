@@ -361,3 +361,17 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Seller product details now list scan statuses, accept JPEG/PNG/WebP uploads up to 5 MiB, show clean public thumbnails for published products, and confirm image deletion. The typed client now supports multipart requests and empty success bodies. Scanner status remains visible because unscanned files are not public. Frontend build was not run; web dependencies remain uninstalled.
+
+## LSOS-037 — Public marketplace discovery and shop storefront
+
+- **Epic:** Customer Marketplace. **Description:** Add public marketplace search/discovery and shareable shop storefront routes to the web application. **Business value:** Makes approved Nagpur shops and their published products discoverable without customer sign-in.
+- **Technical requirements:** Public API DTOs only; nearby radius and pagination bounds; explicit browser location opt-in with Nagpur center fallback; shop/product search with city/category filters; URL-safe `/shop/{slug}` route; storefront hours/address/fulfillment; product variant prices; no stock counts or tenant-only data.
+- **Affected modules:** `web/` routing and marketplace pages; existing public marketplace APIs. **Database:** No change. **API:** Nearby, shop search, product search, categories, public storefront, published products, public variants. **UI:** Discovery home, search results, public shop page, product options dialog.
+- **Implementation steps:** Add public DTOs; route root and `/shop/{slug}` separately from `/seller`; build nearby/search views; build store header and product catalogue; add product variant detail and direct share links; document routes.
+- **Dependencies:** LSOS-021, LSOS-022, LSOS-025, LSOS-033.
+- **Tests:** Typecheck/build when dependencies are available; API-backed cases for empty results, pagination, category/search filters, missing/unpublished shop, public data visibility; UI cases for geolocation denial and responsive layouts.
+- **Acceptance criteria:** Visitor can discover nearby shops, search shops/products, open a shareable storefront, filter products, and inspect options and fulfillment details; APIs expose only approved/published marketplace data.
+- **Definition of Done:** No private seller data or inventory counts in public UI, clear loading/empty/error states, route fallback works when opened directly, docs updated, relevant checks pass.
+- **Priority:** P0. **Estimated hours:** 28.
+
+**Implemented:** Root web route now shows a Nagpur-centric nearby marketplace with optional location, shop/product search, and categories. `/shop/{slug}` renders the public storefront, products, hours, fulfillment details, and product variant prices. Seller workspace remains at `/seller`. Customer authentication and checkout are not included in this read-only discovery slice; frontend build was not run because dependencies are not installed.

@@ -11,6 +11,8 @@ npm run dev
 
 Vite proxies `/api` to `http://localhost:8080`; set `VITE_API_PROXY_TARGET` to override. Production should serve the SPA and API on one origin behind Nginx. No access token is placed in a URL or persistent local storage; the current MVP keeps the auth session in tab-scoped `sessionStorage` and rotates access tokens through the refresh API.
 
+The public marketplace is served at `/`, shareable shop storefronts use `/shop/{slug}`, and the seller workspace is at `/seller`.
+
 ## Structure
 
 ```text

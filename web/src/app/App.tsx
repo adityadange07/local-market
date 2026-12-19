@@ -1,8 +1,15 @@
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import { AuthProvider } from './AuthProvider';
 import { SellerDashboard } from '../features/seller/SellerDashboard';
+import { MarketplacePage } from '../features/marketplace/MarketplacePage';
+import { PublicShopPage } from '../features/marketplace/PublicShopPage';
 import { theme } from '../theme/theme';
 
 export function App() {
-  return <ThemeProvider theme={theme}><CssBaseline /><AuthProvider><SellerDashboard /></AuthProvider></ThemeProvider>;
+  const path = window.location.pathname;
+  const shopMatch = path.match(/^\/shop\/([^/]+)\/?$/);
+  const page = path === '/seller' || path.startsWith('/seller/')
+    ? <AuthProvider><SellerDashboard /></AuthProvider>
+    : shopMatch ? <PublicShopPage slug={decodeURIComponent(shopMatch[1])} /> : <MarketplacePage />;
+  return <ThemeProvider theme={theme}><CssBaseline />{page}</ThemeProvider>;
 }

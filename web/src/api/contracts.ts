@@ -243,6 +243,66 @@ export interface StorePaymentSettings {
   updatedAt: string | null;
 }
 
+export interface MarketplacePage<T> {
+  items: T[];
+  offset: number;
+  limit: number;
+  total: number;
+}
+
+export interface NearbyShop {
+  storeId: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  locality: string;
+  city: string;
+  postalCode: string;
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+  distanceMeters: number;
+}
+
+export interface ShopSearchResult {
+  storeId: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  locality: string;
+  city: string;
+  postalCode: string;
+  deliveryEnabled: boolean;
+  pickupEnabled: boolean;
+}
+
+export interface ProductSearchResult {
+  productId: string;
+  productSlug: string;
+  productName: string;
+  categorySlug: string;
+  categoryName: string;
+  priceMinor: number;
+  shopSlug: string;
+  shopName: string;
+  city: string;
+}
+
+export interface PublicStorefront {
+  displayName: string;
+  description: string | null;
+  slug: string;
+  address: StoreAddress | null;
+  fulfillment: StoreFulfillment | null;
+  hours: StoreHour[];
+}
+
+export interface PublicProductVariant {
+  id: string;
+  variantCode: string;
+  name: string;
+  priceMinor: number | null;
+}
+
 export interface ApiProblem {
   code?: string;
   message?: string;

@@ -166,6 +166,13 @@ export interface AuditEvent {
   createdAt: string;
 }
 
+export interface AdminCustomer {
+  id: string;
+  maskedPhone: string;
+  status: string;
+  createdAt: string;
+}
+
 export interface Product {
   id: string;
   categoryId: string;

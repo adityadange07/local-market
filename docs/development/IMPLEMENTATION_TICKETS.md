@@ -493,3 +493,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 20.
 
 **Implemented:** V24 grants runtime category insert/update. Added permission-gated admin list/create/update APIs with uniqueness, parent activity, and recursive cycle checks plus transactional audit events. The admin UI supports category create/edit and confirmed activation/deactivation without deletion.
+
+## LSOS-047 — Admin customer lookup
+
+- **Epic:** Admin Web and Customer Support. **Description:** Add a bounded, read-only lookup for customer accounts using an exact phone number or latest-account list. **Business value:** Helps support operators identify an account without exposing unnecessary personal data.
+- **Technical requirements:** Require MFA + `platform.customers.read`; exact normalized-phone search only; latest 100 CUSTOMER-role accounts when unfiltered; mask all but the final four digits; return ID, status, creation time only; no customer mutation in this slice.
+- **Affected modules:** Backend admin/security, web admin. **Database:** No change. **API:** `GET /api/v1/admin/customers?phone=`. **UI:** Exact phone search and bounded recent list.
+- **Implementation steps:** Add DTO/service/controller; apply platform-admin transaction context and role filter; add web customer lookup; document data minimization.
+- **Dependencies:** LSOS-017, LSOS-040. **Test cases:** Backend compile; web build; exact phone normalization; non-customer exclusion; masked output; latest-100 bound; no-MFA denial.
+- **Acceptance criteria:** An authorized support/admin operator can find customer accounts without seeing full phone numbers, addresses, or order contents.
+- **Definition of Done:** RLS and permission checks are server-side; returned PII is minimized; responsive loading/empty/error states and docs are complete.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Added a permission-gated customer lookup limited to CUSTOMER-role users, exact normalized phone matching, newest 100 results, and masked numbers. The admin screen exposes no address or order details.

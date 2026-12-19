@@ -9,12 +9,13 @@ import { SubscriptionPaymentsPage } from './SubscriptionPaymentsPage';
 import { SubscriptionInvoicesPage } from './SubscriptionInvoicesPage';
 import { AuditLogPage } from './AuditLogPage';
 import { CategoriesPage } from './CategoriesPage';
+import { CustomersPage } from './CustomersPage';
 
 interface EnrollmentStart { secret: string; otpauthUri: string; expiresAt: string; }
 interface StepUpToken { accessToken: string; tokenType: string; expiresIn: number; }
 interface EnrollmentComplete { stepUpSession: StepUpToken; recoveryCodes: string[]; }
 type GateMode = 'loading' | 'enroll' | 'verify' | 'ready';
-type AdminSection = 'shops' | 'plans' | 'payments' | 'invoices' | 'categories' | 'audit';
+type AdminSection = 'shops' | 'plans' | 'payments' | 'invoices' | 'categories' | 'customers' | 'audit';
 
 export function AdminDashboard() {
   const auth = useAuth();
@@ -80,8 +81,8 @@ export function AdminDashboard() {
             {mode === 'ready' ? <Stack spacing={2}>
               <Alert severity="success">Administrator MFA is verified. Elevated access is active for a short session.</Alert>
               {recoveryCodes.length > 0 && <Alert severity="warning"><Typography sx={{ fontWeight: 700 }} gutterBottom>Save these recovery codes now</Typography><Typography component="span" sx={{ fontFamily: 'monospace', wordBreak: 'break-word' }}>{recoveryCodes.join(' · ')}</Typography></Alert>}
-              <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}><Button variant={section === 'shops' ? 'contained' : 'outlined'} onClick={() => setSection('shops')}>Shop applications</Button><Button variant={section === 'categories' ? 'contained' : 'outlined'} onClick={() => setSection('categories')}>Categories</Button><Button variant={section === 'plans' ? 'contained' : 'outlined'} onClick={() => setSection('plans')}>Subscription plans</Button><Button variant={section === 'payments' ? 'contained' : 'outlined'} onClick={() => setSection('payments')}>Subscription payments</Button><Button variant={section === 'invoices' ? 'contained' : 'outlined'} onClick={() => setSection('invoices')}>Invoices</Button><Button variant={section === 'audit' ? 'contained' : 'outlined'} onClick={() => setSection('audit')}>Audit log</Button></Stack>
-              {section === 'shops' ? <ShopApplicationsPage onStepUpRequired={requireStepUp} /> : section === 'categories' ? <CategoriesPage onStepUpRequired={requireStepUp} /> : section === 'plans' ? <SubscriptionPlansPage onStepUpRequired={requireStepUp} /> : section === 'payments' ? <SubscriptionPaymentsPage onStepUpRequired={requireStepUp} /> : section === 'invoices' ? <SubscriptionInvoicesPage onStepUpRequired={requireStepUp} /> : <AuditLogPage onStepUpRequired={requireStepUp} />}
+              <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}><Button variant={section === 'shops' ? 'contained' : 'outlined'} onClick={() => setSection('shops')}>Shop applications</Button><Button variant={section === 'categories' ? 'contained' : 'outlined'} onClick={() => setSection('categories')}>Categories</Button><Button variant={section === 'customers' ? 'contained' : 'outlined'} onClick={() => setSection('customers')}>Customers</Button><Button variant={section === 'plans' ? 'contained' : 'outlined'} onClick={() => setSection('plans')}>Subscription plans</Button><Button variant={section === 'payments' ? 'contained' : 'outlined'} onClick={() => setSection('payments')}>Subscription payments</Button><Button variant={section === 'invoices' ? 'contained' : 'outlined'} onClick={() => setSection('invoices')}>Invoices</Button><Button variant={section === 'audit' ? 'contained' : 'outlined'} onClick={() => setSection('audit')}>Audit log</Button></Stack>
+              {section === 'shops' ? <ShopApplicationsPage onStepUpRequired={requireStepUp} /> : section === 'categories' ? <CategoriesPage onStepUpRequired={requireStepUp} /> : section === 'customers' ? <CustomersPage onStepUpRequired={requireStepUp} /> : section === 'plans' ? <SubscriptionPlansPage onStepUpRequired={requireStepUp} /> : section === 'payments' ? <SubscriptionPaymentsPage onStepUpRequired={requireStepUp} /> : section === 'invoices' ? <SubscriptionInvoicesPage onStepUpRequired={requireStepUp} /> : <AuditLogPage onStepUpRequired={requireStepUp} />}
             </Stack> : <Stack spacing={2.5}>
               {error && <Alert severity="error">{error}</Alert>}
               <Box><Typography variant="h5" sx={{ fontWeight: 750 }}>{mode === 'enroll' ? 'Set up authenticator' : 'Verify administrator MFA'}</Typography><Typography color="text.secondary" sx={{ mt: 0.75 }}>{mode === 'enroll' ? 'Add this account to an authenticator app, then enter its current six-digit code.' : 'Enter a current six-digit code from your registered authenticator app to continue.'}</Typography></Box>

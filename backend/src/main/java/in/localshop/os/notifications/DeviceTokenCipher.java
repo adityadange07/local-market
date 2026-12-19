@@ -24,4 +24,9 @@ public class DeviceTokenCipher {
         try{byte[] iv=new byte[12];random.nextBytes(iv);Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));byte[] encrypted=c.doFinal(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));return ByteBuffer.allocate(iv.length+encrypted.length).put(iv).put(encrypted).array();}
         catch(Exception e){throw new IllegalStateException("Device token encryption failed.",e);}
     }
+    public String decrypt(byte[] value){
+        if(key.length!=32)throw new IllegalStateException("Device token decryption key is not configured.");
+        try{ByteBuffer input=ByteBuffer.wrap(value);byte[] iv=new byte[12];input.get(iv);byte[] encrypted=new byte[input.remaining()];input.get(encrypted);Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,new SecretKeySpec(key,"AES"),new GCMParameterSpec(128,iv));return new String(c.doFinal(encrypted),java.nio.charset.StandardCharsets.UTF_8);}
+        catch(Exception e){throw new IllegalStateException("Device token decryption failed.",e);}
+    }
 }

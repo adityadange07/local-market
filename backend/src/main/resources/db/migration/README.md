@@ -36,3 +36,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 21 — Notifications and device registrations
 
 `V21__notifications_and_devices.sql` adds user/tenant inbox notifications, a transactional delivery outbox, and RLS-owned device token records. Notification content is immutable and only `read_at` may change; device tokens are stored encrypted and indexed by a one-way hash. Order and subscription event creation writes inbox/outbox records atomically.
+
+# Version 22 — Notification delivery leases and receipts
+
+`V22__notification_delivery_leases_and_receipts.sql` adds expiring worker leases, bounded attempt states, terminal/no-device states, and Expo ticket receipt storage. System-scoped RLS grants let concurrent workers claim with `SKIP LOCKED`, resolve active users/devices, and deactivate provider-invalid tokens.

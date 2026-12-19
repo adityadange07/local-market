@@ -22,7 +22,7 @@ Expose only required HTTPS (and tightly controlled SSH/admin access); firewall d
 
 For subscription billing, provision `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` through the secret manager. Configure the provider webhook to the exact HTTPS `/api/v1/subscriptions/webhooks/razorpay` endpoint for `payment.captured`, `payment.failed`, and `payment.authorized`; use test-mode credentials and secret in staging. Do not place these values in Compose files, repository environment files, or logs.
 
-Before enabling customer device registration, provision `DEVICE_TOKEN_ENCRYPTION_KEY` as Base64 encoding of 32 random bytes. Push delivery requires the follow-on outbox worker and Expo provider configuration; until then notifications remain available in-app and delivery rows remain queued.
+Before enabling customer device registration, provision `DEVICE_TOKEN_ENCRYPTION_KEY` as Base64 encoding of 32 random bytes. The Expo worker uses the provider HTTPS API and runs from the backend scheduler; monitor queued/retrying/dead outbox rows and pending receipts, and ensure mobile clients deduplicate by notification ID because delivery is at-least-once.
 
 ## Data recovery and continuity
 

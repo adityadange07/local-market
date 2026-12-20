@@ -844,3 +844,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added a synchronized two-thread retry test with the same user and idempotency key. Both responses resolve to one order, with one order item and two units reserved. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-074 — Verify checkout rollback on notification failure
+
+- **Epic:** Checkout transaction integrity. **Description:** Ensure order creation, stock reservation, and cart transition roll back together if transactional notification persistence fails. **Business value:** Customers are never left with an order or unavailable stock when the order event cannot be recorded.
+- **Technical requirements:** Inject a notification event failure in PostGIS integration coverage and inspect persisted order, inventory, and cart state after the transaction fails.
+- **Affected modules:** Checkout and notification integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Create an active cart with available stock; inject a failing event writer; assert the exception; verify no order exists for the cart, reserved quantity is unchanged, and the cart remains active.
+- **Dependencies:** LSOS-071, LSOS-073. **Test cases:** Downstream notification failure after order and reservation writes; transaction atomicity.
+- **Acceptance criteria:** Failed notification write leaves no order, no extra reservation, and the original active cart remains retryable.
+- **Definition of Done:** PostGIS rollback scenario and full backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added a failing notification event writer to the PostGIS checkout scenario and verified that order creation and reservation roll back while the cart remains active. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

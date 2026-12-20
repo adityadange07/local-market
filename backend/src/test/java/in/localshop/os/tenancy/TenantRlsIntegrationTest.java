@@ -1137,6 +1137,29 @@ class TenantRlsIntegrationTest {
                     "SELECT count(*) FROM order_items WHERE tenant_id=? AND product_variant_id=?",
                     Integer.class, application.tenantId(), retryVariant.id())).isEqualTo(1);
 
+            setAuthenticatedUser(USER_C, List.of());
+            customerCarts.add(new AddCartItemRequest("nagpur-daily", retryVariant.id(), 1));
+            var rollbackCart = customerCarts.view();
+            NotificationEventService failingNotificationEvents = new NotificationEventService(
+                    runtimeJdbc, new ObjectMapper(), clock) {
+                @Override
+                public void orderPlaced(UUID tenant, UUID order) {
+                    throw new IllegalStateException("Simulated notification persistence failure.");
+                }
+            };
+            CheckoutService failingCheckout = new CheckoutService(runtimeJdbc, contextHolder, databaseContext,
+                    new DataSourceTransactionManager(runtimeDataSource), permissionAuthorization, auditEvents, clock,
+                    failingNotificationEvents);
+            assertThrows(IllegalStateException.class,
+                    () -> failingCheckout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
+                            OrderPaymentMethod.COD), "checkout-notice-failure-01"));
+            assertThat(customerCarts.view().id()).isEqualTo(rollbackCart.id());
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM orders WHERE cart_id=?", Integer.class, rollbackCart.id())).isZero();
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), retryVariant.id())).isEqualTo(2);
+
             setAuthenticatedUser(USER_A, List.of());
             var duplicateSku = new ProductRequest(
                     groceryCategory, "RICE-5KG", "basmati-5kg", "Basmati rice", null, 15000, null);

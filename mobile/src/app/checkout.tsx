@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { router } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiGet, apiPost } from '@/api/client';
@@ -46,7 +46,7 @@ export default function CheckoutScreen() {
     finally { setLoading(false); }
   }, [auth.accessToken]);
 
-  useEffect(() => { void load(); }, [load]);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
 
   async function placeOrder() {
     if (!auth.accessToken || !cart?.items.length) return;
@@ -77,7 +77,7 @@ export default function CheckoutScreen() {
         <Text style={styles.kicker}>ONE SHOP PER ORDER</Text><Text style={styles.title}>Checkout</Text><Text style={styles.shopName}>{cart.shopName}</Text>
         <Text style={styles.label}>How would you like your order?</Text>
         <View style={styles.choiceRow}>{store?.fulfillment?.pickupEnabled && <Pressable onPress={() => setFulfillment('PICKUP')} style={[styles.choice, fulfillment === 'PICKUP' && styles.choiceSelected]}><Text style={styles.choiceTitle}>Pickup</Text><Text style={styles.choiceHint}>Collect from shop</Text></Pressable>}{store?.fulfillment?.deliveryEnabled && <Pressable onPress={() => setFulfillment('DELIVERY')} style={[styles.choice, fulfillment === 'DELIVERY' && styles.choiceSelected]}><Text style={styles.choiceTitle}>Delivery</Text><Text style={styles.choiceHint}>Delivered by shop</Text></Pressable>}</View>
-        {fulfillment === 'DELIVERY' && <View style={styles.section}><Text style={styles.label}>Delivery address</Text>{addresses.length === 0 ? <View style={styles.card}><Text style={styles.body}>You don’t have a saved address yet. Add one from your customer account before placing a delivery order.</Text><Pressable onPress={() => router.push('/account')}><Text style={styles.link}>Open account</Text></Pressable></View> : addresses.map((address) => <Pressable key={address.id} onPress={() => setAddressId(address.id)} style={[styles.address, address.id === addressId && styles.choiceSelected]}><View style={[styles.radio, address.id === addressId && styles.radioOn]} /><View style={styles.addressInfo}><Text style={styles.addressTitle}>{address.label} · {address.recipientName}</Text><Text style={styles.addressText}>{address.addressLine1}, {address.locality}, {address.city} {address.postalCode}</Text></View></Pressable>)}</View>}
+        {fulfillment === 'DELIVERY' && <View style={styles.section}><Text style={styles.label}>Delivery address</Text>{addresses.length === 0 && <View style={styles.card}><Text style={styles.body}>Add a delivery address before placing this order.</Text></View>}{addresses.map((address) => <Pressable key={address.id} onPress={() => setAddressId(address.id)} style={[styles.address, address.id === addressId && styles.choiceSelected]}><View style={[styles.radio, address.id === addressId && styles.radioOn]} /><View style={styles.addressInfo}><Text style={styles.addressTitle}>{address.label} · {address.recipientName}</Text><Text style={styles.addressText}>{address.addressLine1}, {address.locality}, {address.city} {address.postalCode}</Text></View></Pressable>)}<Pressable onPress={() => router.push('/addresses')}><Text style={styles.link}>+ Add or manage addresses</Text></Pressable></View>}
         <Text style={styles.label}>Payment method</Text><View style={styles.choiceRow}><Pressable onPress={() => setPayment('UPI_DIRECT')} style={[styles.choice, payment === 'UPI_DIRECT' && styles.choiceSelected]}><Text style={styles.choiceTitle}>UPI Direct</Text><Text style={styles.choiceHint}>Pay the shop</Text></Pressable><Pressable onPress={() => setPayment('COD')} style={[styles.choice, payment === 'COD' && styles.choiceSelected]}><Text style={styles.choiceTitle}>Cash on delivery</Text><Text style={styles.choiceHint}>Pay when you receive it</Text></Pressable></View>
         <View style={styles.summary}><Text style={styles.summaryLabel}>Order subtotal</Text><Text style={styles.summaryValue}>{money(cart.subtotalMinor)}</Text></View><Text style={styles.notice}>The shop will confirm your order and arrange delivery or pickup directly.</Text>
         {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}

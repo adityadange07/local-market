@@ -50,5 +50,6 @@ export async function apiMutate<T>(path: string, method: 'PUT' | 'DELETE', body:
     throw new Error(problem.message ?? `Request failed (${response.status}).`);
   }
   if (response.status === 204) return undefined as T;
-  return await response.json() as T;
+  const raw = await response.text();
+  return raw ? JSON.parse(raw) as T : undefined as T;
 }

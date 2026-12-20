@@ -636,3 +636,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Added delivery/pickup and saved-address selection, UPI Direct/COD choice, idempotent checkout request, and order confirmation with seller UPI instructions. Mobile TypeScript check passes.
+
+## LSOS-058 — Customer mobile address management
+
+- **Epic:** Customer Android. **Description:** Add, edit, remove, and select customer delivery addresses. **Business value:** Makes shop-managed delivery usable without requiring customers to create addresses on the web.
+- **Technical requirements:** Use owner-scoped address APIs; validate required recipient/address/PIN fields; support default address; do not collect coordinates unless the customer explicitly provides them.
+- **Affected modules:** Mobile customer account, address route, checkout. **Database:** None. **API:** Customer addresses GET/POST/PUT/DELETE. **UI:** Saved address list, add/edit form, default selection, checkout address refresh.
+- **Implementation steps:** Add address DTO and API calls; build list and form; add edit/remove confirmations; expose account entry; refresh checkout when returning from address management.
+- **Dependencies:** LSOS-054, LSOS-057, customer address backend. **Test cases:** TypeScript check; Android bundle; create/edit/delete; invalid PIN; optional phone; default selection; empty list; delivery checkout after adding an address.
+- **Acceptance criteria:** Customer can maintain multiple saved addresses and use one for a delivery checkout.
+- **Definition of Done:** Server enforces ownership and address validity; app handles loading, empty, success, and error states.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** Added customer address list and create/edit/remove flows, default-address selection, input validation, and checkout refresh when returning from the address screen.

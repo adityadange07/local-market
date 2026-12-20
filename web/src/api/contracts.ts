@@ -124,6 +124,16 @@ export interface TeamMember {
   joinedAt: string | null;
 }
 
+export interface SellerSalesSummary {
+  fromDate: string;
+  toDate: string;
+  completedOrders: number;
+  grossSalesMinor: number;
+  averageOrderValueMinor: number;
+  dailySales: Array<{ date: string; completedOrders: number; grossSalesMinor: number }>;
+  topProducts: Array<{ productName: string; unitsSold: number; grossSalesMinor: number }>;
+}
+
 export interface SubscriptionPlan {
   id: string;
   code: string;

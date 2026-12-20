@@ -8,6 +8,7 @@ import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import { apiRequest } from '../../api/client';
 import type { ShopApplication, ShopApplicationList } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
@@ -19,8 +20,9 @@ import { OrdersPage } from './OrdersPage';
 import { StoreSettingsPage } from './StoreSettingsPage';
 import { NotificationsPage } from './NotificationsPage';
 import { TeamPage } from './TeamPage';
+import { ReportsPage } from './ReportsPage';
 
-type WorkspaceView = 'orders' | 'catalog' | 'store' | 'billing' | 'notifications' | 'team';
+type WorkspaceView = 'orders' | 'catalog' | 'store' | 'billing' | 'notifications' | 'team' | 'reports';
 const SELECTED_TENANT_KEY = 'localshop.web.tenant.v1';
 
 export function SellerDashboard() {
@@ -115,6 +117,9 @@ export function SellerDashboard() {
       <ListItemButton selected={view === 'team'} onClick={() => { setView('team'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
         <ListItemIcon><GroupsOutlinedIcon /></ListItemIcon><ListItemText primary="Team" />
       </ListItemButton>
+      <ListItemButton selected={view === 'reports'} onClick={() => { setView('reports'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
+        <ListItemIcon><AssessmentOutlinedIcon /></ListItemIcon><ListItemText primary="Reports" />
+      </ListItemButton>
     </List>
     <Box sx={{ mt: 'auto', p: 2 }}><Typography variant="caption" sx={{
       color: "text.secondary"
@@ -148,7 +153,7 @@ export function SellerDashboard() {
           {selected.status === 'PENDING_APPROVAL' ? 'Your shop application is under review. You can prepare your account while we review it.' : `Shop status: ${selected.status.replaceAll('_', ' ').toLowerCase()}.`}
         </Alert>}
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : view === 'store' ? <StoreSettingsPage tenantId={tenantId} shopApproved={selected.status === 'APPROVED'} /> : view === 'notifications' ? <NotificationsPage tenantId={tenantId} /> : view === 'team' ? <TeamPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
+        {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : view === 'store' ? <StoreSettingsPage tenantId={tenantId} shopApproved={selected.status === 'APPROVED'} /> : view === 'notifications' ? <NotificationsPage tenantId={tenantId} /> : view === 'team' ? <TeamPage tenantId={tenantId} /> : view === 'reports' ? <ReportsPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
       </Box>
     </Box>
   );

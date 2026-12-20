@@ -740,3 +740,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 10.
 
 **Implemented:** Added tenant-scoped owner-only team APIs and responsive dashboard controls. Existing verified accounts can be added as manager/staff; role change and soft removal are audited. Owner membership is protected. Backend package and web build checks pass.
+
+## LSOS-066 — Seller business reports
+
+- **Epic:** Seller operations. **Description:** Show completed order sales by date and top-selling products for a chosen range. **Business value:** Helps local shops understand completed business without presenting order value as platform revenue.
+- **Technical requirements:** Tenant reports permission; IST boundaries; inclusive date range 1–91 days; count only orders with completed status history; aggregate snapshots; bounded top ten.
+- **Affected modules:** Reporting backend and seller dashboard. **Database:** None. **API:** `GET /seller/tenants/{tenantId}/reports/sales?fromDate=&toDate=`. **UI:** Date filters, gross sales, completed orders, average order, daily visualization, top products.
+- **Implementation steps:** Add validated service/DTO; query tenant-scoped completed status and immutable order item snapshots; build report cards and daily bars; document gross-sales semantics.
+- **Dependencies:** LSOS-028, seller dashboard. **Test cases:** Backend compile; web typecheck/build; cross-tenant denial; date bounds; no-order state; totals match completed-only orders; product rank.
+- **Acceptance criteria:** Authorized seller sees completed sales and top products within the selected IST date range; pending and rejected orders are excluded.
+- **Definition of Done:** All reads are tenant scoped and bounded; report numbers derive from backend completed status events; build passes.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** Added a tenant-scoped completed-sales API with IST date filtering and top ten products, plus responsive seller report cards and daily bars. Backend package and web typecheck/build pass.

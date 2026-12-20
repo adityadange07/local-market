@@ -29,14 +29,14 @@
         <h1>Local commerce, run by the shops that know their neighborhoods.</h1>
         <p>Local Shop OS is a subscription SaaS marketplace for independent shops in India. This guide explains the business, product, architecture, data boundaries, development workflow, local setup, and work required before a Nagpur pilot.</p>
         <div class="badges"><span class="badge">Nagpur, Maharashtra · initial market</span><span class="badge">Multi-tenant modular monolith</span><span class="badge">Customer Android · Seller/Admin web</span><span class="badge">Version 1 API</span></div>
-        <div class="meta">Guide snapshot: 20 December 2026 · Current implementation ticket recorded: LSOS-067 · Status: active development, not production-ready</div>
+        <div class="meta">Guide snapshot: 20 December 2026 · Current implementation ticket recorded: LSOS-074 · Estimated development effort complete: about 78% · Status: active development, not production-ready</div>
       </header>
 
       <section aria-labelledby="at-a-glance"><h2 id="at-a-glance">At a glance</h2>
         <div class="grid three">
           <article class="card"><span class="tag">Product</span><p class="big">0% order commission</p><p>Shops subscribe monthly or annually. Customers pay the shop directly by UPI Direct or COD.</p></article>
           <article class="card"><span class="tag">Pilot</span><p class="big">10–20 shops</p><p>Begin in Nagpur. One shop is one tenant. The model supports expansion to other Indian cities.</p></article>
-          <article class="card"><span class="tag open">Delivery</span><p class="big">Build in progress</p><p>Core customer, seller, admin, billing, and notification slices exist. Production gates and pilot operations remain.</p></article>
+          <article class="card"><span class="tag open">Delivery</span><p class="big">≈78% effort complete</p><p>Planning estimate. Core customer, seller, admin, billing, and notification slices exist. End-to-end release validation and pilot operations remain.</p></article>
         </div>
         <div class="callout warning"><strong>Read this status correctly.</strong> A successful typecheck or Java package build demonstrates compilation. It does not demonstrate end-to-end correctness, security readiness, migration success in production, store approval, Play Store release, or pilot readiness.</div>
       </section>
@@ -105,7 +105,7 @@
           <tr><td>Platform services</td><td>notifications, notification_outbox, device_tokens, notification_push_receipts, audit_logs, support_tickets</td><td>Notifications target one user or tenant; device tokens are user-owned and encrypted; audit/support use explicit policies.</td></tr>
         </tbody></table></div>
         <h3>Key relationships and constraints</h3><ul><li>One tenant represents one shop in MVP; many users can have distinct tenant memberships.</li><li>One cart has one shop; one order has one shop and an idempotency key per customer.</li><li>Order line, address, payment and status snapshots remain attributable to their tenant/order.</li><li>Reviews are one per order with rating 1–5. Inventory has nonnegative stock/reservation checks and movement history.</li><li>Subscription plan versions and invoice values are snapshots; payment/webhook identifiers are deduplicated.</li><li>Spatial shop location supports PostGIS proximity indexes; search and tenant filters need matching B-tree indexes.</li></ul>
-        <p class="small muted">Migration history currently reaches V28. Review <a href="architecture/DATABASE_DESIGN.md">DATABASE_DESIGN.md</a> and individual Flyway files for exact fields, policies, and constraints.</p>
+        <p class="small muted">Migration history currently reaches V29. The latest migration permits public/customer scopes to read availability only for active variants of published products at published stores in approved tenants. Review <a href="architecture/DATABASE_DESIGN.md">DATABASE_DESIGN.md</a> and individual Flyway files for exact fields, policies, and constraints.</p>
       </section>
 
       <section id="api"><h2>7. API design</h2>
@@ -143,7 +143,7 @@
         <p>Build a thin vertical slice, then expand role workflows. Keep schema/auth/tenant/order/payment boundaries serialized; web and Android can progress in parallel after DTOs stabilize.</p>
         <div class="phase"><span class="n">0</span><div><strong>Product requirements and architecture</strong><p>Business rules, MVP, domain relationships, security model, API contract.</p></div><span class="tag done">Documented</span></div>
         <div class="phase"><span class="n">1</span><div><strong>Repository and development environment</strong><p>Monorepo, Compose database/Redis, local profiles, CI foundations.</p></div><span class="tag done">Initialized</span></div>
-        <div class="phase"><span class="n">2</span><div><strong>Backend foundation and schema</strong><p>Spring Boot modules, Flyway migrations V1–V28, PostgreSQL/PostGIS, DTO/OpenAPI.</p></div><span class="tag">Implemented; validation ongoing</span></div>
+        <div class="phase"><span class="n">2</span><div><strong>Backend foundation and schema</strong><p>Spring Boot modules, Flyway migrations V1–V29, PostgreSQL/PostGIS, DTO/OpenAPI.</p></div><span class="tag">Implemented; validation ongoing</span></div>
         <div class="phase"><span class="n">3–5</span><div><strong>Authentication, tenancy, seller onboarding, catalogue</strong><p>OTP/JWT, admin MFA, RLS, approved shop, products, variants, stock, image API/UI.</p></div><span class="tag">Core code present</span></div>
         <div class="phase"><span class="n">6–8</span><div><strong>Marketplace, cart, checkout, orders, subscriptions</strong><p>Public discovery, one-shop checkout, UPI/COD, seller order workflow, Razorpay/manual subscription payments.</p></div><span class="tag">Core code present</span></div>
         <div class="phase"><span class="n">9–12</span><div><strong>Notifications and role applications</strong><p>In-app/push, seller/admin web, customer Android profile and purchase journey.</p></div><span class="tag">In progress</span></div>
@@ -154,19 +154,19 @@
       <section id="tickets"><h2>11. Implementation tracking</h2>
         <p>Tickets are documented in <a href="development/IMPLEMENTATION_TICKETS.md">IMPLEMENTATION_TICKETS.md</a>. Each ticket has business value, modules, API/database/UI changes, dependencies, tests, acceptance criteria, priority, and hours. The working rule is one coherent ticket per change and commit.</p>
         <div class="grid">
-          <article class="card"><h3>Most recent recorded implementation</h3><p><span class="tag done">LSOS-067</span> Customer profile table/API and Android editor, committed as <code>2befbf9</code>. Builds: backend package and Expo TypeScript/Android export.</p><p>Immediately before it: seller reports (LSOS-066), seller team (LSOS-065), customer reviews (LSOS-063/064), seller notifications (LSOS-062), and customer push/inbox/order/address journeys.</p></article>
+          <article class="card"><h3>Most recent recorded implementation</h3><p><span class="tag done">LSOS-074</span> Checkout rollback coverage: simulated notification failure leaves no order, no extra reservation, and an active retryable cart. Committed as <code>9fe6d8a</code>.</p><p>Recent checkout work also fixed customer stock availability and seller notification RLS (LSOS-071), tested competing customers against limited stock (LSOS-072), and verified concurrent same-key retries (LSOS-073). The estimate is about 78% of developer effort, not production readiness.</p></article>
           <article class="card"><h3>How to pick up work</h3><ol><li>Read current ticket and dependency notes.</li><li>Inspect contracts/schema already present; do not assume README snapshots are current.</li><li>Implement service/business rules first, then DTO/controller and client screens.</li><li>Run the ticket’s relevant checks, document results, inspect diff, commit.</li><li>Never claim tests or production readiness that were not demonstrated.</li></ol></article>
         </div>
       </section>
 
       <section id="testing"><h2>12. Testing and acceptance strategy</h2>
         <div class="grid">
-          <article class="card"><h3>Backend</h3><p>JUnit 5/Mockito for domain and validation; repository tests; Spring API integration tests; PostgreSQL Testcontainers with runtime role for migrations and forced RLS; API auth/error tests.</p></article>
-          <article class="card"><h3>Critical scenarios</h3><p>Tenant A cannot read/write tenant B; OTP expires/replays/throttles; refresh rotation; admin MFA; inventory row locking; idempotent checkout; exact Razorpay webhook signatures; notification outbox retry and token privacy.</p></article>
+          <article class="card"><h3>Backend</h3><p>JUnit 5/Mockito for domain and validation; PostgreSQL Testcontainers with the runtime role; Flyway migration and forced-RLS integration. Current full backend suite: 40 tests, 0 failures, 0 errors.</p></article>
+          <article class="card"><h3>Critical scenarios</h3><p>Tenant isolation, OTP and refresh behavior, admin MFA, stock row locking, competing checkout reservations, simultaneous idempotent retry, notification-failure rollback, webhook signature handling, and notification outbox privacy.</p></article>
           <article class="card"><h3>Clients</h3><p>React component/API states, mobile route and form behavior, responsive layouts, authentication failure, empty lists, network retry, checkout delivery/pickup/COD/UPI, review eligibility.</p></article>
           <article class="card"><h3>Release checks</h3><p>Cross-role E2E; performance baselines; dependency/container scans; security review; backup restore; webhook staging run; Android install/device checks; rollback rehearsal.</p></article>
         </div>
-        <div class="callout warning"><strong>Evidence gap:</strong> Recent implementation commits commonly ran compile/typecheck/bundle builds. Automated Testcontainers/RLS, end-to-end, security, and performance suites still need a consolidated run and remediation before a pilot.</div>
+        <div class="callout warning"><strong>Evidence gap:</strong> The full backend suite now passes, including PostGIS/RLS and checkout concurrency/rollback cases. Full web/mobile end-to-end coverage, production security and performance testing, deployment rehearsal, and pilot readiness remain outstanding.</div>
       </section>
 
       <section id="local"><h2>13. Local development</h2>

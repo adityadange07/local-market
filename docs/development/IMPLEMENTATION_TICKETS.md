@@ -623,3 +623,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 10.
 
 **Implemented:** Storefronts load public variant choices and add the selected option to the authenticated cart. Customers can open the cart, adjust quantities, remove lines, and see the backend subtotal. Mobile TypeScript check and Android bundle export pass.
+
+## LSOS-057 — Mobile checkout and order confirmation
+
+- **Epic:** Customer Android. **Description:** Place one-shop orders for seller-managed delivery or pickup, using UPI Direct or COD. **Business value:** Completes the customer purchase flow without platform commission or platform-operated delivery.
+- **Technical requirements:** Read cart, shop fulfillment and saved addresses from APIs; require a delivery address only for delivery; include an idempotency key; send only supported payment methods; display seller UPI details after successful order where available.
+- **Affected modules:** Mobile checkout/cart, API client. **Database:** None. **API:** Customer cart, addresses, checkout. **UI:** Delivery/pickup selection, address selection, UPI Direct/COD, order confirmation.
+- **Implementation steps:** Add typed address/order contracts; load checkout requirements; validate fulfillment/address selection; submit with stable retry key; show success and seller payment instructions.
+- **Dependencies:** LSOS-054, LSOS-056, checkout/order backend. **Test cases:** TypeScript check; Android bundle; empty cart; pickup; delivery with/without address; COD; UPI response; checkout retry; unavailable shop fulfillment.
+- **Acceptance criteria:** Customer can place a pickup or delivery order for one shop and receives an order confirmation; delivery requires a saved address.
+- **Definition of Done:** Server recalculates price/stock and enforces the one-shop rule; client includes idempotency; customer pays the seller directly.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Added delivery/pickup and saved-address selection, UPI Direct/COD choice, idempotent checkout request, and order confirmation with seller UPI instructions. Mobile TypeScript check passes.

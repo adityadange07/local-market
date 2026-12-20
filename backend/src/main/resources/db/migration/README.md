@@ -52,3 +52,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 25 — Customer support tickets
 
 `V25__customer_support_tickets.sql` adds owner-scoped customer requests with optional order/tenant references, a small status lifecycle, resolution notes, forced RLS, and bounded queue indexes. Customers can insert/read their own tickets; platform operations can review and update through permission-gated APIs.
+
+# Version 26 — Admin login OTP purpose
+
+`V26__admin_login_otp_purpose.sql` allows the existing `ADMIN_LOGIN` OTP flow in the persisted challenge table, matching the application enum and admin sign-in API.

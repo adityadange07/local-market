@@ -163,7 +163,7 @@ class TenantRlsIntegrationTest {
     void seedTwoPrivateTenantsAndOnePublicTenant() {
         migrationJdbc.execute("TRUNCATE TABLE customer_addresses, cart_items, carts, product_images, stock_movements, inventory, product_variants, store_addresses, store_hours, store_fulfillment_settings, audit_logs, "
                 + "admin_mfa_events, admin_mfa_recovery_codes, admin_mfa_credentials, refresh_tokens, auth_sessions, "
-                + "otp_rate_limits, otp_challenges, products, stores, tenant_members, tenants, user_roles, users");
+                + "otp_rate_limits, otp_challenges, products, stores, tenant_members, tenants, user_roles, users CASCADE");
 
         insertUser(USER_A, "+15550000001");
         insertUser(USER_B, "+15550000002");
@@ -219,6 +219,56 @@ class TenantRlsIntegrationTest {
                 "SELECT slug FROM stores ORDER BY slug", String.class));
 
         assertThat(visibleSlugs).containsExactly("shop-a", "shop-c");
+    }
+
+    @Test
+    void customerProfileRowsAreVisibleAndWritableOnlyByTheirOwner() {
+        TenantExecutionContext customerA = context(USER_A, null, TenantActorScope.CUSTOMER);
+        TenantExecutionContext customerB = context(USER_B, null, TenantActorScope.CUSTOMER);
+
+        inContext(customerA, () -> {
+            runtimeJdbc.update("INSERT INTO customer_profiles(user_id,display_name,email) VALUES(?,?,?)",
+                    USER_A, "Customer A", "a@example.test");
+            return null;
+        });
+
+        assertThat(inContext(customerA, () -> count("SELECT count(*) FROM customer_profiles WHERE user_id=?", USER_A)))
+                .isEqualTo(1);
+        assertThat(inContext(customerB, () -> count("SELECT count(*) FROM customer_profiles WHERE user_id=?", USER_A)))
+                .isZero();
+        assertThrows(DataAccessException.class, () -> inContext(customerB, () -> {
+            runtimeJdbc.update("INSERT INTO customer_profiles(user_id,display_name) VALUES(?,?)", USER_A, "Forged");
+            return null;
+        }));
+    }
+
+    @Test
+    void reviewRlsAllowsOwnerAndPublicShopButDeniesAnotherCustomer() {
+        UUID cart = UUID.randomUUID();
+        UUID order = UUID.randomUUID();
+        UUID review = UUID.randomUUID();
+        migrationJdbc.update("INSERT INTO carts(id,customer_id,tenant_id,store_id,status) VALUES(?,?,?,?,'ORDERED')",
+                cart, USER_A, TENANT_A, STORE_A);
+        migrationJdbc.update("INSERT INTO orders(id,tenant_id,store_id,customer_id,cart_id,idempotency_key,request_fingerprint,status,fulfillment_method,subtotal_minor,total_minor) " +
+                        "VALUES(?,?,?,?,?,?,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','COMPLETED','PICKUP',100,100)",
+                order, TENANT_A, STORE_A, USER_A, cart, "review-test-" + order);
+
+        inContext(context(USER_A, null, TenantActorScope.CUSTOMER), () -> {
+            runtimeJdbc.update("INSERT INTO reviews(id,tenant_id,store_id,order_id,customer_id,rating,body) VALUES(?,?,?,?,?,5,?)",
+                    review, TENANT_A, STORE_A, order, USER_A, "Great shop");
+            return null;
+        });
+        assertThat(inContext(context(USER_A, null, TenantActorScope.CUSTOMER),
+                () -> count("SELECT count(*) FROM reviews WHERE id=?", review))).isEqualTo(1);
+        assertThat(inContext(context(USER_B, null, TenantActorScope.CUSTOMER),
+                () -> count("SELECT count(*) FROM reviews WHERE id=?", review))).isZero();
+        assertThrows(DataAccessException.class, () -> inContext(context(USER_B, null, TenantActorScope.CUSTOMER), () -> {
+            runtimeJdbc.update("INSERT INTO reviews(id,tenant_id,store_id,order_id,customer_id,rating) VALUES(?,?,?,?,?,4)",
+                    UUID.randomUUID(), TENANT_A, STORE_A, order, USER_A);
+            return null;
+        }));
+        assertThat(inContext(context(null, null, TenantActorScope.PUBLIC),
+                () -> count("SELECT count(*) FROM reviews WHERE id=?", review))).isEqualTo(1);
     }
 
     @Test

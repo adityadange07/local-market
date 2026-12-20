@@ -792,3 +792,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 5.
 
 **Implemented:** Added a nullable clean primary image ID to product DTOs and rendered public product photos in web/Android shop pages with a no-photo fallback. Backend package, web build, and Android export pass.
+
+## LSOS-070 — Refresh RLS test fixtures and profile/review coverage
+
+- **Epic:** Security and quality. **Description:** Keep database integration fixtures compatible with the evolving schema and verify tenant isolation for customer profiles and reviews. **Business value:** Prevents later schema additions from breaking the security suite and gives confidence that private customer data and reviews obey ownership and publication rules.
+- **Technical requirements:** Fixture cleanup must remove dependent rows safely; profile rows are readable/writable only by their customer; a customer can read their review, another customer cannot, and a public shop can expose an eligible published review.
+- **Affected modules:** Backend tenancy integration tests. **Database:** No production schema changes. **API:** None. **UI:** None.
+- **Implementation steps:** Update fixture cleanup to handle newer foreign key dependencies; add profile owner RLS coverage; add review owner/public visibility coverage; run full backend suite.
+- **Dependencies:** LSOS-053, LSOS-067. **Test cases:** Full Maven backend suite; customer profile owner isolation; review owner isolation and approved shop public visibility.
+- **Acceptance criteria:** Full backend suite passes with all tests, including PostGIS-backed RLS integration tests; private customer rows remain inaccessible across tenants.
+- **Definition of Done:** Fixture and regression tests are committed, and suite results are recorded.
+- **Priority:** P1. **Estimated hours:** 3.
+
+**Implemented:** Updated the RLS integration fixture cleanup for current foreign key dependencies and added customer profile and review visibility cases. `mvn -q test` passed: 40 tests, 0 failures, 0 errors.

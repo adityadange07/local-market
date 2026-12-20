@@ -23,6 +23,7 @@ export default function TabLayout() {
           <Stack.Screen name="addresses" />
           <Stack.Screen name="orders" />
           <Stack.Screen name="order/[id]" />
+          <Stack.Screen name="notifications" />
         </Stack>
       </AuthProvider>
     </ThemeProvider>

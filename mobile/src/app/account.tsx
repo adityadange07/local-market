@@ -14,6 +14,7 @@ export default function AccountScreen() {
     {auth.tokens ? <>
       <View style={styles.card}><View style={styles.avatar}><Text style={styles.avatarText}>✓</Text></View><View style={styles.identity}><Text style={styles.name}>Customer account</Text><Text style={styles.status}>Signed in securely</Text></View></View>
       <Pressable style={[styles.button, styles.outline]} onPress={() => router.push('/orders')}><Text style={styles.outlineText}>View my orders</Text></Pressable>
+      <Pressable style={[styles.button, styles.outline]} onPress={() => router.push('/notifications')}><Text style={styles.outlineText}>Notifications</Text></Pressable>
       <Pressable style={[styles.button, styles.outline]} onPress={() => router.push('/addresses')}><Text style={styles.outlineText}>Manage delivery addresses</Text></Pressable>
       <Pressable style={[styles.button, styles.outline]} onPress={() => void auth.signOut()}><Text style={styles.outlineText}>Sign out</Text></Pressable>
     </> : <Pressable style={styles.button} accessibilityRole="button" onPress={() => router.push('/login')}><Text style={styles.buttonText}>Sign in with mobile</Text></Pressable>}

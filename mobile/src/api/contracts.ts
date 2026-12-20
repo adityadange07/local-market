@@ -54,3 +54,5 @@ export interface CustomerAddressInput { label: string; recipientName: string; re
 export interface CustomerOrder { id: string; status: string; shopSlug: string; shopName: string; fulfillmentMethod: 'DELIVERY' | 'PICKUP'; paymentMethod: 'UPI_DIRECT' | 'COD'; paymentStatus: string; subtotalMinor: number; sellerUpiVpa: string | null; sellerPayeeName: string | null; deliveryAddress: string | null; items: Array<{ variantId: string; productName: string; variantName: string; quantity: number; unitPriceMinor: number; lineTotalMinor: number }>; createdAt: string; }
 export interface CustomerOrderDetail { order: CustomerOrder; version: number; history: Array<{ status: string; note: string | null; createdAt: string }>; }
 export interface CustomerOrderPage { items: CustomerOrderDetail[]; offset: number; limit: number; hasMore: boolean; }
+export interface CustomerNotification { id: string; eventCode: string; title: string; message: string; payload: Record<string, unknown>; createdAt: string; readAt: string | null; }
+export interface CustomerNotificationPage { items: CustomerNotification[]; offset: number; limit: number; hasMore: boolean; }

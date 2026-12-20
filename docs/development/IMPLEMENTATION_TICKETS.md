@@ -662,3 +662,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** Added authenticated order history and detail screens with payment, fulfillment, line items, totals, delivery address, direct UPI details, and status timeline. Checkout confirmation opens order tracking. Mobile TypeScript check and Android export pass.
+
+## LSOS-060 — Customer mobile notification inbox
+
+- **Epic:** Customer Android. **Description:** Show customer in-app notifications and let the customer mark messages as read. **Business value:** Customers can find order and account updates even after dismissing a push alert.
+- **Technical requirements:** Use authenticated owner-scoped notification APIs; show unread state, timestamp and message; update read state only after server confirmation; never expose push device tokens.
+- **Affected modules:** Mobile notification route, account screen, API contracts/client. **Database:** None. **API:** Customer `GET /notifications` and `POST /notifications/{id}/read`. **UI:** Inbox list, sign-in, empty, loading, error/retry states.
+- **Implementation steps:** Add notification DTOs; implement inbox and read action; add account navigation; verify the Android route and API helper.
+- **Dependencies:** LSOS-054, LSOS-031. **Test cases:** TypeScript check; Android export; sign-out, empty inbox, loaded unread/read states, mark-read failure, retry, encoded notification ID.
+- **Acceptance criteria:** Signed-in customer can view their own notifications and mark them read; errors remain recoverable and read state follows server success.
+- **Definition of Done:** App uses authenticated APIs; no device token is returned or stored by this feature; Android bundle compiles.
+- **Priority:** P1. **Estimated hours:** 6.
+
+**Implemented:** Added an authenticated customer notification inbox with read/unread presentation, server-confirmed mark-read, refresh, and loading/empty/error states. Linked it from the account screen. Mobile TypeScript check and Android export pass.

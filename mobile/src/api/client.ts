@@ -39,7 +39,7 @@ export async function apiPost<T>(path: string, body: unknown, accessToken?: stri
   return await response.json() as T;
 }
 
-export async function apiMutate<T>(path: string, method: 'PUT' | 'DELETE', body: unknown, accessToken: string): Promise<T> {
+export async function apiMutate<T>(path: string, method: 'POST' | 'PUT' | 'DELETE', body: unknown, accessToken: string): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },

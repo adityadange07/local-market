@@ -584,3 +584,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Expo customer project now includes a Nagpur discovery home with live marketplace search, loading/empty/error/retry states, a typed API client, Android package identity, and emulator/physical-device API configuration. `npm run typecheck` and `npx expo export --platform android` pass.
+
+## LSOS-054 — Customer mobile OTP authentication
+
+- **Epic:** Customer Android. **Description:** Add mobile OTP sign-in and sign-out, persistent session refresh, and a customer account screen. **Business value:** Gives customers a secure identity for upcoming address, cart, and order journeys.
+- **Technical requirements:** Call existing customer OTP request/verify APIs; store only the refresh token in Expo SecureStore on native; keep access tokens in memory; rotate refresh token on app startup; use a stable random device identifier; do not store tokens in plain async storage.
+- **Affected modules:** Mobile app/auth, API client, Expo SecureStore. **Database:** None. **API:** Existing customer OTP and refresh/revoke endpoints. **UI:** Login modal, account screen, home account entry.
+- **Implementation steps:** Add secure token storage and refresh bootstrap; provide typed OTP calls; implement phone/code screens and validation; add account sign-in/out states; move auth routes into a root stack above public tabs.
+- **Dependencies:** LSOS-053, LSOS-014. **Test cases:** TypeScript check; Android and web bundle; OTP request/verify; malformed/expired code; refresh on restart; logout/revoke; empty and failure states.
+- **Acceptance criteria:** A customer can request and verify OTP, reopen the app with a rotated refresh session, and sign out; public discovery remains accessible.
+- **Definition of Done:** Refresh token uses platform secure storage on Android; access token is memory-only; no seller/admin privileges are exposed to customer screens.
+- **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Added SecureStore-backed refresh-token persistence, one-time refresh rotation on startup, OTP request/verification, customer account sign-in/out UI, and stack routes over public marketplace tabs. Mobile TypeScript check passes; Expo Android and web development bundles compile.

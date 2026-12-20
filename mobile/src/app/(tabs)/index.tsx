@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { apiGet } from '@/api/client';
@@ -22,7 +23,7 @@ export default function HomeScreen() {
 
   return <SafeAreaView style={styles.safe}>
     <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.header}><View><Text style={styles.brand}>Local Shop OS</Text><Text style={styles.location}>Shopping near Nagpur</Text></View><View style={styles.locationPill}><Text style={styles.locationPillText}>NAGPUR</Text></View></View>
+      <View style={styles.header}><View><Text style={styles.brand}>Local Shop OS</Text><Text style={styles.location}>Shopping near Nagpur</Text></View><Pressable onPress={() => router.push('/account')} accessibilityRole="button" style={styles.locationPill}><Text style={styles.locationPillText}>ACCOUNT</Text></Pressable></View>
       <View style={styles.hero}><Text style={styles.heroEyebrow}>YOUR NEIGHBOURHOOD, IN ONE PLACE</Text><Text style={styles.heroTitle}>Good shops.{'\n'}Close by.</Text><Text style={styles.heroBody}>Discover local stores, browse what they sell, and order directly from your neighbourhood.</Text></View>
       <View style={styles.sectionHeading}><View><Text style={styles.sectionTitle}>Shops around Nagpur</Text><Text style={styles.sectionSub}>Local sellers, ready when you are</Text></View><Pressable onPress={() => void load()} accessibilityRole="button"><Text style={styles.refresh}>Refresh</Text></Pressable></View>
       {state === 'loading' && <View style={styles.state}><ActivityIndicator color={colors.green} /><Text style={styles.stateText}>Finding local shops…</Text></View>}

@@ -1,6 +1,6 @@
 # Local Shop OS customer app
 
-Expo Router and React Native TypeScript app, Android-first. The current foundation has the Nagpur home screen, marketplace-backed shop list, retry/loading/empty states, and an Explore tab.
+Expo Router and React Native TypeScript app, Android-first. The app has a Nagpur marketplace home, Explore tab, customer OTP sign-in, an account screen, and refresh-token rotation through Expo SecureStore on Android.
 
 ## Run
 
@@ -21,4 +21,4 @@ src/constants/   design tokens
 src/features/    customer auth, discovery, shop, cart, orders, profile (next tickets)
 ```
 
-Refresh tokens will use Expo SecureStore when mobile authentication is implemented. Keep authorization on the backend. See [API design](../docs/architecture/API_DESIGN.md) and [MVP scope](../docs/product/MVP_SCOPE.md).
+The Android client stores refresh tokens in Expo SecureStore and keeps access tokens in memory. Keep authorization on the backend. See [API design](../docs/architecture/API_DESIGN.md) and [MVP scope](../docs/product/MVP_SCOPE.md).

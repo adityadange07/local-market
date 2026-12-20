@@ -550,8 +550,8 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 
 - **Epic:** Authentication and Local Development. **Description:** Enable the OTP endpoint under local profiles and align the OTP database constraint with the existing `ADMIN_LOGIN` purpose. **Business value:** Lets the operator exercise the admin sign-in flow locally without configuring an SMS vendor.
 - **Technical requirements:** Restrict console OTP delivery to `local` and `dev` profiles; never use that provider in a deployed profile; preserve OTP HMAC storage; allow `ADMIN_LOGIN` in the challenge constraint.
-- **Affected modules:** Backend identity, Flyway. **Database:** V26 expands `ck_otp_purpose`. **API:** Existing OTP request/verify routes. **UI:** No change.
-- **Implementation steps:** Add a local-only SMS provider; update the persisted purpose constraint; document local OTP visibility and profile restriction.
+- **Affected modules:** Backend identity, Flyway, Vite development proxy. **Database:** V26 expands `ck_otp_purpose`. **API:** Existing OTP request/verify routes. **UI:** No screen change; proxy `/api` to backend port 8082 by default.
+- **Implementation steps:** Add a local-only SMS provider; update the persisted purpose constraint; route Vite API calls to the local backend by default; document local OTP visibility and profile restriction.
 - **Dependencies:** LSOS-014, LSOS-039. **Test cases:** Backend compiles; migration applies; local admin OTP request returns 202; OTP code appears only in local backend output.
 - **Acceptance criteria:** Under a local profile, an admin OTP request is accepted and delivered through the development console provider; production profiles have no development provider.
 - **Definition of Done:** Migration applies cleanly; the admin OTP request no longer returns 403 or a schema constraint 500; no development OTP code is returned by an API response.

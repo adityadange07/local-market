@@ -10,7 +10,7 @@ OpenAPI is generated from controller contracts and security annotations, reviewe
 
 | Group | Representative endpoints | Auth/authorization |
 |---|---|---|
-| `/auth` | `POST /otp/request`, `POST /otp/verify`, `POST /tokens/refresh`, `POST /tokens/revoke`, `/admin/mfa/enrollment/start`, `/admin/mfa/enrollment/verify`, `/admin/mfa/verify`, `/admin/mfa/recover` | OTP throttled; refresh token rotation; admin role required; verified TOTP required for platform operations |
+| `/auth` | `POST /otp/request`, `POST /otp/verify`, `POST /tokens/refresh`, `POST /tokens/revoke`, `/admin/mfa/enrollment/start`, `/admin/mfa/enrollment/verify`, `/admin/mfa/verify`, `/admin/mfa/recover`; local profiles only: `POST /local-account` | OTP throttled; refresh token rotation; admin role required; verified TOTP required for platform operations; local account endpoint is loopback-only and absent outside local/dev profiles |
 | `/customer` | `GET/PATCH /profile`, CRUD `/addresses`, `GET/PUT /cart`, `POST /checkout`, `GET /orders`, `GET /orders/{id}`, `POST /orders/{id}/reviews`, device token registration | customer identity; order/address owner; checkout one-shop invariant |
 | `/marketplace` | `GET /shops/nearby`, `GET /shops`, `GET /shops/{slug}`, `GET /shops/{slug}/products`, `GET /products/search`, `GET /products/{id}` | public approved/published data; bounded geo/search queries |
 | `/seller` | `POST/GET /applications`, `GET/PUT /tenants/{tenantId}/store`, `PUT /store/address`, `/store/hours`, `/store/fulfillment`, `POST /store/publish`, product/category assignment CRUD, image upload, inventory adjustment, orders, reports, team membership | active tenant membership and permission; object tenant ownership |

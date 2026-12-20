@@ -5,6 +5,7 @@ import { apiPost } from '../../api/client';
 import { getDeviceId } from '../../api/device';
 import type { OtpPurpose, OtpRequestResponse, OtpVerifyResponse } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
+import { LocalAccountLoginForm } from './LocalAccountLoginForm';
 
 export function LoginPage({ administrator = false }: { administrator?: boolean } = {}) {
   const auth = useAuth();
@@ -12,6 +13,7 @@ export function LoginPage({ administrator = false }: { administrator?: boolean }
   const [purpose, setPurpose] = useState<OtpPurpose>(administrator ? 'ADMIN_LOGIN' : 'SELLER_LOGIN');
   const [challengeId, setChallengeId] = useState<string | null>(null);
   const [code, setCode] = useState('');
+  const [localAccountMode, setLocalAccountMode] = useState(import.meta.env.DEV);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -85,7 +87,9 @@ export function LoginPage({ administrator = false }: { administrator?: boolean }
               </Typography>
             </Box>
             {error && <Alert severity="error">{error}</Alert>}
-            {!challengeId ? (
+            {localAccountMode ? (
+              <LocalAccountLoginForm username={administrator ? 'admin' : 'seller'} onUseOtp={() => setLocalAccountMode(false)} />
+            ) : !challengeId ? (
               <Box component="form" onSubmit={requestCode}>
                 <Stack spacing={2.5}>
                   {!administrator && <ToggleButtonGroup exclusive fullWidth value={purpose} onChange={(_, value: OtpPurpose | null) => value && setPurpose(value)} size="small">
@@ -113,6 +117,9 @@ export function LoginPage({ administrator = false }: { administrator?: boolean }
                   <Button variant="text" onClick={() => { setChallengeId(null); setCode(''); setError(''); }} disabled={busy}>Use a different number</Button>
                 </Stack>
               </Box>
+            )}
+            {import.meta.env.DEV && !localAccountMode && !challengeId && (
+              <Button variant="text" onClick={() => setLocalAccountMode(true)}>Use local {administrator ? 'admin' : 'seller'} account</Button>
             )}
             <Typography
               variant="caption"

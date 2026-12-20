@@ -5,6 +5,7 @@ import { apiPost } from '../../api/client';
 import { getDeviceId } from '../../api/device';
 import type { OtpRequestResponse, OtpVerifyResponse } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
+import { LocalAccountLoginForm } from '../auth/LocalAccountLoginForm';
 
 function returnPath() {
   const value = new URLSearchParams(window.location.search).get('returnTo');
@@ -15,6 +16,7 @@ export function CustomerLoginPage() {
   const auth = useAuth();
   const [phone, setPhone] = useState('+91');
   const [challengeId, setChallengeId] = useState('');
+  const [localAccountMode, setLocalAccountMode] = useState(import.meta.env.DEV);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -58,12 +60,13 @@ export function CustomerLoginPage() {
             mt: 0.75
           }}>{challengeId ? `We sent a one-time code to ${phone}.` : 'Use your mobile number to save your cart, place an order, and track its progress.'}</Typography></Box>
         {error && <Alert severity="error">{error}</Alert>}
-        {!challengeId ? <Box component="form" onSubmit={requestOtp}><Stack spacing={2.5}><TextField label="Mobile number" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required helperText="Include country code, for example +91" slotProps={{
+        {localAccountMode ? <LocalAccountLoginForm username="customer" onUseOtp={() => setLocalAccountMode(false)} onSignedIn={() => window.location.replace(returnPath())} /> : !challengeId ? <Box component="form" onSubmit={requestOtp}><Stack spacing={2.5}><TextField label="Mobile number" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" required helperText="Include country code, for example +91" slotProps={{
           htmlInput: { maxLength: 16 }
         }} /><Button type="submit" variant="contained" size="large" disabled={busy || phone.trim().length < 10}>{busy ? <CircularProgress size={22} color="inherit" /> : 'Send one-time code'}</Button></Stack></Box>
           : <Box component="form" onSubmit={verifyOtp}><Stack spacing={2.5}><TextField label="6-digit code" value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} required autoFocus slotProps={{
           htmlInput: { inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 6, style: { letterSpacing: '0.35em', fontSize: '1.3rem' } }
         }} /><Button type="submit" variant="contained" size="large" disabled={busy || code.length !== 6}>{busy ? <CircularProgress size={22} color="inherit" /> : 'Verify and continue'}</Button><Button variant="text" onClick={() => { setChallengeId(''); setCode(''); setError(''); }} disabled={busy}>Use a different number</Button></Stack></Box>}
+        {import.meta.env.DEV && !localAccountMode && !challengeId && <Button variant="text" onClick={() => setLocalAccountMode(true)}>Use local customer account</Button>}
         <Button href="/" variant="text">Back to marketplace</Button>
       </Stack></CardContent></Card>
     </Box>

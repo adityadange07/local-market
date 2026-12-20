@@ -558,3 +558,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 2.
 
 **Implemented:** Added the local-only console SMS provider and V26 constraint update. Local OTP codes appear in backend output.
+
+## LSOS-052 — Local development role accounts
+
+- **Epic:** Authentication and Local Development. **Description:** Add local-only username/password sign-in for admin, seller, and customer development identities. **Business value:** Lets the team exercise each web role without a live SMS provider.
+- **Technical requirements:** Enable only under `local`/`dev` profiles; accept requests only from loopback; issue existing short-lived JWT and refresh tokens; keep admin MFA step-up; create synthetic customer identities only for local seller/customer accounts.
+- **Affected modules:** Backend identity/security, web auth. **Database:** No migration; local identities use existing user and role tables. **API:** `POST /api/v1/auth/local-account`. **UI:** Local credential form on admin, seller, and customer sign-in pages in Vite dev mode.
+- **Implementation steps:** Resolve a role-scoped local user; create seller/customer identities through identity-provisioning RLS scope; validate the shared local password; issue existing tokens; add local UI forms and profile documentation.
+- **Dependencies:** LSOS-014, LSOS-039, LSOS-051. **Test cases:** Wrong password rejected; each role resolves to its expected account; seller can open onboarding; admin still requires MFA; route unavailable outside local/dev; remote requests rejected.
+- **Acceptance criteria:** `admin`, `seller`, and `customer` can sign into their matching local web areas with `Test@123`; local auth remains unavailable in production.
+- **Definition of Done:** Backend compiles, web build passes, manual local sign-in reaches each role workspace, and docs clearly mark all credentials as development-only.
+- **Priority:** P1. **Estimated hours:** 6.
+
+**Implemented:** Added loopback-only `/api/v1/auth/local-account` for the three local identities. Seller and customer identities are created through identity-provisioning RLS scope; the admin account uses the provisioned platform-admin user. All roles receive the existing token contract, and admin operations still require MFA.

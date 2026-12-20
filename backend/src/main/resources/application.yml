@@ -28,6 +28,10 @@ spring:
         jdbc:
           time_zone: UTC
 localshop:
+  local-account:
+    password: ${LOCAL_ACCOUNT_PASSWORD:Test@123}
+    customer-phone: ${LOCAL_CUSTOMER_PHONE:+19995550001}
+    seller-phone: ${LOCAL_SELLER_PHONE:+19995550002}
   files:
     storage-root: ${FILE_STORAGE_ROOT:/var/lib/localshop/files}
     scanner:

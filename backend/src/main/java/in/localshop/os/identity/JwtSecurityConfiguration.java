@@ -96,6 +96,7 @@ public class JwtSecurityConfiguration {
                         .requestMatchers("/api/v1/subscriptions/webhooks/razorpay",
                                 "/api/v1/auth/otp/**", "/api/v1/auth/tokens/refresh",
                                 "/api/v1/auth/tokens/revoke",
+                                "/api/v1/auth/local-account",
                                 "/actuator/health", "/actuator/health/**", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/v1/auth/tokens/revoke-device",

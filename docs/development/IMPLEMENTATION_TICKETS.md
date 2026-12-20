@@ -805,3 +805,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 3.
 
 **Implemented:** Updated the RLS integration fixture cleanup for current foreign key dependencies and added customer profile and review visibility cases. `mvn -q test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-071 — Allow secure public stock availability checks
+
+- **Epic:** Checkout and tenant security. **Description:** Permit the checkout database scope to read stock only for publicly available catalog items so it can validate and reserve inventory. **Business value:** Customers can complete orders while inventory mutation and seller-only inventory views stay tenant protected.
+- **Technical requirements:** Add a forward-only migration with an RLS SELECT policy for public/customer scopes; require active variants, published products and stores, and approved tenants. Preserve seller policies and update privilege boundaries.
+- **Affected modules:** Database, checkout. **Database:** V29 adds `inventory_select_public`. **API:** No contract change. **UI:** None.
+- **Implementation steps:** Add migration and migration notes; extend the PostgreSQL integration scenario to place an order and verify status, payment, snapshots, reservation, idempotent replay, and conflicting key reuse.
+- **Dependencies:** LSOS-027, LSOS-070. **Test cases:** PostGIS-backed checkout path, stock reservation, idempotency, invalid key reuse, seller inventory access remains intact.
+- **Acceptance criteria:** A valid customer cart can check out; retries with identical key/body return the original order without another reservation; changed body with the same key returns conflict; unpublished inventory remains hidden.
+- **Definition of Done:** Migration and integration coverage pass with the backend suite.
+- **Priority:** P0. **Estimated hours:** 4.
+
+**Implemented:** Added the active published inventory SELECT policy and routed the transactional seller order notice through the system-scoped notification writer. The PostGIS checkout scenario now verifies order details, stock reservation, idempotent replay, and changed-payload conflict. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

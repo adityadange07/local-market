@@ -130,7 +130,14 @@ public class CheckoutService {
         jdbc.update("INSERT INTO order_status_history(id,tenant_id,order_id,status,actor_user_id,note,created_at) "
                 +"VALUES(?,?,?,'PENDING_SELLER_ACCEPTANCE',?, 'Order placed',?)",UUID.randomUUID(),cart.tenant,order,user,Timestamp.from(now));
         jdbc.update("UPDATE carts SET status='ORDERED',updated_at=? WHERE id=? AND customer_id=?",Timestamp.from(now),cart.id,user);
-        notificationEvents.orderPlaced(cart.tenant,order);
+        // Notification fan-out is a trusted transactional system write; the
+        // customer actor may create the order but cannot write tenant inbox rows.
+        TenantExecutionContext notificationContext = new TenantExecutionContext(
+                user, cart.tenant, TenantActorScope.SYSTEM);
+        try (TenantContextHolder.Scope ignored = contexts.install(notificationContext)) {
+            database.applyCurrent();
+            notificationEvents.orderPlaced(cart.tenant,order);
+        }
         audit.recordCurrent("checkout.order.created","order",order.toString(),Map.of("paymentMethod",req.paymentMethod().name(),"totalMinor",subtotal));
         return loadOrder(order);
     }

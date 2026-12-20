@@ -56,3 +56,7 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 # Version 26 — Admin login OTP purpose
 
 `V26__admin_login_otp_purpose.sql` allows the existing `ADMIN_LOGIN` OTP flow in the persisted challenge table, matching the application enum and admin sign-in API.
+
+# Version 29 — Public inventory availability reads
+
+`V29__public_inventory_availability_reads.sql` lets public/customer database scopes read inventory only for active variants of published products at published stores in approved tenants. This supports public availability checks and checkout reservation validation; seller inventory mutations and tenant-specific APIs remain seller-scoped.

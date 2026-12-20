@@ -90,6 +90,11 @@ import in.localshop.os.customer.CustomerAddressService;
 import in.localshop.os.cart.AddCartItemRequest;
 import in.localshop.os.cart.CustomerCartService;
 import in.localshop.os.cart.UpdateCartItemRequest;
+import in.localshop.os.orders.CheckoutRequest;
+import in.localshop.os.orders.CheckoutService;
+import in.localshop.os.orders.FulfillmentMethod;
+import in.localshop.os.orders.OrderPaymentMethod;
+import in.localshop.os.notifications.NotificationEventService;
 import in.localshop.os.identity.SmsProvider;
 import in.localshop.os.identity.TokenResponse;
 
@@ -830,6 +835,9 @@ class TenantRlsIntegrationTest {
         CustomerCartService customerCarts = new CustomerCartService(
                 runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
                 permissionAuthorization, clock);
+        CheckoutService checkout = new CheckoutService(runtimeJdbc, contextHolder, databaseContext,
+                new DataSourceTransactionManager(runtimeDataSource), permissionAuthorization, auditEvents, clock,
+                new NotificationEventService(runtimeJdbc, new ObjectMapper(), clock));
         VariantInventoryService inventory = new VariantInventoryService(
                     runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
                     permissionAuthorization, auditEvents, clock);
@@ -997,6 +1005,24 @@ class TenantRlsIntegrationTest {
                     new VariantRequest("STANDARD", "Standard box", null, null));
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)));
+            var checkoutRequest = new CheckoutRequest(FulfillmentMethod.PICKUP, null, OrderPaymentMethod.COD);
+            var placedOrder = checkout.checkout(checkoutRequest, "checkout-test-key-0001");
+            assertThat(placedOrder.shopSlug()).isEqualTo("nagpur-daily");
+            assertThat(placedOrder.status()).isEqualTo("PENDING_SELLER_ACCEPTANCE");
+            assertThat(placedOrder.paymentStatus()).isEqualTo("PAY_ON_DELIVERY");
+            assertThat(placedOrder.subtotalMinor()).isEqualTo(36000);
+            assertThat(placedOrder.items()).singleElement().satisfies(item -> {
+                assertThat(item.quantity()).isEqualTo(3);
+                assertThat(item.lineTotalMinor()).isEqualTo(36000);
+            });
+            assertThat(checkout.checkout(checkoutRequest, "checkout-test-key-0001").id())
+                    .isEqualTo(placedOrder.id());
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
+                            OrderPaymentMethod.UPI_DIRECT), "checkout-test-key-0001"));
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(3);
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())

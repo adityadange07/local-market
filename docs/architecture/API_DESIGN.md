@@ -180,7 +180,7 @@ Admin category payloads contain `parentId`, `name`, `slug`, `description`, `sort
 | GET | `/api/v1/seller/tenants/{tenantId}/notifications?offset=&limit=` | `NotificationPage` | `tenant.orders.read`; tenant audience under RLS |
 | POST | `/api/v1/seller/tenants/{tenantId}/notifications/{id}/read` | Empty body → 200 | `tenant.orders.read`; tenant notification |
 
-Notifications are created in the source business transaction with a deduplicated outbox record. Push dispatch and provider receipt reconciliation are a follow-on ticket; in-app notifications are immediately available.
+Notifications are created in the source business transaction with a deduplicated outbox record. The scheduled delivery worker sends Expo pushes, retries transient failures, reconciles provider receipts, and deactivates invalid tokens. Delivery is at-least-once; clients deduplicate with the stable notification ID. In-app inbox access remains available independently.
 
 Plan changes create a new version; old versions remain available for invoice and subscription history. Creating a subscription creates an open invoice but does not activate it. A signed `payment.captured` event or an MFA-authorized manual approval activates it; redirects and `payment.authorized` events do not.
 

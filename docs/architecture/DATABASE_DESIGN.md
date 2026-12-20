@@ -135,7 +135,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 
 ## V21: Notifications and device registrations
 
-`notifications` stores immutable in-app message content with a one-way read timestamp, scoped either to one user or one tenant inbox. Order placement, order status change, and subscription activation insert notification and `notification_outbox` rows in the same transaction as the source event. The outbox is idempotent and worker-only for delivery state; provider dispatch/retry processing is a follow-on. `device_tokens` stores SHA-256 lookup hashes and AES-GCM encrypted Expo tokens; customers can register/revoke their own Android/iOS devices under forced RLS.
+`notifications` stores immutable in-app message content with a one-way read timestamp, scoped either to one user or one tenant inbox. Order placement, order status change, and subscription activation insert notification and `notification_outbox` rows in the same transaction as the source event. The outbox is idempotent and worker-only for delivery state. The scheduled Expo worker uses leases, bounded retries, receipt reconciliation, and invalid-token deactivation. `device_tokens` stores SHA-256 lookup hashes and AES-GCM encrypted Expo tokens; customers can register/revoke their own Android/iOS devices under forced RLS.
 
 V22 adds expiring `IN_FLIGHT` leases and `notification_push_receipts`. The scheduled worker claims with `FOR UPDATE SKIP LOCKED`, increments a bounded retry counter, and recovers abandoned leases. Expo ticket receipts are reconciled after the provider delay; invalid device registrations are deactivated. Push is at-least-once, so clients should deduplicate using notification ID.
 

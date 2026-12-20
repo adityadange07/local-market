@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A complete product, architecture, development, security, testing, and launch guide for Local Shop OS.">
+  <title>Local Shop OS — Project Guide</title>
+  <style>
+    :root{color-scheme:light;--ink:#18251d;--muted:#617267;--green:#1f6b3a;--pale:#eaf3ec;--line:#dce6de;--paper:#fff;--canvas:#f5f8f5;--gold:#a16615;--shadow:0 12px 40px rgba(18,43,25,.07)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:2rem}body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:var(--green);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}.shell{max-width:1440px;margin:auto;display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 20px;background:#10251a;color:#eaf3ec}.brand{font-size:1.1rem;font-weight:850;letter-spacing:.01em}.brand small{display:block;color:#a8c7ae;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.sidebar nav{margin-top:24px}.sidebar nav a{display:block;color:#d8e8db;text-decoration:none;padding:6px 9px;border-radius:8px;font-size:.88rem}.sidebar nav a:hover{background:#1b3927}.main{padding:36px clamp(18px,4vw,64px) 80px;min-width:0}.hero{padding:clamp(26px,5vw,58px);border-radius:24px;color:#fff;background:linear-gradient(130deg,#174c2a,#267743 58%,#5b9a60);box-shadow:var(--shadow)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:800;font-size:.75rem;color:#d0e9d5}.hero h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;max-width:900px;margin:.55em 0}.hero p{max-width:780px;color:#e5f2e8;font-size:1.1rem}.hero .meta{font-size:.85rem;color:#cce5d1;margin-top:24px}.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.badge{display:inline-block;padding:5px 10px;border:1px solid rgba(255,255,255,.32);border-radius:999px;font-size:.78rem;font-weight:700}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card,section{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px rgba(18,43,25,.025)}.card{padding:20px}.card h3{margin:.1em 0 .45em}.card p:last-child{margin-bottom:0}.card .big{color:var(--green);font-size:1.35rem;font-weight:850}.main>section{margin-top:22px;padding:clamp(20px,3vw,34px)}h2{font-size:1.65rem;line-height:1.2;margin:0 0 15px}h3{font-size:1.05rem}p{margin:.6em 0}ul,ol{padding-left:1.3rem}li+li{margin-top:.25rem}.muted{color:var(--muted)}.callout{padding:14px 16px;border-left:4px solid var(--green);background:var(--pale);border-radius:0 10px 10px 0;margin:16px 0}.warning{border-left-color:#c58625;background:#fff8eb}.danger{border-left-color:#a83f3f;background:#fff0f0}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{font-size:.9em;background:#eff3ef;padding:.1em .32em;border-radius:4px}pre{overflow:auto;padding:16px;border-radius:12px;background:#12241a;color:#e5f2e8;font-size:.87rem;line-height:1.55}table{width:100%;border-collapse:collapse;font-size:.92rem;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}th{background:#f1f6f2;color:#234b30;font-size:.8rem;text-transform:uppercase;letter-spacing:.035em}tr:last-child td{border-bottom:0}.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.table-wrap table{margin:0}.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}.flow div{background:var(--pale);border:1px solid var(--line);border-radius:12px;padding:13px}.flow b{display:block;color:var(--green);font-size:.85rem}.flow span{font-size:.82rem}.tag{display:inline-block;background:var(--pale);border-radius:99px;color:var(--green);padding:3px 9px;font-size:.76rem;font-weight:750}.tag.open{background:#fff1d9;color:#8d5b10}.tag.done{background:#e9f5ec}.columns{columns:2;column-gap:34px}.columns p,.columns ul{break-inside:avoid}.toc-index{display:flex;flex-wrap:wrap;gap:6px}.toc-index a{display:inline-grid;place-items:center;width:31px;height:31px;background:var(--pale);border-radius:8px;text-decoration:none;font-weight:800}.phase{display:grid;grid-template-columns:45px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}.phase:last-child{border:0}.phase .n{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:var(--pale);color:var(--green);font-weight:850}.phase p{margin:.2em 0;color:var(--muted)}.small{font-size:.85rem}.footer{margin-top:26px;padding:18px 4px;color:var(--muted);font-size:.84rem}.skip{position:absolute;left:-999px}.skip:focus{left:20px;top:20px;background:#fff;padding:10px;z-index:9}
+    @media(max-width:980px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;max-height:none;padding:16px 20px}.sidebar nav{display:flex;gap:5px;overflow-x:auto;margin-top:12px}.sidebar nav a{white-space:nowrap}.main{padding-top:20px}.grid.three{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.grid,.grid.three{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.columns{columns:1}.phase{grid-template-columns:34px 1fr}.phase .tag{grid-column:2}.main>section{padding:20px 16px}.hero{border-radius:16px}}
+    @media print{body{background:#fff;font-size:11pt}.shell{display:block}.sidebar{display:none}.main{padding:0}.hero{background:#1f6b3a!important;print-color-adjust:exact;box-shadow:none}.main>section,.card{box-shadow:none;break-inside:avoid}.main>section{margin-top:12px;padding:18px}.skip{display:none}a{color:inherit;text-decoration:none}pre{white-space:pre-wrap}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#overview">Skip to project guide</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Project guide navigation">
+      <div class="brand">Local Shop OS<small>Project guide · A to Z</small></div>
+      <nav>
+        <a href="#overview">Overview</a><a href="#business">Business</a><a href="#scope">Product scope</a><a href="#journeys">Journeys</a><a href="#architecture">Architecture</a><a href="#repository">Repository</a><a href="#data">Data model</a><a href="#api">API</a><a href="#security">Security</a><a href="#experience">UI and UX</a><a href="#delivery">Delivery plan</a><a href="#tickets">Tickets and status</a><a href="#testing">Testing</a><a href="#local">Run locally</a><a href="#operations">Operations</a><a href="#risks">Risks and decisions</a><a href="#launch">Pilot launch</a><a href="#references">References</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="hero">
+        <div class="eyebrow">Product · engineering · operations handbook</div>
+        <h1>Local commerce, run by the shops that know their neighborhoods.</h1>
+        <p>Local Shop OS is a subscription SaaS marketplace for independent shops in India. This guide explains the business, product, architecture, data boundaries, development workflow, local setup, and work required before a Nagpur pilot.</p>
+        <div class="badges"><span class="badge">Nagpur, Maharashtra · initial market</span><span class="badge">Multi-tenant modular monolith</span><span class="badge">Customer Android · Seller/Admin web</span><span class="badge">Version 1 API</span></div>
+        <div class="meta">Guide snapshot: 20 December 2026 · Current implementation ticket recorded: LSOS-067 · Status: active development, not production-ready</div>
+      </header>
+
+      <section aria-labelledby="at-a-glance"><h2 id="at-a-glance">At a glance</h2>
+        <div class="grid three">
+          <article class="card"><span class="tag">Product</span><p class="big">0% order commission</p><p>Shops subscribe monthly or annually. Customers pay the shop directly by UPI Direct or COD.</p></article>
+          <article class="card"><span class="tag">Pilot</span><p class="big">10–20 shops</p><p>Begin in Nagpur. One shop is one tenant. The model supports expansion to other Indian cities.</p></article>
+          <article class="card"><span class="tag open">Delivery</span><p class="big">Build in progress</p><p>Core customer, seller, admin, billing, and notification slices exist. Production gates and pilot operations remain.</p></article>
+        </div>
+        <div class="callout warning"><strong>Read this status correctly.</strong> A successful typecheck or Java package build demonstrates compilation. It does not demonstrate end-to-end correctness, security readiness, migration success in production, store approval, Play Store release, or pilot readiness.</div>
+      </section>
+
+      <section id="business"><h2>1. Business model and operating rules</h2>
+        <div class="grid">
+          <article class="card"><h3>Revenue</h3><ul><li>Recurring monthly or annual shop subscriptions.</li><li>No commission on customer orders.</li><li>Platform subscription payments use Razorpay or an offline transfer reviewed by an authorized admin.</li></ul></article>
+          <article class="card"><h3>Customer order money</h3><ul><li>Customer pays the shop directly by UPI Direct or COD.</li><li>The platform does not hold, split, or settle customer order funds.</li><li>Seller controls delivery and pickup. The platform has no delivery fleet.</li></ul></article>
+          <article class="card"><h3>Marketplace rules</h3><ul><li>One cart and one order belong to one shop.</li><li>Each shop has a shareable public storefront URL.</li><li>Marketplace results show only approved shops with published stores and eligible catalogue items.</li></ul></article>
+          <article class="card"><h3>Provisional policies</h3><p>Subscription pricing, plan entitlements, grace periods, cancellation/refund rules, GST treatment, invoice wording, and customer UPI payment evidence still require business decisions.</p></article>
+        </div>
+      </section>
+
+      <section id="scope"><h2>2. Product scope</h2>
+        <div class="grid three">
+          <article class="card"><h3>Customer</h3><p>OTP login, profile, addresses, nearby/search discovery, shop and product pages, one-shop cart, checkout, direct UPI/COD, orders and tracking, notifications, reviews.</p></article>
+          <article class="card"><h3>Seller</h3><p>OTP login, shop application, store profile/publication, catalogue, variants, inventory, product images, incoming orders, fulfillment status, subscription/invoices, reports, team, notifications.</p></article>
+          <article class="card"><h3>Administrator</h3><p>MFA-secured shop review, seller/customer lookup, categories, plans, subscription payments/invoices, support, analytics, audit records, and platform controls.</p></article>
+        </div>
+        <h3>Explicit MVP exclusions</h3>
+        <ul><li>Microservices, multi-shop checkout, platform delivery/dispatch, escrow or seller settlements.</li><li>Loyalty, ad auctions, lending, complex ERP/accounting integrations.</li><li>Product review editing/moderation workflow beyond the current published review model.</li></ul>
+      </section>
+
+      <section id="journeys"><h2>3. Core user journeys</h2>
+        <div class="flow"><div><b>1 · Seller applies</b><span>Create account and shop application</span></div><div><b>2 · Admin reviews</b><span>Approve or reject with audit trail</span></div><div><b>3 · Seller publishes</b><span>Set store, hours, fulfillment, products, stock</span></div><div><b>4 · Customer orders</b><span>Discover, choose one shop, checkout</span></div><div><b>5 · Shop fulfills</b><span>Accept, prepare, hand off, complete</span></div></div>
+        <div class="grid">
+          <article class="card"><h3>Customer purchase</h3><ol><li>Browse public shops/products without signing in.</li><li>Sign in with OTP for cart and customer account actions.</li><li>Choose a product variant and add it to a cart tied to one shop.</li><li>Choose seller delivery or pickup and UPI Direct or COD.</li><li>Review order status; after completion, leave one rating/comment for the order.</li></ol></article>
+          <article class="card"><h3>Shop onboarding and operations</h3><ol><li>Submit shop identity and URL slug.</li><li>Wait for platform approval; complete store profile and required hours.</li><li>Publish products, variants, stock, and safe product images.</li><li>Review orders, update allowed status transitions, and use reports.</li><li>Manage team access and platform subscription separately from customer orders.</li></ol></article>
+        </div>
+      </section>
+
+      <section id="architecture"><h2>4. Architecture recommendation</h2>
+        <p>Keep one Spring Boot modular monolith and a shared PostgreSQL database. Modules have clear ownership and can be extracted if measured scale, compliance, or team boundaries justify the cost. Do not start with microservices.</p>
+        <div class="flow"><div><b>Apps</b><span>Expo Android · React web · public storefront</span></div><div><b>Ingress</b><span>Nginx TLS reverse proxy</span></div><div><b>API</b><span>Spring Boot REST, versioned DTOs</span></div><div><b>State</b><span>PostgreSQL 16 + PostGIS · Redis</span></div><div><b>Integrations</b><span>SMS · object storage · Razorpay · Expo Push</span></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Area</th><th>Selected technology</th><th>Responsibility</th></tr></thead><tbody>
+          <tr><td>Backend</td><td>Java 21, Spring Boot 3.5.x, Spring Security, Spring Data JPA/Hibernate, JDBC where transaction/RLS control calls for it</td><td>Domain services, REST APIs, auth, permissions, scheduled jobs</td></tr>
+          <tr><td>Storage</td><td>PostgreSQL 16, PostGIS, Flyway, Redis</td><td>Authoritative domain state; spatial discovery; rate limits/cache</td></tr>
+          <tr><td>Web</td><td>React, TypeScript, Vite, Material UI</td><td>Public marketplace, seller workspace, admin workspace</td></tr>
+          <tr><td>Mobile</td><td>React Native, TypeScript, Expo</td><td>Android-first customer experience</td></tr>
+          <tr><td>Infrastructure</td><td>Docker/Compose, Nginx, Ubuntu 24.04, GitHub Actions, Prometheus, Grafana</td><td>Local environment, CI, deployment, monitoring</td></tr>
+        </tbody></table></div>
+        <div class="callout"><strong>Framework lifecycle:</strong> the backend currently pins Spring Boot 3.5.16. Review its support and upgrade path before production; the chosen 3.x pin is not a substitute for a supported maintenance plan.</div>
+      </section>
+
+      <section id="repository"><h2>5. Repository map</h2>
+        <pre>local-market/
+├── backend/        Spring Boot modular monolith, Flyway, tests
+├── web/            React + TypeScript seller/admin/public web
+├── mobile/         Expo Router customer application
+├── infrastructure/ Compose, Docker, Nginx, CI, monitoring guidance
+├── docs/           Product, architecture, tickets, testing, deployment
+└── scripts/        Local and operational helpers</pre>
+        <div class="grid">
+          <article class="card"><h3>Backend feature packages</h3><p><code>identity</code>, <code>tenancy</code>, <code>shops</code>, <code>catalog</code>, <code>inventory</code>, <code>marketplace</code>, <code>orders</code>, <code>subscriptions</code>, <code>notifications</code>, <code>files</code>, <code>reviews</code>, <code>audit</code>, <code>admin</code>, <code>reporting</code>, <code>customer</code>, <code>support</code>, <code>common</code>.</p></article>
+          <article class="card"><h3>Client boundaries</h3><p>Web pages live by feature in <code>web/src/features</code>. Expo routes live in <code>mobile/src/app</code>, with API DTOs under <code>mobile/src/api</code>. Controllers map DTOs; they do not own business rules or return JPA entities.</p></article>
+        </div>
+      </section>
+
+      <section id="data"><h2>6. Database model and tenant boundaries</h2>
+        <p>Flyway is the schema source of truth. Migrations are incremental and ordered; production Hibernate only validates mappings. UUIDs are primary identifiers, foreign keys express ownership, and timestamps support audit/history.</p>
+        <div class="table-wrap"><table><thead><tr><th>Domain</th><th>Main entities</th><th>Scope</th></tr></thead><tbody>
+          <tr><td>Identity and access</td><td>users, roles, permissions, user_roles, tenant_members, customer_profiles</td><td>Global identity plus tenant membership. Profile rows are self-owned.</td></tr>
+          <tr><td>Shop and catalogue</td><td>tenants, stores, store_addresses, store_hours, categories, products, product_images, product_variants, inventory, stock_movements</td><td><code>tenant_id</code> on tenant-owned shop/catalogue data; categories are shared.</td></tr>
+          <tr><td>Customer and order</td><td>customer_addresses, carts, cart_items, orders, order_items, order_status_history, payment_records, reviews</td><td>Customer ownership for addresses/carts/orders; tenant ownership on order snapshots. Review tied uniquely to a completed order.</td></tr>
+          <tr><td>Subscriptions</td><td>subscription_plans, subscriptions, subscription_invoices, payment_attempts, webhook_events</td><td>Plan and webhook IDs are platform-wide; subscriptions/invoices/attempts are tenant-scoped.</td></tr>
+          <tr><td>Platform services</td><td>notifications, notification_outbox, device_tokens, notification_push_receipts, audit_logs, support_tickets</td><td>Notifications target one user or tenant; device tokens are user-owned and encrypted; audit/support use explicit policies.</td></tr>
+        </tbody></table></div>
+        <h3>Key relationships and constraints</h3><ul><li>One tenant represents one shop in MVP; many users can have distinct tenant memberships.</li><li>One cart has one shop; one order has one shop and an idempotency key per customer.</li><li>Order line, address, payment and status snapshots remain attributable to their tenant/order.</li><li>Reviews are one per order with rating 1–5. Inventory has nonnegative stock/reservation checks and movement history.</li><li>Subscription plan versions and invoice values are snapshots; payment/webhook identifiers are deduplicated.</li><li>Spatial shop location supports PostGIS proximity indexes; search and tenant filters need matching B-tree indexes.</li></ul>
+        <p class="small muted">Migration history currently reaches V28. Review <a href="architecture/DATABASE_DESIGN.md">DATABASE_DESIGN.md</a> and individual Flyway files for exact fields, policies, and constraints.</p>
+      </section>
+
+      <section id="api"><h2>7. API design</h2>
+        <p>Use JSON DTOs under <code>/api/v1</code>, ISO-8601 UTC timestamps, INR integer minor units, bounded pagination, field validation, and a stable error envelope with trace ID. OpenAPI is available in the local profile.</p>
+        <div class="table-wrap"><table><thead><tr><th>Prefix</th><th>Examples</th><th>Access model</th></tr></thead><tbody>
+          <tr><td><code>/api/v1/auth</code></td><td>OTP request/verify, refresh/revoke, admin MFA</td><td>Purpose-limited OTP; JWT; database grants</td></tr>
+          <tr><td><code>/api/v1/customer</code></td><td>Profile, addresses, cart, checkout, orders/reviews, notifications/devices, support</td><td>Own customer identity and resources</td></tr>
+          <tr><td><code>/api/v1/marketplace</code></td><td>Nearby/search, shop/product pages, variants, product images, reviews</td><td>Public approved/published data</td></tr>
+          <tr><td><code>/api/v1/seller</code></td><td>Applications, shop, catalogue, inventory, orders, reports, members, notifications</td><td>Active membership plus per-action permission and tenant RLS</td></tr>
+          <tr><td><code>/api/v1/admin</code></td><td>Shop review, customers, plans, payments, invoices, support, analytics, audit</td><td>Platform permission and MFA step-up for sensitive operations</td></tr>
+          <tr><td><code>/api/v1/subscriptions</code></td><td>Plans, current subscription, invoices, payment attempts, Razorpay webhook</td><td>Tenant ownership for seller actions; verified webhook signature</td></tr>
+        </tbody></table></div>
+        <p>Current OpenAPI JSON: <code>/v3/api-docs/v1</code>. Swagger UI: <code>/swagger-ui</code>, local profile only.</p>
+      </section>
+
+      <section id="security"><h2>8. Security and privacy</h2>
+        <div class="grid">
+          <article class="card"><h3>Authentication</h3><ul><li>OTP bound to phone, purpose, expiry, attempt count; keyed OTP hashes and throttles.</li><li>Short-lived JWT access tokens; refresh secrets stored hashed and rotated; replay revokes token family.</li><li>Android refresh tokens in Expo SecureStore; access token remains in memory.</li><li>Admin requires TOTP MFA; recovery codes are one-time hashed values.</li></ul></article>
+          <article class="card"><h3>Tenant isolation</h3><ul><li>Resolve active membership and persisted permission on the server.</li><li>Install transaction-local PostgreSQL tenant/user/actor context.</li><li>Force Row Level Security where appropriate and use composite tenant foreign keys.</li><li>Test forged IDs, cross-tenant objects, missing context, disabled members, and connection reuse.</li></ul></article>
+          <article class="card"><h3>Payments and files</h3><ul><li>Razorpay HMAC verifies raw webhook bytes; deduplicate event IDs and verify amount/currency.</li><li>Customer UPI is direct to seller and outside platform settlement.</li><li>Validate image signatures/size; pending or rejected files are private. Configure production scanner and object storage.</li><li>Never log secrets, raw OTPs, payment secrets, or raw device tokens.</li></ul></article>
+          <article class="card"><h3>Operational controls</h3><ul><li>CORS allowlist; rate limits; request validation; safe errors; trace IDs.</li><li>Audit sensitive admin, shop, payment, order, and membership actions.</li><li>Secrets supplied outside source control. Production runtime DB role is non-owner and NOBYPASSRLS.</li><li>Browser token storage/CSRF contract must be reviewed against current web auth implementation before launch.</li></ul></article>
+        </div>
+      </section>
+
+      <section id="experience"><h2>9. Application navigation and screen inventory</h2>
+        <div class="grid three">
+          <article class="card"><h3>Customer Android</h3><p>Home/nearby · Explore search · public shop · product variant picker · OTP login · account · profile · addresses · cart · checkout · order list/detail/status history · completed-order review · notification inbox.</p></article>
+          <article class="card"><h3>Seller web</h3><p>OTP/local login · application onboarding · active shop selector · order queue/detail/status updates · catalogue/variants/stock/images · store settings · subscription billing/invoices · notifications · team management · date-filtered reports.</p></article>
+          <article class="card"><h3>Admin web</h3><p>OTP plus MFA enrollment/verification · operations summary · shop approval queue · category management · subscription plan/payment/invoice review · customers · support tickets · audit log.</p></article>
+        </div>
+        <h3>Shared UI rules</h3><p>Use one design language, server-owned business decisions, responsive layouts, accessible labels, and explicit loading, empty, error, retry, success, and validation states. Public discovery should work without sign-in; ownership actions must require auth.</p>
+      </section>
+
+      <section id="delivery"><h2>10. Development phases and sequencing</h2>
+        <p>Build a thin vertical slice, then expand role workflows. Keep schema/auth/tenant/order/payment boundaries serialized; web and Android can progress in parallel after DTOs stabilize.</p>
+        <div class="phase"><span class="n">0</span><div><strong>Product requirements and architecture</strong><p>Business rules, MVP, domain relationships, security model, API contract.</p></div><span class="tag done">Documented</span></div>
+        <div class="phase"><span class="n">1</span><div><strong>Repository and development environment</strong><p>Monorepo, Compose database/Redis, local profiles, CI foundations.</p></div><span class="tag done">Initialized</span></div>
+        <div class="phase"><span class="n">2</span><div><strong>Backend foundation and schema</strong><p>Spring Boot modules, Flyway migrations V1–V28, PostgreSQL/PostGIS, DTO/OpenAPI.</p></div><span class="tag">Implemented; validation ongoing</span></div>
+        <div class="phase"><span class="n">3–5</span><div><strong>Authentication, tenancy, seller onboarding, catalogue</strong><p>OTP/JWT, admin MFA, RLS, approved shop, products, variants, stock, image API/UI.</p></div><span class="tag">Core code present</span></div>
+        <div class="phase"><span class="n">6–8</span><div><strong>Marketplace, cart, checkout, orders, subscriptions</strong><p>Public discovery, one-shop checkout, UPI/COD, seller order workflow, Razorpay/manual subscription payments.</p></div><span class="tag">Core code present</span></div>
+        <div class="phase"><span class="n">9–12</span><div><strong>Notifications and role applications</strong><p>In-app/push, seller/admin web, customer Android profile and purchase journey.</p></div><span class="tag">In progress</span></div>
+        <div class="phase"><span class="n">13–16</span><div><strong>Integration, hardening, deployment, Nagpur pilot</strong><p>End-to-end/security/performance evidence, staging, restore/rollback, support and shop onboarding.</p></div><span class="tag open">Not complete</span></div>
+        <div class="callout"><strong>Effort baseline:</strong> the roadmap estimates about 1,248 developer hours, plus 20–25% contingency. It assumes one primary developer and should be reforecast using actual velocity and remaining production readiness work.</div>
+      </section>
+
+      <section id="tickets"><h2>11. Implementation tracking</h2>
+        <p>Tickets are documented in <a href="development/IMPLEMENTATION_TICKETS.md">IMPLEMENTATION_TICKETS.md</a>. Each ticket has business value, modules, API/database/UI changes, dependencies, tests, acceptance criteria, priority, and hours. The working rule is one coherent ticket per change and commit.</p>
+        <div class="grid">
+          <article class="card"><h3>Most recent recorded implementation</h3><p><span class="tag done">LSOS-067</span> Customer profile table/API and Android editor, committed as <code>2befbf9</code>. Builds: backend package and Expo TypeScript/Android export.</p><p>Immediately before it: seller reports (LSOS-066), seller team (LSOS-065), customer reviews (LSOS-063/064), seller notifications (LSOS-062), and customer push/inbox/order/address journeys.</p></article>
+          <article class="card"><h3>How to pick up work</h3><ol><li>Read current ticket and dependency notes.</li><li>Inspect contracts/schema already present; do not assume README snapshots are current.</li><li>Implement service/business rules first, then DTO/controller and client screens.</li><li>Run the ticket’s relevant checks, document results, inspect diff, commit.</li><li>Never claim tests or production readiness that were not demonstrated.</li></ol></article>
+        </div>
+      </section>
+
+      <section id="testing"><h2>12. Testing and acceptance strategy</h2>
+        <div class="grid">
+          <article class="card"><h3>Backend</h3><p>JUnit 5/Mockito for domain and validation; repository tests; Spring API integration tests; PostgreSQL Testcontainers with runtime role for migrations and forced RLS; API auth/error tests.</p></article>
+          <article class="card"><h3>Critical scenarios</h3><p>Tenant A cannot read/write tenant B; OTP expires/replays/throttles; refresh rotation; admin MFA; inventory row locking; idempotent checkout; exact Razorpay webhook signatures; notification outbox retry and token privacy.</p></article>
+          <article class="card"><h3>Clients</h3><p>React component/API states, mobile route and form behavior, responsive layouts, authentication failure, empty lists, network retry, checkout delivery/pickup/COD/UPI, review eligibility.</p></article>
+          <article class="card"><h3>Release checks</h3><p>Cross-role E2E; performance baselines; dependency/container scans; security review; backup restore; webhook staging run; Android install/device checks; rollback rehearsal.</p></article>
+        </div>
+        <div class="callout warning"><strong>Evidence gap:</strong> Recent implementation commits commonly ran compile/typecheck/bundle builds. Automated Testcontainers/RLS, end-to-end, security, and performance suites still need a consolidated run and remediation before a pilot.</div>
+      </section>
+
+      <section id="local"><h2>13. Local development</h2>
+        <p>Use documented defaults below. They differ from a currently running preview if someone has overridden ports. Local credentials and secrets are disposable development values only.</p>
+        <h3>Prerequisites</h3><p>Java 21, Maven 3.6.3+, Node 22.12+, npm, Docker/Compose, and an Android emulator or Expo Go device for mobile. Ensure host ports are available.</p>
+        <h3>1 · Start PostgreSQL/PostGIS and Redis</h3><pre>cd infrastructure/compose
+cp .env.example .env
+docker compose -f docker-compose.yml up -d
+docker compose -f docker-compose.yml ps</pre>
+        <p>Default PostgreSQL is <code>localhost:25433</code>; Redis is <code>localhost:26380</code>. Persistent volumes survive ordinary stop/down. Do not remove volumes unless intentionally resetting local data.</p>
+        <h3>2 · Start backend</h3><pre>cd backend
+export OTP_HMAC_SECRET="$(openssl rand -base64 32)"
+export JWT_SIGNING_SECRET="$(openssl rand -base64 32)"
+export MFA_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+SPRING_PROFILES_ACTIVE=local SERVER_PORT=8082 mvn spring-boot:run</pre>
+        <p>The local profile defaults to the Compose runtime login and runs Flyway using the separate migration login. The documented backend default port is 8080; <code>8082</code> matches the Vite and Expo example API target above. Health: <code>http://localhost:8082/actuator/health</code>.</p>
+        <h3>3 · Start seller/admin/public web</h3><pre>cd web
+npm ci
+VITE_API_PROXY_TARGET=http://localhost:8082 npm run dev -- --host 0.0.0.0 --port 5173</pre>
+        <p>Open <code>http://localhost:5173</code> for marketplace, <code>/seller</code> for seller, and <code>/admin</code> for admin. Customer web routes are under <code>/customer</code>. Local role accounts use <code>admin</code>, <code>seller</code>, or <code>customer</code> with <code>Test@123</code>; admin actions still need MFA setup/step-up.</p>
+        <h3>4 · Start customer Android</h3><pre>cd mobile
+npm ci
+npx expo start --host lan --port 8083</pre>
+        <p><code>mobile/.env.example</code> targets Android emulator host <code>10.0.2.2:8082</code>. A physical device needs an ignored local <code>.env</code> with <code>EXPO_PUBLIC_API_BASE_URL=http://&lt;developer-LAN-IP&gt;:8082</code>. The API and phone must be reachable on the same network. Expo Android bundle check: <code>npx expo export --platform android</code>.</p>
+        <h3>Local-only safety</h3><ul><li>Default accounts and generated secrets are never production credentials.</li><li>Local OTP provider prints codes to the backend terminal; no live SMS provider is configured yet.</li><li>Razorpay credentials are optional locally; never paste production secrets into tracked files.</li><li>For a web/mobile callback test, use a local backend and synthetic user/shop data.</li></ul>
+      </section>
+
+      <section id="operations"><h2>14. Deployment and operations</h2>
+        <p>Target initial production is Ubuntu 24.04 VPS with Nginx TLS ingress, app containers, restricted database/Redis network, secret management, logs, metrics, and encrypted off-host backups. Choose managed PostgreSQL versus VPS-hosted PostgreSQL based on budget and operations; prefer managed service if practical.</p>
+        <div class="grid">
+          <article class="card"><h3>Release sequence</h3><ol><li>Build immutable images in CI and record commit/tag.</li><li>Back up database and confirm restore evidence.</li><li>Apply backward-compatible migration, deploy app, run health and smoke checks.</li><li>Verify auth, RLS, storefront, checkout, seller orders, admin MFA, billing webhook.</li><li>Observe metrics and queue health; rollback app image on failure and use forward repair for schema.</li></ol></article>
+          <article class="card"><h3>Observability and recovery</h3><p>Prometheus/Grafana dashboards for uptime, latency, error rates, JVM/DB pool, checkout, webhook, and notification queues. Structured correlation logs with PII redaction. Define RPO/RTO, backup retention, restore cadence, incident ownership, and rollback instructions.</p></article>
+        </div>
+        <h3>Production secrets and external services</h3><p>Provision OTP provider and secrets; JWT signing; admin MFA encryption; Razorpay key/webhook secrets; Expo device-token encryption; object storage credentials; malware scanner; allowed CORS/proxy addresses. Separate staging/production data and provider accounts. Keep the runtime database role least privileged and not table owner.</p>
+      </section>
+
+      <section id="risks"><h2>15. Critical risks and unresolved decisions</h2>
+        <div class="table-wrap"><table><thead><tr><th>Risk or decision</th><th>Why it matters</th><th>Required action</th></tr></thead><tbody>
+          <tr><td>Subscription plan price/entitlement, grace, cancellation/refund</td><td>Revenue, seller access, invoice treatment, support</td><td>Product/business decision before subscription launch</td></tr>
+          <tr><td>GST and invoice wording</td><td>Indian tax and accounting compliance</td><td>Review with qualified Indian accountant/legal adviser</td></tr>
+          <tr><td>OTP provider and abuse limits</td><td>Account access, deliverability, cost and fraud</td><td>Select provider; configure production secrets, throttles, trusted proxy and monitoring</td></tr>
+          <tr><td>Razorpay reconciliation</td><td>Subscription activation and invoice correctness</td><td>Test signatures, duplicates, delayed/failed events and reconciliation in staging</td></tr>
+          <tr><td>Image scanner and object storage</td><td>Pending media is not public; local filesystem does not satisfy production durability</td><td>Choose scanner and private/public storage lifecycle, backups and limits</td></tr>
+          <tr><td>EAS project ID and Android release pipeline</td><td>Expo push token provisioning and installable release</td><td>Configure EAS project, signing, build profile and internal test track</td></tr>
+          <tr><td>Browser token/cookie and CSRF approach</td><td>Seller/admin session security and XSS exposure</td><td>Complete production browser threat review and cookie/CSRF contract</td></tr>
+          <tr><td>Automated release evidence</td><td>Compile success cannot prove RLS, transaction races, or complete user journey</td><td>Run and fix integration, E2E, security, load, restore and rollback gates</td></tr>
+          <tr><td>Support, privacy and retention terms</td><td>Customer trust, legal obligations, deletion and incident duties</td><td>Define user terms, consent, retention and support ownership before onboarding</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="launch"><h2>16. Nagpur pilot exit criteria</h2>
+        <div class="grid">
+          <article class="card"><h3>Technical go/no-go</h3><ul><li>No unresolved critical/high security or data loss issue.</li><li>Cross-tenant RLS tests and checkout inventory concurrency tests pass.</li><li>Razorpay/webhook staging validation and admin MFA pass.</li><li>Backup restore and rollback rehearsal succeed.</li><li>Android builds install and primary flows pass on representative devices.</li></ul></article>
+          <article class="card"><h3>Business and operations go/no-go</h3><ul><li>Subscription price, invoice/tax wording, cancellation/refund and seller terms approved.</li><li>SMS, storage/scanner, support contact and incident owner are operational.</li><li>10–20 pilot shops complete application, approval, publication and staff onboarding.</li><li>Customer UPI/COD and seller-managed fulfillment instructions are clear.</li><li>Weekly feedback, error, order completion and shop activity review is scheduled.</li></ul></article>
+        </div>
+        <p>Expand across Nagpur only after the cohort shows reliable order fulfillment, understandable seller operations, safe access boundaries, stable support, and acceptable economics.</p>
+      </section>
+
+      <section id="references"><h2>17. Detailed reference documents</h2>
+        <div class="toc-index" aria-label="A to Z topic index"><a href="#architecture" aria-label="A architecture">A</a><a href="#business" aria-label="B business">B</a><a href="#scope" aria-label="C customers and scope">C</a><a href="#delivery" aria-label="D delivery">D</a><a href="#experience" aria-label="E experience">E</a><a href="#tickets" aria-label="F tickets">F</a><a href="#data" aria-label="G data">G</a><a href="#security" aria-label="H security">H</a><a href="#api" aria-label="I APIs">I</a><a href="#local" aria-label="J local setup">J</a><a href="#journeys" aria-label="K journeys">K</a><a href="#launch" aria-label="L launch">L</a><a href="#operations" aria-label="M operations">M</a><a href="#risks" aria-label="N risks">N</a><a href="#overview" aria-label="O overview">O</a><a href="#scope" aria-label="P product">P</a><a href="#testing" aria-label="Q quality">Q</a><a href="#risks" aria-label="R risks">R</a><a href="#security" aria-label="S security">S</a><a href="#tickets" aria-label="T tickets">T</a><a href="#architecture" aria-label="U system">U</a><a href="#local" aria-label="V development">V</a><a href="#experience" aria-label="W web and mobile">W</a><a href="#risks" aria-label="X unknowns">X</a><a href="#launch" aria-label="Y Nagpur">Y</a><a href="#launch" aria-label="Z go-live">Z</a></div>
+        <div class="grid" style="margin-top:18px">
+          <article class="card"><h3>Product</h3><ul><li><a href="product/PRODUCT_REQUIREMENTS.md">Product requirements</a></li><li><a href="product/BUSINESS_MODEL.md">Business model</a></li><li><a href="product/MVP_SCOPE.md">MVP scope</a></li></ul></article>
+          <article class="card"><h3>Architecture</h3><ul><li><a href="architecture/SYSTEM_ARCHITECTURE.md">System architecture</a></li><li><a href="architecture/DATABASE_DESIGN.md">Database design</a></li><li><a href="architecture/API_DESIGN.md">API design</a></li><li><a href="architecture/SECURITY_ARCHITECTURE.md">Security architecture</a></li><li><a href="architecture/IDENTITY_TENANCY_DECISIONS.md">Identity and tenant decisions</a></li></ul></article>
+          <article class="card"><h3>Development and test</h3><ul><li><a href="development/DEVELOPMENT_ROADMAP.md">Roadmap</a></li><li><a href="development/DEVELOPMENT_PHASES.md">Phases</a></li><li><a href="development/IMPLEMENTATION_TICKETS.md">Implementation tickets</a></li><li><a href="development/SPRINT_PLAN.md">Sprint plan</a></li><li><a href="development/CODEX_WORKFLOW.md">Codex workflow</a></li><li><a href="testing/TEST_STRATEGY.md">Test strategy</a></li><li><a href="testing/ACCEPTANCE_CRITERIA.md">Acceptance criteria</a></li></ul></article>
+          <article class="card"><h3>Deployment</h3><ul><li><a href="deployment/DEPLOYMENT_PLAN.md">Deployment plan</a></li><li><a href="deployment/PRODUCTION_READINESS.md">Production checklist</a></li><li><a href="../infrastructure/compose/README.md">Local Compose services</a></li></ul></article>
+        </div>
+      </section>
+      <footer class="footer">Local Shop OS project guide · maintained with the repository · Always confirm a feature against source code and its latest ticket before relying on this snapshot.</footer>
+    </main>
+  </div>
+</body>
+</html>

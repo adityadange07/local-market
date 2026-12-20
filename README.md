@@ -12,7 +12,9 @@ Subscription-based hyperlocal marketplace SaaS for local shops in India. The ini
 
 ## Project status
 
-Planning documentation is established. Application source code and local development services have not yet been initialized. Do not assume a runnable app or invent setup commands; implementation tickets define the sequence.
+This is an active implementation project. Backend modules and Flyway migrations, seller/admin/public web, and the Android-first Expo customer app are present. Customer checkout/orders/reviews/profile, seller operations/reporting/team, admin workflows, subscription billing, and notifications have implementation slices. Recent commits record work through LSOS-067.
+
+Compilation and client bundle checks have passed for several slices, but the full automated integration/RLS/E2E/security/performance suites and production launch gates are not complete. The project is not production-ready. Review the [complete HTML project guide](docs/PROJECT_GUIDE.html) for product, architecture, feature status, local setup, and open decisions.
 
 ## Technology direction
 
@@ -27,6 +29,10 @@ Planning documentation is established. Application source code and local develop
 - [System architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [database design](docs/architecture/DATABASE_DESIGN.md), [API design](docs/architecture/API_DESIGN.md), and [security architecture](docs/architecture/SECURITY_ARCHITECTURE.md)
 - [Development roadmap](docs/development/DEVELOPMENT_ROADMAP.md), [phases](docs/development/DEVELOPMENT_PHASES.md), [implementation tickets](docs/development/IMPLEMENTATION_TICKETS.md), [sprint plan](docs/development/SPRINT_PLAN.md), and [Codex workflow](docs/development/CODEX_WORKFLOW.md)
 - [Test strategy](docs/testing/TEST_STRATEGY.md), [acceptance criteria](docs/testing/ACCEPTANCE_CRITERIA.md), [deployment plan](docs/deployment/DEPLOYMENT_PLAN.md), and [production readiness](docs/deployment/PRODUCTION_READINESS.md)
+
+## Local development
+
+Use the documented local defaults in [Compose setup](infrastructure/compose/README.md) and [backend setup](backend/README.md). Web defaults to port 5173; configure the Vite proxy to match the backend port. For a concise application tour and commands, open [docs/PROJECT_GUIDE.html](docs/PROJECT_GUIDE.html) in a browser.
 
 ## Starting implementation
 

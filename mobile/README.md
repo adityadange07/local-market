@@ -1,14 +1,24 @@
-# Mobile placeholder
+# Local Shop OS customer app
 
-Reserved for the Expo / React Native / TypeScript customer application, Android-first. No dependency manifest or application source has been initialized.
+Expo Router and React Native TypeScript app, Android-first. The current foundation has the Nagpur home screen, marketplace-backed shop list, retry/loading/empty states, and an Explore tab.
 
-## Intended source boundaries
+## Run
 
-```text
-app/           navigation and route composition
-src/features/  auth, discovery, shop, cart, orders, profile
-src/shared/    reusable components, validation, loading/empty/error states
-src/api/       typed API client
+```sh
+npm install
+cp .env.example .env
+npm start
 ```
 
-Store refresh credentials using platform secure storage, request location permission only when needed, and support links to public shop storefronts. Do not put business authorization in the client. See [API design](../docs/architecture/API_DESIGN.md) and [MVP scope](../docs/product/MVP_SCOPE.md).
+The Android emulator reaches a host backend at `http://10.0.2.2:8082` by default. Set `EXPO_PUBLIC_API_BASE_URL` to `http://<computer-lan-ip>:8082` when using a physical Android phone. The backend must be reachable from the device; loopback-only local credential login is for the web browser and does not apply to a phone.
+
+## Structure
+
+```text
+src/app/         Expo Router screens and navigation
+src/api/         typed API contracts and fetch client
+src/constants/   design tokens
+src/features/    customer auth, discovery, shop, cart, orders, profile (next tickets)
+```
+
+Refresh tokens will use Expo SecureStore when mobile authentication is implemented. Keep authorization on the backend. See [API design](../docs/architecture/API_DESIGN.md) and [MVP scope](../docs/product/MVP_SCOPE.md).

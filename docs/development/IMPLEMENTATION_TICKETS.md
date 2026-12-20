@@ -571,3 +571,14 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 6.
 
 **Implemented:** Added loopback-only `/api/v1/auth/local-account` for the three local identities. Seller and customer identities are created through identity-provisioning RLS scope; the admin account uses the provisioned platform-admin user. All roles receive the existing token contract, and admin operations still require MFA.
+
+## LSOS-053 — Expo Android customer app foundation
+
+- **Epic:** Customer Android. **Description:** Initialize the Expo Router TypeScript client with Local Shop OS identity, navigation, design tokens, typed marketplace access, and a Nagpur discovery home screen. **Business value:** Establishes the Android customer application and lets the pilot validate public shop discovery on-device.
+- **Technical requirements:** Android-first Expo app; package `in.localshop.os.customer`; typed API client; configurable API base URL; clear loading, empty, and error states; no client-side business authorization.
+- **Affected modules:** Mobile app, root ignore rules, mobile docs. **Database:** None. **API:** Public `GET /api/v1/marketplace/shops/search`. **UI:** Home with Nagpur shop results; Explore route placeholder.
+- **Implementation steps:** Scaffold Expo Router; set app identity; add tokens and typed API; implement the home list and retry states; document emulator/device API host configuration.
+- **Dependencies:** Backend marketplace discovery; mobile authentication remains a later ticket. **Test cases:** TypeScript check; Expo bundle; empty results; API error and retry; Android emulator host URL.
+- **Acceptance criteria:** Customer can open the app and see published Nagpur shops from the backend or a useful empty/error state.
+- **Definition of Done:** Expo source/config committed, API URL documented, TypeScript check passes, no scaffold example copy remains on the primary route.
+- **Priority:** P1. **Estimated hours:** 12.

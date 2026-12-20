@@ -818,3 +818,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 4.
 
 **Implemented:** Added the active published inventory SELECT policy and routed the transactional seller order notice through the system-scoped notification writer. The PostGIS checkout scenario now verifies order details, stock reservation, idempotent replay, and changed-payload conflict. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-072 — Verify concurrent checkout stock reservations
+
+- **Epic:** Checkout reliability. **Description:** Exercise two customers checking out more units than the same shop has in stock at the same time. **Business value:** Prevents overselling when multiple Nagpur customers order limited local stock concurrently.
+- **Technical requirements:** Use PostGIS-backed integration coverage, independent customer contexts, concurrent requests, and assertions for successful order count and persisted reservation quantity.
+- **Affected modules:** Backend checkout and inventory integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Seed a published product with five units; create two three-unit carts; synchronize checkout starts; verify one order succeeds and one fails; verify exactly three units are reserved and only one order item exists.
+- **Dependencies:** LSOS-071. **Test cases:** Two simultaneous customer checkouts compete for five units; confirm no oversell and no duplicate order item.
+- **Acceptance criteria:** Exactly one checkout succeeds, one is rejected for insufficient available stock, and persisted reservations never exceed on-hand quantity.
+- **Definition of Done:** Concurrency test passes under PostGIS and the full backend suite remains green.
+- **Priority:** P0. **Estimated hours:** 3.
+
+**Implemented:** Added synchronized concurrent checkout coverage with separate customer security contexts. Exactly one of two three-unit orders succeeds against five units; three units are reserved and one order item is created. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

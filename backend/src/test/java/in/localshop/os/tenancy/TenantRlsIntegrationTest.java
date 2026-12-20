@@ -1032,6 +1032,63 @@ class TenantRlsIntegrationTest {
             assertThat(customerAddresses.list()).hasSize(1);
 
             setAuthenticatedUser(USER_A, List.of());
+            var raceProduct = catalog.create(application.tenantId(), new ProductRequest(
+                    groceryCategory, "OATS-1KG", "oats-1kg", "Oats 1 kg", null, 20000, null));
+            catalog.publish(application.tenantId(), raceProduct.id());
+            var raceVariant = inventory.createVariant(application.tenantId(), raceProduct.id(),
+                    new VariantRequest("DEFAULT", "1 kg pack", null, null));
+            inventory.adjust(application.tenantId(), raceVariant.id(), new StockAdjustmentRequest(5, "Race test stock"));
+            setAuthenticatedUser(USER_C, List.of());
+            customerCarts.add(new AddCartItemRequest("nagpur-daily", raceVariant.id(), 3));
+            setAuthenticatedUser(USER_B, List.of());
+            customerCarts.add(new AddCartItemRequest("nagpur-daily", raceVariant.id(), 3));
+            var ready = new java.util.concurrent.CountDownLatch(2);
+            var start = new java.util.concurrent.CountDownLatch(1);
+            var checkoutPool = java.util.concurrent.Executors.newFixedThreadPool(2);
+            try {
+                var customerCheckout = checkoutPool.submit(() -> {
+                    setAuthenticatedUser(USER_C, List.of());
+                    ready.countDown();
+                    start.await();
+                    try {
+                        checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null, OrderPaymentMethod.COD),
+                                "checkout-race-user-c-01");
+                        return true;
+                    } catch (org.springframework.web.server.ResponseStatusException expected) {
+                        return false;
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                var otherCustomerCheckout = checkoutPool.submit(() -> {
+                    setAuthenticatedUser(USER_B, List.of());
+                    ready.countDown();
+                    start.await();
+                    try {
+                        checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null, OrderPaymentMethod.COD),
+                                "checkout-race-user-b-01");
+                        return true;
+                    } catch (org.springframework.web.server.ResponseStatusException expected) {
+                        return false;
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                assertThat(ready.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+                start.countDown();
+                assertThat(List.of(customerCheckout.get(), otherCustomerCheckout.get()))
+                        .containsExactlyInAnyOrder(true, false);
+            } finally {
+                checkoutPool.shutdownNow();
+            }
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), raceVariant.id())).isEqualTo(3);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM order_items WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), raceVariant.id())).isEqualTo(1);
+
+            setAuthenticatedUser(USER_A, List.of());
             var duplicateSku = new ProductRequest(
                     groceryCategory, "RICE-5KG", "basmati-5kg", "Basmati rice", null, 15000, null);
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
@@ -1039,7 +1096,8 @@ class TenantRlsIntegrationTest {
             assertThrows(org.springframework.security.access.AccessDeniedException.class,
                     () -> catalog.update(TENANT_B, productId, duplicateSku));
             catalog.archive(application.tenantId(), productId);
-            assertThat(catalog.publicProducts("nagpur-daily", null, 20).items()).isEmpty();
+            assertThat(catalog.publicProducts("nagpur-daily", null, 20).items())
+                    .extracting("slug").containsExactly("oats-1kg");
             assertThat(discovery.searchProducts("rice", null, null, 20, 0).items()).isEmpty();
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> productImages.publicImage("nagpur-daily", "rice-5kg", cleanImage.id()));

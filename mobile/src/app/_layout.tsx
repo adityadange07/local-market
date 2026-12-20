@@ -27,6 +27,7 @@ export default function TabLayout() {
           <Stack.Screen name="order/[id]" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="profile" />
+          <Stack.Screen name="support" />
         </Stack>
       </AuthProvider>
     </ThemeProvider>

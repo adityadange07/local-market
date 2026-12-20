@@ -766,3 +766,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 6.
 
 **Implemented:** Added V28 customer profile storage, owner-scoped GET/PUT APIs, and an Android profile editor linked from Account. Backend package and Android typecheck/export pass.
+
+## LSOS-068 — Customer Android support requests
+
+- **Epic:** Customer Android. **Description:** Let customers open general support requests and view their ticket status and resolution notes. **Business value:** Gives Android pilot users a clear support path for platform/account issues.
+- **Technical requirements:** Authenticated customer owner APIs; subject max 150; message max 4000; existing support status and note fields; explain shop-managed order issues should go to the shop.
+- **Affected modules:** Mobile support route, account navigation, API contracts. **Database:** None. **API:** Customer `GET/POST /api/v1/customer/support-tickets`. **UI:** Support form, ticket history, status, resolution note, loading/error/empty states.
+- **Implementation steps:** Add ticket DTO; build support form and list; add account entry; handle server validation and reload.
+- **Dependencies:** LSOS-054, LSOS-049. **Test cases:** TypeScript check and Android export; submit validation; ticket load/empty; create success; API failure/retry; status/resolution display.
+- **Acceptance criteria:** Signed-in customer can submit a general support issue and review its current status and admin resolution note.
+- **Definition of Done:** API owns customer identity and validation; app makes support scope clear; Android bundle builds.
+- **Priority:** P1. **Estimated hours:** 4.
+
+**Implemented:** Added an authenticated Android help/support route with bounded subject/message form, ticket history, status and resolution notes, and account navigation. Mobile typecheck and Android export pass.

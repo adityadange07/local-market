@@ -61,3 +61,4 @@ export interface ShopReviewPage { items: ShopReview[]; offset: number; limit: nu
 export interface CustomerReview { id: string; orderId: string; shopName: string | null; rating: number; body: string | null; createdAt: string; }
 export interface CustomerProfile { userId: string; displayName: string; email: string | null; phoneE164: string; }
 export interface CustomerProfileInput { displayName: string; email: string | null; }
+export interface CustomerSupportTicket { id: string; orderId: string | null; subject: string; message: string; status: string; resolutionNote: string | null; createdAt: string; updatedAt: string; }

@@ -21,6 +21,8 @@ export default function TabLayout() {
           <Stack.Screen name="cart" />
           <Stack.Screen name="checkout" />
           <Stack.Screen name="addresses" />
+          <Stack.Screen name="orders" />
+          <Stack.Screen name="order/[id]" />
         </Stack>
       </AuthProvider>
     </ThemeProvider>

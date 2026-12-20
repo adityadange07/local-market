@@ -649,3 +649,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** Added customer address list and create/edit/remove flows, default-address selection, input validation, and checkout refresh when returning from the address screen.
+
+## LSOS-059 — Customer mobile order history and tracking
+
+- **Epic:** Customer Android. **Description:** Show the authenticated customer's orders and order status history. **Business value:** Customers can check what they purchased and follow seller-managed fulfillment after checkout.
+- **Technical requirements:** Use owner-scoped customer order APIs; display server-calculated totals, payment method, fulfillment method, and ordered status events; show explicit loading, unauthenticated, empty, and retry states.
+- **Affected modules:** Mobile customer orders, checkout confirmation, API contracts. **Database:** None. **API:** Customer `GET /orders` and `GET /orders/{orderId}`. **UI:** Order list and order detail with status timeline.
+- **Implementation steps:** Add typed order page/detail contracts; build order history and detail routes; link account and home to history; connect successful checkout to order detail.
+- **Dependencies:** LSOS-054, LSOS-057, customer order API. **Test cases:** TypeScript check; Android export; signed-out state; empty orders; API failure and retry; list navigation; order item and status history rendering; checkout tracking link.
+- **Acceptance criteria:** A customer can open their order history, view an order's items and current status, and see the status timeline; successful checkout links directly to the new order.
+- **Definition of Done:** Customer data stays behind customer authentication and backend ownership checks; the Android bundle compiles.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** Added authenticated order history and detail screens with payment, fulfillment, line items, totals, delivery address, direct UPI details, and status timeline. Checkout confirmation opens order tracking. Mobile TypeScript check and Android export pass.

@@ -14,7 +14,7 @@ export default function HomeScreen() {
   const load = useCallback(async () => {
     setState('loading');
     try {
-      const page = await apiGet<Page<ShopSearchResult>>('/api/v1/marketplace/shops/search?q=a&city=Nagpur&limit=12');
+      const page = await apiGet<Page<ShopSearchResult>>('/api/v1/marketplace/shops/search?q=shop&city=Nagpur&limit=12');
       setShops(page.items);
       setState('ready');
     } catch { setState('error'); }
@@ -29,7 +29,7 @@ export default function HomeScreen() {
       {state === 'loading' && <View style={styles.state}><ActivityIndicator color={colors.green} /><Text style={styles.stateText}>Finding local shops…</Text></View>}
       {state === 'error' && <View style={styles.stateCard}><Text style={styles.stateTitle}>Couldn’t load shops</Text><Text style={styles.stateText}>Check your connection and try again.</Text><Pressable onPress={() => void load()} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View>}
       {state === 'ready' && shops.length === 0 && <View style={styles.stateCard}><Text style={styles.stateTitle}>Shops are coming soon</Text><Text style={styles.stateText}>We’re bringing Nagpur’s neighbourhood stores online.</Text></View>}
-      {state === 'ready' && shops.map((shop) => <View key={shop.storeId} style={styles.shopCard}><View style={styles.shopIcon}><Text style={styles.shopIconText}>{shop.name.trim().slice(0, 1).toUpperCase()}</Text></View><View style={styles.shopInfo}><Text numberOfLines={1} style={styles.shopName}>{shop.name}</Text><Text numberOfLines={1} style={styles.shopArea}>{shop.locality} · {shop.city}</Text><Text style={styles.shopServices}>{[shop.deliveryEnabled && 'Delivery', shop.pickupEnabled && 'Pickup'].filter(Boolean).join(' · ')}</Text></View><Text style={styles.chevron}>›</Text></View>)}
+      {state === 'ready' && shops.map((shop) => <Pressable key={shop.storeId} accessibilityRole="button" onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: shop.slug } })} style={styles.shopCard}><View style={styles.shopIcon}><Text style={styles.shopIconText}>{shop.name.trim().slice(0, 1).toUpperCase()}</Text></View><View style={styles.shopInfo}><Text numberOfLines={1} style={styles.shopName}>{shop.name}</Text><Text numberOfLines={1} style={styles.shopArea}>{shop.locality} · {shop.city}</Text><Text style={styles.shopServices}>{[shop.deliveryEnabled && 'Delivery', shop.pickupEnabled && 'Pickup'].filter(Boolean).join(' · ')}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
       <Text style={styles.footer}>Shop local. Support Nagpur.</Text>
     </ScrollView>
   </SafeAreaView>;

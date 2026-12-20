@@ -597,3 +597,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 12.
 
 **Implemented:** Added SecureStore-backed refresh-token persistence, one-time refresh rotation on startup, OTP request/verification, customer account sign-in/out UI, and stack routes over public marketplace tabs. Mobile TypeScript check passes; Expo Android and web development bundles compile.
+
+## LSOS-055 — Mobile shop and product discovery
+
+- **Epic:** Customer Android. **Description:** Add shop/product search and public shop storefront/catalogue screens. **Business value:** Lets Nagpur customers find a store and see its available catalogue from Android.
+- **Technical requirements:** Use existing public marketplace search/storefront/catalogue endpoints; encode search terms and slugs; show loading, empty, and recoverable error states; no authentication required for public content.
+- **Affected modules:** Mobile discovery and shop routes, API contracts. **Database:** None. **API:** `GET /marketplace/shops/search`, `/products/search`, `/shops/{slug}`, `/shops/{slug}/products`. **UI:** Explore results and shop storefront/catalogue.
+- **Implementation steps:** Add typed DTOs; implement shop/product search in Explore; add dynamic shop storefront route; display fulfillment and product details; connect home cards to shop pages.
+- **Dependencies:** LSOS-053, marketplace API. **Test cases:** TypeScript check; Android/web bundle; no-result state; search failure/retry; shop details and empty catalogue; URL encoding.
+- **Acceptance criteria:** Customer can search a shop or product, open the relevant shop, and browse published products.
+- **Definition of Done:** Public requests work without sign-in, route parameters are encoded, and all async screens have loading/error/empty states.
+- **Priority:** P1. **Estimated hours:** 10.
+
+**Implemented:** Explore now searches shops and products in Nagpur; home and search results open a public storefront with published products, fulfillment methods, and loading/error/empty states. Mobile TypeScript check and Android bundle export pass.

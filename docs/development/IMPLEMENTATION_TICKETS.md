@@ -831,3 +831,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 3.
 
 **Implemented:** Added synchronized concurrent checkout coverage with separate customer security contexts. Exactly one of two three-unit orders succeeds against five units; three units are reserved and one order item is created. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-073 — Verify concurrent same-key checkout retries
+
+- **Epic:** Checkout reliability. **Description:** Ensure simultaneous retries from one customer using the same idempotency key resolve to one order. **Business value:** Network retries and rapid repeated taps cannot create duplicate orders or reserve stock more than once.
+- **Technical requirements:** Run two synchronized checkout requests with the same authenticated customer, cart, request body, and idempotency key against PostGIS; compare response order IDs and persisted order/reservation state.
+- **Affected modules:** Backend checkout integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Seed four units; create one two-unit cart; start two identical checkout calls; assert both return the same order ID, one order item is stored, and exactly two units are reserved.
+- **Dependencies:** LSOS-071, LSOS-072. **Test cases:** Concurrent exact replay; order uniqueness; one-time inventory reservation.
+- **Acceptance criteria:** Both requests return one identical order ID, one order item is persisted, and reserved quantity equals the cart request once.
+- **Definition of Done:** PostGIS concurrency scenario and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added a synchronized two-thread retry test with the same user and idempotency key. Both responses resolve to one order, with one order item and two units reserved. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

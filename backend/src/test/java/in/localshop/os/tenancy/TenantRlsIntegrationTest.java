@@ -1089,6 +1089,55 @@ class TenantRlsIntegrationTest {
                     Integer.class, application.tenantId(), raceVariant.id())).isEqualTo(1);
 
             setAuthenticatedUser(USER_A, List.of());
+            var retryProduct = catalog.create(application.tenantId(), new ProductRequest(
+                    groceryCategory, "SOAP-4PK", "soap-4pk", "Soap 4 pack", null, 9000, null));
+            catalog.publish(application.tenantId(), retryProduct.id());
+            var retryVariant = inventory.createVariant(application.tenantId(), retryProduct.id(),
+                    new VariantRequest("DEFAULT", "4 bars", null, null));
+            inventory.adjust(application.tenantId(), retryVariant.id(), new StockAdjustmentRequest(4, "Retry test stock"));
+            setAuthenticatedUser(USER_C, List.of());
+            customerCarts.clear();
+            customerCarts.add(new AddCartItemRequest("nagpur-daily", retryVariant.id(), 2));
+            var retryReady = new java.util.concurrent.CountDownLatch(2);
+            var retryStart = new java.util.concurrent.CountDownLatch(1);
+            var retryPool = java.util.concurrent.Executors.newFixedThreadPool(2);
+            try {
+                var firstRetry = retryPool.submit(() -> {
+                    setAuthenticatedUser(USER_C, List.of());
+                    retryReady.countDown();
+                    retryStart.await();
+                    try {
+                        return checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
+                                OrderPaymentMethod.COD), "checkout-same-customer-race-01").id();
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                var secondRetry = retryPool.submit(() -> {
+                    setAuthenticatedUser(USER_C, List.of());
+                    retryReady.countDown();
+                    retryStart.await();
+                    try {
+                        return checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
+                                OrderPaymentMethod.COD), "checkout-same-customer-race-01").id();
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                assertThat(retryReady.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+                retryStart.countDown();
+                assertThat(firstRetry.get()).isEqualTo(secondRetry.get());
+            } finally {
+                retryPool.shutdownNow();
+            }
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), retryVariant.id())).isEqualTo(2);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM order_items WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), retryVariant.id())).isEqualTo(1);
+
+            setAuthenticatedUser(USER_A, List.of());
             var duplicateSku = new ProductRequest(
                     groceryCategory, "RICE-5KG", "basmati-5kg", "Basmati rice", null, 15000, null);
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
@@ -1097,7 +1146,7 @@ class TenantRlsIntegrationTest {
                     () -> catalog.update(TENANT_B, productId, duplicateSku));
             catalog.archive(application.tenantId(), productId);
             assertThat(catalog.publicProducts("nagpur-daily", null, 20).items())
-                    .extracting("slug").containsExactly("oats-1kg");
+                    .extracting("slug").containsExactly("oats-1kg", "soap-4pk");
             assertThat(discovery.searchProducts("rice", null, null, 20, 0).items()).isEmpty();
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> productImages.publicImage("nagpur-daily", "rice-5kg", cleanImage.id()));

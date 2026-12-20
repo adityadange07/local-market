@@ -15,4 +15,5 @@ public record ProductView(
         Long compareAtPriceMinor,
         String currency,
         String status,
-        Instant updatedAt) { }
+        Instant updatedAt,
+        UUID primaryImageId) { }

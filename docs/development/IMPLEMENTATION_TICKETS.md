@@ -779,3 +779,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 4.
 
 **Implemented:** Added an authenticated Android help/support route with bounded subject/message form, ticket history, status and resolution notes, and account navigation. Mobile typecheck and Android export pass.
+
+## LSOS-069 — Public product photo rendering
+
+- **Epic:** Marketplace and customer Android. **Description:** Show approved clean product photos in public shop catalogues on web and Android. **Business value:** Gives customers a clearer product selection experience and helps shops present their catalogue.
+- **Technical requirements:** Return only the first clean image ID in product DTO; expose bytes only through existing public route after product/store approval; lazy-load web images; use text fallback when absent.
+- **Affected modules:** Catalogue DTO/query, public web storefront, customer mobile storefront. **Database:** None. **API:** Extend public/seller `ProductView` with nullable `primaryImageId`; existing public image byte route.
+- **Implementation steps:** Add lateral clean-image lookup to product queries; update DTO/contracts; render web and Android thumbnails; document public filtering.
+- **Dependencies:** LSOS-024, LSOS-055, product image storage/scan. **Test cases:** Backend compile; web build; Android typecheck/export; no image fallback; pending image hidden; clean published image displayed; unpublished image route returns 404.
+- **Acceptance criteria:** Customer sees the first clean image on the public shop catalogue; products without a clean photo remain usable with a text placeholder.
+- **Definition of Done:** No raw storage key or scan details reach clients; image request uses existing publication gate; all three clients compile.
+- **Priority:** P1. **Estimated hours:** 5.
+
+**Implemented:** Added a nullable clean primary image ID to product DTOs and rendered public product photos in web/Android shop pages with a no-photo fallback. Backend package, web build, and Android export pass.

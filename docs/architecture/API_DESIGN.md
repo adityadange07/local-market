@@ -88,6 +88,8 @@ Adjustment delta must be nonzero and reason nonblank (up to 240 characters). The
 
 Upload content is identified from JPEG/PNG/WebP signatures; client MIME and filenames are ignored. Storage keys are generated UUIDs and are never returned. Unscanned content is private and the default scanner holds it in `PENDING_SCAN`; deployment must provide a malware-scanner adapter before public image activation. Oversize content returns `413`, unsupported signatures `415`, and unavailable/nonpublic images `404`.
 
+Public product listing DTOs include nullable `primaryImageId` for the first clean image. Clients build the raw image route above; no storage key, scanner metadata, or private image is exposed.
+
 ## Marketplace discovery (LSOS-025)
 
 | Method | Path | Request / response | Access |

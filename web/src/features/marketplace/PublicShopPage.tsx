@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, FormControl, Grid, IconButton, MenuItem, Paper, Select, Stack, Typography } from '@mui/material';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import { ApiError, apiPost, apiRequest, readSession } from '../../api/client';
+import { ApiError, apiPost, apiRequest, apiUrl, readSession } from '../../api/client';
 import type { Category, CustomerCart, Product, PublicProductVariant, PublicStorefront, ShopReviewPage } from '../../api/contracts';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -171,7 +171,7 @@ export function PublicShopPage({ slug }: { slug: string }) {
             mt: 0.5
           }}>Check back soon or choose another category.</Typography></Paper>
           : <Grid container spacing={2}>{products.map((product) => <Grid key={product.id} size={{ xs: 12, sm: 6, md: 4 }}>
-            <Card sx={{ height: '100%', borderRadius: 4 }}><CardActionArea onClick={() => void openProduct(product)} sx={{ height: '100%' }}><CardContent sx={{ p: 2.5 }}>
+            <Card sx={{ height: '100%', borderRadius: 4 }}><CardActionArea onClick={() => void openProduct(product)} sx={{ height: '100%' }}>{product.primaryImageId && <Box component="img" src={apiUrl(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}/products/${encodeURIComponent(product.slug)}/images/${encodeURIComponent(product.primaryImageId)}`)} alt={product.name} loading="lazy" sx={{ width: '100%', height: 180, objectFit: 'cover', display: 'block', bgcolor: 'action.hover' }} />}<CardContent sx={{ p: 2.5 }}>
               <Stack spacing={1}><Chip size="small" label={product.categoryName} sx={{ alignSelf: 'flex-start' }} /><Typography variant="h6" sx={{
                 fontWeight: 750
               }}>{product.name}</Typography>{product.description && <Typography

@@ -44,6 +44,7 @@ export interface PublicProduct {
   currency: string;
   status: string;
   updatedAt: string;
+  primaryImageId: string | null;
 }
 
 export interface PublicVariant { id: string; variantCode: string; name: string; priceMinor: number | null; }

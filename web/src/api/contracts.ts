@@ -271,6 +271,7 @@ export interface Product {
   currency: string;
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
   updatedAt: string;
+  primaryImageId: string | null;
 }
 
 export interface Category {

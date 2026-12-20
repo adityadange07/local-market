@@ -29,7 +29,10 @@ import org.springframework.http.HttpStatus;
 public class ProductCatalogService {
 
     private static final String PRODUCT_COLUMNS = "p.id, p.category_id, c.name AS category_name, p.sku, p.slug, "
-            + "p.name, p.description, p.price_minor, p.compare_at_price_minor, p.currency, p.status, p.updated_at";
+            + "p.name, p.description, p.price_minor, p.compare_at_price_minor, p.currency, p.status, p.updated_at, primary_image.id AS primary_image_id";
+    private static final String PRODUCT_FROM = "products p JOIN categories c ON c.id = p.category_id "
+            + "LEFT JOIN LATERAL (SELECT i.id FROM product_images i WHERE i.tenant_id=p.tenant_id AND i.product_id=p.id "
+            + "AND i.scan_status='CLEAN' ORDER BY i.sort_order,i.id LIMIT 1) primary_image ON TRUE ";
 
     private final JdbcTemplate jdbcTemplate;
     private final TenantContextHolder contextHolder;
@@ -73,7 +76,7 @@ public class ProductCatalogService {
         UUID userId = requirePermission(tenantId, "tenant.catalog.read");
         return transactionTemplate.execute(status -> inSellerContext(userId, tenantId, () -> {
             List<ProductView> products = jdbcTemplate.query(
-                    "SELECT " + PRODUCT_COLUMNS + " FROM products p JOIN categories c ON c.id = p.category_id "
+                    "SELECT " + PRODUCT_COLUMNS + " FROM " + PRODUCT_FROM
                             + "WHERE p.tenant_id = ? ORDER BY p.updated_at DESC, p.id DESC LIMIT ?",
                     this::productRow, tenantId, limit);
             return new ProductList(products);
@@ -187,7 +190,7 @@ public class ProductCatalogService {
         }
         return transactionTemplate.execute(status -> inPublicContext(() -> {
             List<ProductView> products = jdbcTemplate.query(
-                    "SELECT " + PRODUCT_COLUMNS + " FROM products p JOIN categories c ON c.id = p.category_id "
+                    "SELECT " + PRODUCT_COLUMNS + " FROM " + PRODUCT_FROM
                             + "JOIN stores s ON s.id = p.store_id JOIN tenants t ON t.id = s.tenant_id "
                             + "WHERE s.slug = ? AND s.status = 'PUBLISHED' AND t.status = 'APPROVED' "
                             + "AND p.status = 'PUBLISHED' AND c.is_active AND (?::TEXT IS NULL OR c.slug = ?) "
@@ -199,7 +202,7 @@ public class ProductCatalogService {
 
     private ProductView requireProduct(UUID tenantId, UUID productId) {
         List<ProductView> rows = jdbcTemplate.query(
-                "SELECT " + PRODUCT_COLUMNS + " FROM products p JOIN categories c ON c.id = p.category_id "
+                "SELECT " + PRODUCT_COLUMNS + " FROM " + PRODUCT_FROM
                         + "WHERE p.tenant_id = ? AND p.id = ?",
                 this::productRow, tenantId, productId);
         if (rows.isEmpty()) {
@@ -257,7 +260,7 @@ public class ProductCatalogService {
                 rs.getString("category_name"), rs.getString("sku"), rs.getString("slug"), rs.getString("name"),
                 rs.getString("description"), rs.getLong("price_minor"),
                 compareAt == null ? null : ((Number) compareAt).longValue(), rs.getString("currency"),
-                rs.getString("status"), rs.getTimestamp("updated_at").toInstant());
+                rs.getString("status"), rs.getTimestamp("updated_at").toInstant(), rs.getObject("primary_image_id", UUID.class));
     }
 
     private static void validatePrices(ProductRequest request) {

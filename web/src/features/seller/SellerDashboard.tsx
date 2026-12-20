@@ -6,6 +6,7 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import { apiRequest } from '../../api/client';
 import type { ShopApplication, ShopApplicationList } from '../../api/contracts';
 import { useAuth } from '../../app/AuthProvider';
@@ -15,8 +16,9 @@ import { CatalogPage } from './CatalogPage';
 import { OnboardingPage } from './OnboardingPage';
 import { OrdersPage } from './OrdersPage';
 import { StoreSettingsPage } from './StoreSettingsPage';
+import { NotificationsPage } from './NotificationsPage';
 
-type WorkspaceView = 'orders' | 'catalog' | 'store' | 'billing';
+type WorkspaceView = 'orders' | 'catalog' | 'store' | 'billing' | 'notifications';
 const SELECTED_TENANT_KEY = 'localshop.web.tenant.v1';
 
 export function SellerDashboard() {
@@ -105,6 +107,9 @@ export function SellerDashboard() {
       <ListItemButton selected={view === 'billing'} onClick={() => { setView('billing'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
         <ListItemIcon><ReceiptLongOutlinedIcon /></ListItemIcon><ListItemText primary="Subscription & billing" />
       </ListItemButton>
+      <ListItemButton selected={view === 'notifications'} onClick={() => { setView('notifications'); setMobileOpen(false); }} sx={{ borderRadius: 2.5 }}>
+        <ListItemIcon><NotificationsOutlinedIcon /></ListItemIcon><ListItemText primary="Notifications" />
+      </ListItemButton>
     </List>
     <Box sx={{ mt: 'auto', p: 2 }}><Typography variant="caption" sx={{
       color: "text.secondary"
@@ -138,7 +143,7 @@ export function SellerDashboard() {
           {selected.status === 'PENDING_APPROVAL' ? 'Your shop application is under review. You can prepare your account while we review it.' : `Shop status: ${selected.status.replaceAll('_', ' ').toLowerCase()}.`}
         </Alert>}
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-        {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : view === 'store' ? <StoreSettingsPage tenantId={tenantId} shopApproved={selected.status === 'APPROVED'} /> : <BillingPage tenantId={tenantId} />}
+        {view === 'orders' ? <OrdersPage tenantId={tenantId} /> : view === 'catalog' ? <CatalogPage tenantId={tenantId} /> : view === 'store' ? <StoreSettingsPage tenantId={tenantId} shopApproved={selected.status === 'APPROVED'} /> : view === 'notifications' ? <NotificationsPage tenantId={tenantId} /> : <BillingPage tenantId={tenantId} />}
       </Box>
     </Box>
   );

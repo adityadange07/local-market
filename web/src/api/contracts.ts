@@ -81,6 +81,23 @@ export interface OrderPage {
   hasMore: boolean;
 }
 
+export interface SellerNotification {
+  id: string;
+  eventCode: string;
+  title: string;
+  message: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+  readAt: string | null;
+}
+
+export interface SellerNotificationPage {
+  items: SellerNotification[];
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+}
+
 export interface SubscriptionPlan {
   id: string;
   code: string;

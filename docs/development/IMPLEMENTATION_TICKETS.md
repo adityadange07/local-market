@@ -688,3 +688,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 6.
 
 **Implemented:** Added physical Android permission/token registration, secure server registration ID storage, best-effort token revocation on sign-out, foreground display, and order/inbox notification tap routing. Configure `extra.eas.projectId` in the EAS build profile before producing a native release; missing configuration leaves the in-app inbox available. Mobile TypeScript check and Android export pass.
+
+## LSOS-062 — Seller web notification inbox
+
+- **Epic:** Seller Web. **Description:** Add the selected shop's tenant-scoped notification inbox and read actions. **Business value:** Sellers can review order and subscription updates from the operations workspace.
+- **Technical requirements:** Use seller JWT and tenant-specific endpoints; reload on tenant switch; mark read only after API success; no raw device token handling.
+- **Affected modules:** Seller dashboard, notifications feature, web API contracts. **Database:** None. **API:** Seller `GET /tenants/{tenantId}/notifications` and `POST /tenants/{tenantId}/notifications/{id}/read`. **UI:** Responsive inbox with unread chips, refresh, and recoverable errors.
+- **Implementation steps:** Add DTOs and inbox page; add navigation entry; validate tenant switch and empty/loading/error states.
+- **Dependencies:** LSOS-033, LSOS-031. **Test cases:** Web typecheck/build; tenant path encoding; empty and loaded inbox; mark-read success/failure; API retry.
+- **Acceptance criteria:** Seller can see notifications belonging to the selected shop and mark them read; backend remains responsible for tenant authorization.
+- **Definition of Done:** UI uses existing API only, no cross-tenant data cached across selection, build passes.
+- **Priority:** P1. **Estimated hours:** 5.
+
+**Implemented:** Added a tenant-specific seller inbox, unread state, server-confirmed read action, retry and refresh controls, and dashboard navigation. Web typecheck/build pass.

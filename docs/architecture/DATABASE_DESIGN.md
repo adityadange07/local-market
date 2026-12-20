@@ -142,3 +142,7 @@ V22 adds expiring `IN_FLIGHT` leases and `notification_push_receipts`. The sched
 ## V27: Customer order reviews
 
 `reviews` records one rating and optional bounded comment per completed order, scoped to the customer, tenant, and store. A unique order constraint prevents duplicate reviews. Forced RLS permits the customer to insert only against their own completed order and to read their own review; public reads require an approved tenant and published store, and expose only `PUBLISHED` rows. Store ID is snapshotted as a foreign key for public aggregation without exposing order rows under public RLS.
+
+## V28: Customer profiles
+
+`customer_profiles` stores a customer's display name and optional email separately from verified identity data. The verified phone remains in `users` and is read-only in the profile API. The table is keyed by `user_id`, forced-RLS protected, and permits only self-scoped customer reads/inserts/updates; identity creation does not require a profile row until the customer saves profile details.

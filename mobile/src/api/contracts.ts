@@ -59,3 +59,5 @@ export interface CustomerNotificationPage { items: CustomerNotification[]; offse
 export interface ShopReview { id: string; orderId: string; shopName: string; rating: number; body: string | null; createdAt: string; }
 export interface ShopReviewPage { items: ShopReview[]; offset: number; limit: number; hasMore: boolean; averageRating: number; totalReviews: number; }
 export interface CustomerReview { id: string; orderId: string; shopName: string | null; rating: number; body: string | null; createdAt: string; }
+export interface CustomerProfile { userId: string; displayName: string; email: string | null; phoneE164: string; }
+export interface CustomerProfileInput { displayName: string; email: string | null; }

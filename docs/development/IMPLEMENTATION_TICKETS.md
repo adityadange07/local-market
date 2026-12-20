@@ -753,3 +753,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** Added a tenant-scoped completed-sales API with IST date filtering and top ten products, plus responsive seller report cards and daily bars. Backend package and web typecheck/build pass.
+
+## LSOS-067 — Customer profile API and Android editor
+
+- **Epic:** Customer Android. **Description:** Store and edit customer display name and optional email while keeping the verified phone read-only. **Business value:** Gives customer checkout and account journeys a named profile without weakening phone-based identity.
+- **Technical requirements:** Separate profile table; user ID from JWT only; forced RLS self-only; name 1–120 chars; optional valid email; no user-provided phone changes.
+- **Affected modules:** Customer API/profile, Flyway, mobile account/profile. **Database:** V28 `customer_profiles`. **API:** `GET/PUT /api/v1/customer/profile`. **UI:** Profile name/email editor and read-only verified number.
+- **Implementation steps:** Add migration and customer profile service/controller; validate and upsert profile; add Android profile route and account link; document owner scope.
+- **Dependencies:** LSOS-054, identity. **Test cases:** Backend compile; mobile typecheck/Android export; empty profile; save/reload; invalid name/email; cross-user denial; phone immutable.
+- **Acceptance criteria:** Signed-in customer can save and retrieve name/email; verified phone is returned read-only and cannot be changed through the API.
+- **Definition of Done:** Ownership comes from authenticated JWT and RLS; migration managed by Flyway; builds pass.
+- **Priority:** P1. **Estimated hours:** 6.
+
+**Implemented:** Added V28 customer profile storage, owner-scoped GET/PUT APIs, and an Android profile editor linked from Account. Backend package and Android typecheck/export pass.

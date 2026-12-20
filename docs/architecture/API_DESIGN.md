@@ -134,6 +134,8 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | PUT | `/api/v1/seller/tenants/{tenantId}/members/{userId}` | `{roleCode}` → `TeamMemberView` | `tenant.members.manage`; cannot change owner role |
 | DELETE | `/api/v1/seller/tenants/{tenantId}/members/{userId}` | 200 empty | `tenant.members.manage`; owner cannot be removed |
 | GET | `/api/v1/seller/tenants/{tenantId}/reports/sales?fromDate=&toDate=` | `SellerSalesSummary` | `tenant.reports.read`; max 91 calendar days, IST date boundaries |
+| GET | `/api/v1/customer/profile` | `CustomerProfileView` | `customer.profile.read`; current user only |
+| PUT | `/api/v1/customer/profile` | `{displayName, email?}` → `CustomerProfileView` | `customer.profile.write`; current user only |
 
 ## Subscription billing (LSOS-029)
 

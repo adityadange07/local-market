@@ -138,3 +138,7 @@ Nearby discovery uses the existing GiST index on `store_addresses.location` with
 `notifications` stores immutable in-app message content with a one-way read timestamp, scoped either to one user or one tenant inbox. Order placement, order status change, and subscription activation insert notification and `notification_outbox` rows in the same transaction as the source event. The outbox is idempotent and worker-only for delivery state; provider dispatch/retry processing is a follow-on. `device_tokens` stores SHA-256 lookup hashes and AES-GCM encrypted Expo tokens; customers can register/revoke their own Android/iOS devices under forced RLS.
 
 V22 adds expiring `IN_FLIGHT` leases and `notification_push_receipts`. The scheduled worker claims with `FOR UPDATE SKIP LOCKED`, increments a bounded retry counter, and recovers abandoned leases. Expo ticket receipts are reconciled after the provider delay; invalid device registrations are deactivated. Push is at-least-once, so clients should deduplicate using notification ID.
+
+## V27: Customer order reviews
+
+`reviews` records one rating and optional bounded comment per completed order, scoped to the customer, tenant, and store. A unique order constraint prevents duplicate reviews. Forced RLS permits the customer to insert only against their own completed order and to read their own review; public reads require an approved tenant and published store, and expose only `PUBLISHED` rows. Store ID is snapshotted as a foreign key for public aggregation without exposing order rows under public RLS.

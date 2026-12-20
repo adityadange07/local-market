@@ -701,3 +701,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 5.
 
 **Implemented:** Added a tenant-specific seller inbox, unread state, server-confirmed read action, retry and refresh controls, and dashboard navigation. Web typecheck/build pass.
+
+## LSOS-063 — Customer order review API and RLS
+
+- **Epic:** Reviews. **Description:** Let customers review a completed order once and expose published shop reviews publicly. **Business value:** Adds purchase-verified customer feedback to local shop discovery.
+- **Technical requirements:** Rating 1–5; optional 1,000-character comment; only own completed orders; one review per order; forced RLS; public access only for approved and published shops; average and count are server-calculated.
+- **Affected modules:** Reviews, orders, marketplace, Flyway, API/database documentation. **Database:** V27 `reviews` plus unique, FK, check and store/time indexes. **API:** Customer `POST /orders/{orderId}/reviews`; public `GET /marketplace/shops/{slug}/reviews`.
+- **Implementation steps:** Add RLS migration; add validated request/response DTOs; implement ownership and completion checks; implement paginated public aggregate; document contracts.
+- **Dependencies:** LSOS-027/028 and tenant RLS. **Test cases:** Backend compile; migration startup; own completed order accepted; foreign/incomplete order rejected; duplicate rejected; public hidden/unpublished boundary; bounds validation.
+- **Acceptance criteria:** A customer can submit one review after completion; only published shop reviews are public; review averages and counts match visible reviews.
+- **Definition of Done:** Migration and API compile; owner and public visibility are enforced by DB RLS; DTOs do not expose persistence rows.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** Added V27 forced-RLS review storage and customer submission/public shop review APIs. Reviews require the caller's completed order, one per order, and public reads are limited to approved/published shops. Backend package compile passed (`mvn -q -DskipTests package`); automated migration/RLS tests were not run.

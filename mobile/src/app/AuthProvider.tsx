@@ -1,10 +1,11 @@
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
-import { apiPost, type TokenResponse } from '@/api/client';
+import { apiMutate, apiPost, type TokenResponse } from '@/api/client';
 
 const REFRESH_TOKEN_KEY = 'localshop.customer.refresh.v1';
 const DEVICE_ID_KEY = 'localshop.customer.device.v1';
+const PUSH_REGISTRATION_KEY = 'localshop.customer.push-registration.v1';
 
 async function getStored(key: string) {
   if (Platform.OS === 'web') return typeof sessionStorage === 'undefined' ? null : sessionStorage.getItem(key);
@@ -75,8 +76,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     const refreshToken = tokens?.refreshToken;
+    const accessToken = tokens?.accessToken;
     setCurrentTokens(null);
     await deleteStored(REFRESH_TOKEN_KEY);
+    const registrationId = await getStored(PUSH_REGISTRATION_KEY);
+    if (accessToken && registrationId) await apiMutate<void>(`/api/v1/customer/devices/${encodeURIComponent(registrationId)}`, 'DELETE', undefined, accessToken).catch(() => undefined);
+    await deleteStored(PUSH_REGISTRATION_KEY);
     if (refreshToken) {
       await apiPost<void>('/api/v1/auth/tokens/revoke', { refreshToken }).catch(() => undefined);
     }

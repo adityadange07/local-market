@@ -675,3 +675,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 6.
 
 **Implemented:** Added an authenticated customer notification inbox with read/unread presentation, server-confirmed mark-read, refresh, and loading/empty/error states. Linked it from the account screen. Mobile TypeScript check and Android export pass.
+
+## LSOS-061 — Android push registration and notification routing
+
+- **Epic:** Customer Android. **Description:** Register a signed-in Android device for Expo push, revoke its registration on sign-out, and route notification taps to order tracking or the inbox. **Business value:** Delivers timely order updates while retaining the in-app inbox as the durable source.
+- **Technical requirements:** Request permission on physical Android devices; use the EAS project ID; send only Expo token and platform to the owner-scoped API; store registration ID securely; revoke before token sign-out; never log or expose device tokens.
+- **Affected modules:** Mobile auth, push lifecycle, Expo config, API client. **Database:** None. **API:** Customer `PUT /devices`, `DELETE /devices/{id}`. **UI:** Permission prompt from OS, foreground notification presentation, tap route.
+- **Implementation steps:** Add Expo Notifications; register after auth; persist server registration ID in SecureStore; revoke on sign-out; handle notification responses; document required EAS project ID.
+- **Dependencies:** LSOS-054, LSOS-060, LSOS-031. **Test cases:** TypeScript check; Android export; permission denied; no EAS project ID; token registration; sign-out revocation; order and generic notification taps; web does not attempt Android registration.
+- **Acceptance criteria:** A permitted signed-in Android device registers its Expo token; sign-out revokes it; taps open the relevant order or inbox; missing project configuration or permission does not block app use.
+- **Definition of Done:** Expo token uses backend encrypted registration; registration ID uses SecureStore; no raw token reaches logs or UI; checks pass.
+- **Priority:** P1. **Estimated hours:** 6.
+
+**Implemented:** Added physical Android permission/token registration, secure server registration ID storage, best-effort token revocation on sign-out, foreground display, and order/inbox notification tap routing. Configure `extra.eas.projectId` in the EAS build profile before producing a native release; missing configuration leaves the in-app inbox available. Mobile TypeScript check and Android export pass.

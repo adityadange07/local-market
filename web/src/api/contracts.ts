@@ -116,6 +116,14 @@ export interface ShopReviewPage {
   totalReviews: number;
 }
 
+export interface TeamMember {
+  userId: string;
+  phone: string;
+  roleCode: 'TENANT_OWNER' | 'TENANT_MANAGER' | 'TENANT_STAFF';
+  status: 'ACTIVE' | 'SUSPENDED' | 'REMOVED';
+  joinedAt: string | null;
+}
+
 export interface SubscriptionPlan {
   id: string;
   code: string;

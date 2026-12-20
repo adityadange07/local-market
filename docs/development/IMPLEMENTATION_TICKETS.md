@@ -727,3 +727,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** Added own-review lookup and completed-order rating/comment form in Android order tracking; mobile and web shop pages show public review summaries and comments. Builds pass.
+
+## LSOS-065 — Seller team API and web workspace
+
+- **Epic:** Seller operations. **Description:** Allow a shop owner to add existing verified accounts as manager or staff, change their role, and remove their membership. **Business value:** Lets pilot shops delegate catalogue, inventory, and order work without sharing owner credentials.
+- **Technical requirements:** Owner-only `tenant.members.manage`; only existing active phone-verified accounts; role allowlist excludes owner; cannot remove or change owner; record audit events; tenant RLS; removal is soft status transition.
+- **Affected modules:** Seller team API, auth security matcher, seller dashboard, docs. **Database:** Existing `tenant_members` role/status model. **API:** Tenant team GET/POST/PUT/DELETE. **UI:** Team list, add by phone, role selector, remove confirmation.
+- **Implementation steps:** Add tenant-scoped service/controller and DTOs; resolve target account only inside authorized service flow; audit changes; add web page and navigation; document invitation requirement.
+- **Dependencies:** LSOS-011, LSOS-013, LSOS-033. **Test cases:** Backend compile; web typecheck/build; cross-tenant denial; manager cannot manage team; unknown account rejected; owner protected; role changes and soft removal.
+- **Acceptance criteria:** Shop owner can add a registered account as manager/staff, change the role, or remove it; removed users lose seller access; every mutation is audited.
+- **Definition of Done:** No client-selected tenant is trusted without membership permission; no owner change/removal path; builds pass.
+- **Priority:** P1. **Estimated hours:** 10.
+
+**Implemented:** Added tenant-scoped owner-only team APIs and responsive dashboard controls. Existing verified accounts can be added as manager/staff; role change and soft removal are audited. Owner membership is protected. Backend package and web build checks pass.

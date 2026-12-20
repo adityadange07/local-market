@@ -129,6 +129,10 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | GET | `/api/v1/seller/tenants/{tenantId}/orders?status=&offset=&limit=` | `OrderPage` | `tenant.orders.read`; active membership; forced tenant RLS |
 | GET | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}` | `OrderDetailView` | `tenant.orders.read`; order must belong to tenant |
 | POST | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}/transitions` | `{targetStatus, expectedVersion, note}` → `OrderDetailView` | `tenant.orders.manage`; stale version or invalid transition returns 409 |
+| GET | `/api/v1/seller/tenants/{tenantId}/members` | `TeamMemberView[]` | `tenant.members.read`; active tenant |
+| POST | `/api/v1/seller/tenants/{tenantId}/members` | `{phone, roleCode}` → `TeamMemberView` | `tenant.members.manage`; existing active account; role is manager/staff |
+| PUT | `/api/v1/seller/tenants/{tenantId}/members/{userId}` | `{roleCode}` → `TeamMemberView` | `tenant.members.manage`; cannot change owner role |
+| DELETE | `/api/v1/seller/tenants/{tenantId}/members/{userId}` | 200 empty | `tenant.members.manage`; owner cannot be removed |
 
 ## Subscription billing (LSOS-029)
 

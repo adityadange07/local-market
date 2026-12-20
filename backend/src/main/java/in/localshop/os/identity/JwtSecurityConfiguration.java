@@ -107,6 +107,7 @@ public class JwtSecurityConfiguration {
                                 "/api/v1/seller/tenants/*/variants/**",
                                 "/api/v1/seller/tenants/*/orders/**",
                                 "/api/v1/seller/tenants/*/notifications/**",
+                                "/api/v1/seller/tenants/*/members/**",
                                 "/api/v1/admin/shop-applications/**", "/api/v1/admin/subscription-plans/**",
                                 "/api/v1/admin/subscription-invoices/**", "/api/v1/admin/subscription-payments/**",
                                 "/api/v1/admin/audit-logs/**",

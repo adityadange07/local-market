@@ -582,3 +582,5 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Acceptance criteria:** Customer can open the app and see published Nagpur shops from the backend or a useful empty/error state.
 - **Definition of Done:** Expo source/config committed, API URL documented, TypeScript check passes, no scaffold example copy remains on the primary route.
 - **Priority:** P1. **Estimated hours:** 12.
+
+**Implemented:** Expo customer project now includes a Nagpur discovery home with live marketplace search, loading/empty/error/retry states, a typed API client, Android package identity, and emulator/physical-device API configuration. `npm run typecheck` and `npx expo export --platform android` pass.

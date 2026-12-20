@@ -18,6 +18,7 @@ export default function TabLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="login" options={{ presentation: 'modal' }} />
           <Stack.Screen name="account" />
+          <Stack.Screen name="cart" />
         </Stack>
       </AuthProvider>
     </ThemeProvider>

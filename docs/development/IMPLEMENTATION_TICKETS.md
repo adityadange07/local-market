@@ -610,3 +610,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 10.
 
 **Implemented:** Explore now searches shops and products in Nagpur; home and search results open a public storefront with published products, fulfillment methods, and loading/error/empty states. Mobile TypeScript check and Android bundle export pass.
+
+## LSOS-056 — Mobile product variants and cart
+
+- **Epic:** Customer Android. **Description:** Let an authenticated customer choose a product variant, add it to the one-shop cart, and adjust or remove cart lines. **Business value:** Turns catalogue browsing into a ready-to-check-out basket while preserving the one-shop order rule.
+- **Technical requirements:** Use public variant lookup; customer JWT for cart calls; enforce seller/shop pairing via API; render server-calculated prices and subtotal; show sign-in/loading/empty/error states.
+- **Affected modules:** Mobile storefront, cart route, auth API client. **Database:** None. **API:** Public product variants; customer cart GET/POST/PUT/DELETE. **UI:** Variant picker, add-to-cart feedback, cart quantity stepper and subtotal.
+- **Implementation steps:** Add authenticated fetch methods and DTOs; add variant selection; post cart item; add cart screen and quantity/remove actions; expose cart entry points.
+- **Dependencies:** LSOS-054, LSOS-055, cart backend. **Test cases:** TypeScript check; Android bundle; unauthenticated sign-in flow; add from a store; reject mixing shops; update/remove; empty cart; totals use server values.
+- **Acceptance criteria:** Customer can add a selected variant, view its cart, change quantity, remove an item, and see the server subtotal.
+- **Definition of Done:** Cart mutations require JWT; API owns price/inventory validation; customer sees clear busy and recovery states.
+- **Priority:** P1. **Estimated hours:** 10.
+
+**Implemented:** Storefronts load public variant choices and add the selected option to the authenticated cart. Customers can open the cart, adjust quantities, remove lines, and see the backend subtotal. Mobile TypeScript check and Android bundle export pass.

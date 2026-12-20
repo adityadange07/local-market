@@ -24,6 +24,7 @@ async function deleteStored(key: string) {
 interface AuthContextValue {
   ready: boolean;
   tokens: TokenResponse | null;
+  accessToken: string | null;
   deviceId: string;
   setTokens: (next: TokenResponse) => Promise<void>;
   signOut: () => Promise<void>;
@@ -81,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [tokens]);
 
-  const value = useMemo(() => ({ ready, tokens, deviceId, setTokens, signOut }), [ready, tokens, deviceId, setTokens, signOut]);
+  const value = useMemo(() => ({ ready, tokens, accessToken: tokens?.accessToken ?? null, deviceId, setTokens, signOut }), [ready, tokens, deviceId, setTokens, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

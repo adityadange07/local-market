@@ -45,3 +45,9 @@ export interface PublicProduct {
   status: string;
   updatedAt: string;
 }
+
+export interface PublicVariant { id: string; variantCode: string; name: string; priceMinor: number | null; }
+export interface CartItem { id: string; variantId: string; productSlug: string; productName: string; variantCode: string; variantName: string; quantity: number; unitPriceMinor: number; lineTotalMinor: number; }
+export interface CustomerCart { id: string | null; shopSlug: string | null; shopName: string | null; items: CartItem[]; subtotalMinor: number; }
+export interface CustomerAddress { id: string; label: string; recipientName: string; addressLine1: string; locality: string; city: string; postalCode: string; defaultAddress: boolean; }
+export interface CustomerOrder { id: string; status: string; shopSlug: string; shopName: string; fulfillmentMethod: 'DELIVERY' | 'PICKUP'; paymentMethod: 'UPI_DIRECT' | 'COD'; paymentStatus: string; subtotalMinor: number; createdAt: string; }

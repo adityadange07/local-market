@@ -33,7 +33,7 @@ export default function LoginScreen() {
       });
       if (!result.verified || !result.tokens?.accessToken) throw new Error('The code could not sign you in. Request a new one.');
       await auth.setTokens(result.tokens);
-      router.replace('/account');
+      router.back();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Code verification failed.');
     } finally { setBusy(false); }

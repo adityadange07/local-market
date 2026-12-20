@@ -98,6 +98,24 @@ export interface SellerNotificationPage {
   hasMore: boolean;
 }
 
+export interface ShopReview {
+  id: string;
+  orderId: string;
+  shopName: string;
+  rating: number;
+  body: string | null;
+  createdAt: string;
+}
+
+export interface ShopReviewPage {
+  items: ShopReview[];
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+  averageRating: number;
+  totalReviews: number;
+}
+
 export interface SubscriptionPlan {
   id: string;
   code: string;

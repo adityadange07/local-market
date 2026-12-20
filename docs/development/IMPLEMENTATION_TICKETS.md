@@ -714,3 +714,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P1. **Estimated hours:** 8.
 
 **Implemented:** Added V27 forced-RLS review storage and customer submission/public shop review APIs. Reviews require the caller's completed order, one per order, and public reads are limited to approved/published shops. Backend package compile passed (`mvn -q -DskipTests package`); automated migration/RLS tests were not run.
+
+## LSOS-064 — Customer review submission and storefront display
+
+- **Epic:** Reviews. **Description:** Let customers rate completed orders and show public shop reviews on Android and web storefronts. **Business value:** Makes verified local customer feedback visible during shop discovery.
+- **Technical requirements:** 1–5 star selection and optional <=1,000 character comment; show existing submitted review; only show submission after completed status; public rendering uses published review API with average/count.
+- **Affected modules:** Mobile order detail/storefront, web public storefront, API contracts. **Database:** None. **API:** Customer `GET/POST /orders/{orderId}/reviews`; public `GET /marketplace/shops/{slug}/reviews`.
+- **Implementation steps:** Add own-review lookup; build mobile rating form; load reviews in mobile and web storefronts; show loading-safe summary and comments.
+- **Dependencies:** LSOS-063. **Test cases:** TypeScript/build; completed order submit; prior review display; validation/error; anonymous storefront list; zero reviews; average/count render.
+- **Acceptance criteria:** Customer can submit one review from a completed order; storefronts display public review count, average, rating, and optional comment.
+- **Definition of Done:** Review ownership and eligibility are server-enforced; public display never fetches customer data outside published review DTOs; builds pass.
+- **Priority:** P1. **Estimated hours:** 8.
+
+**Implemented:** Added own-review lookup and completed-order rating/comment form in Android order tracking; mobile and web shop pages show public review summaries and comments. Builds pass.

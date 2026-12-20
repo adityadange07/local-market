@@ -124,6 +124,7 @@ Address labels/recipient/address fields are validated; optional coordinates must
 | GET | `/api/v1/customer/orders?offset=&limit=` | `OrderPage` with current status and history | `customer.orders.read_own`; owner scope; offset 0–10000, limit 1–100 |
 | GET | `/api/v1/customer/orders/{orderId}` | `OrderDetailView` | `customer.orders.read_own`; order owner only |
 | POST | `/api/v1/customer/orders/{orderId}/reviews` | `{rating: 1..5, body?: string}` → `ReviewView` | `customer.orders.read_own`; own completed order; one review per order |
+| GET | `/api/v1/customer/orders/{orderId}/reviews` | `ReviewView` | `customer.orders.read_own`; own review; 404 if absent |
 | GET | `/api/v1/marketplace/shops/{slug}/reviews?offset=&limit=` | `ShopReviewPage` (items, average, count) | public; only approved/published shop reviews |
 | GET | `/api/v1/seller/tenants/{tenantId}/orders?status=&offset=&limit=` | `OrderPage` | `tenant.orders.read`; active membership; forced tenant RLS |
 | GET | `/api/v1/seller/tenants/{tenantId}/orders/{orderId}` | `OrderDetailView` | `tenant.orders.read`; order must belong to tenant |

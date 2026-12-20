@@ -56,3 +56,6 @@ export interface CustomerOrderDetail { order: CustomerOrder; version: number; hi
 export interface CustomerOrderPage { items: CustomerOrderDetail[]; offset: number; limit: number; hasMore: boolean; }
 export interface CustomerNotification { id: string; eventCode: string; title: string; message: string; payload: Record<string, unknown>; createdAt: string; readAt: string | null; }
 export interface CustomerNotificationPage { items: CustomerNotification[]; offset: number; limit: number; hasMore: boolean; }
+export interface ShopReview { id: string; orderId: string; shopName: string; rating: number; body: string | null; createdAt: string; }
+export interface ShopReviewPage { items: ShopReview[]; offset: number; limit: number; hasMore: boolean; averageRating: number; totalReviews: number; }
+export interface CustomerReview { id: string; orderId: string; shopName: string | null; rating: number; body: string | null; createdAt: string; }

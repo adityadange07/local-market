@@ -63,6 +63,18 @@ public class ReviewService {
         }
     }
 
+    public ReviewView customerReview(UUID orderId) {
+        UUID user = userId();
+        if (!permissions.hasGlobal(SecurityContextHolder.getContext().getAuthentication(), "customer.orders.read_own"))
+            throw new AccessDeniedException("Customer order permission required.");
+        return tx.execute(status -> inContext(user, TenantActorScope.CUSTOMER, () -> {
+            List<ReviewView> rows = jdbc.query("SELECT id,order_id,rating,body,created_at FROM reviews WHERE order_id=? AND customer_id=?",
+                    (r, n) -> new ReviewView(r.getObject(1, UUID.class), r.getObject(2, UUID.class), null, r.getInt(3), r.getString(4), r.getTimestamp(5).toInstant()), orderId, user);
+            if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Review not found.");
+            return rows.getFirst();
+        }));
+    }
+
     public ShopReviewPage shopReviews(String slug, int offset, int limit) {
         validatePage(offset, limit);
         return tx.execute(status -> inContext(null, TenantActorScope.PUBLIC, () -> {

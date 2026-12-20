@@ -3,7 +3,7 @@ import { Alert, Box, Button, Card, CardActionArea, CardContent, Chip, CircularPr
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { ApiError, apiPost, apiRequest, readSession } from '../../api/client';
-import type { Category, CustomerCart, Product, PublicProductVariant, PublicStorefront } from '../../api/contracts';
+import type { Category, CustomerCart, Product, PublicProductVariant, PublicStorefront, ShopReviewPage } from '../../api/contracts';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const money = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(minor / 100);
@@ -11,6 +11,7 @@ const money = (minor: number) => new Intl.NumberFormat('en-IN', { style: 'curren
 export function PublicShopPage({ slug }: { slug: string }) {
   const [store, setStore] = useState<PublicStorefront | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [reviews, setReviews] = useState<ShopReviewPage | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [category, setCategory] = useState('');
   const [selected, setSelected] = useState<Product | null>(null);
@@ -42,6 +43,14 @@ export function PublicShopPage({ slug }: { slug: string }) {
   }, [loadProducts, slug]);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    let live = true;
+    void apiRequest<ShopReviewPage>(`/api/v1/marketplace/shops/${encodeURIComponent(slug)}/reviews?offset=0&limit=20`)
+      .then((result) => { if (live) setReviews(result); })
+      .catch(() => { if (live) setReviews(null); });
+    return () => { live = false; };
+  }, [slug]);
 
   const autoOpened = useRef(false);
   useEffect(() => {
@@ -182,6 +191,10 @@ export function PublicShopPage({ slug }: { slug: string }) {
                 }}>{money(product.compareAtPriceMinor)}</Typography>}</Typography><Button size="small" sx={{ alignSelf: 'flex-start' }}>View options</Button></Stack>
             </CardContent></CardActionArea></Card>
           </Grid>)}</Grid>}
+        {reviews && <Paper variant="outlined" sx={{ mt: 4, p: { xs: 2, sm: 3 }, borderRadius: 4 }}><Stack spacing={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, gap: 1 }}><Typography variant="h5" sx={{ fontWeight: 780 }}>Customer reviews</Typography><Chip color="primary" variant="outlined" label={reviews.totalReviews ? `★ ${reviews.averageRating.toFixed(1)} · ${reviews.totalReviews} review${reviews.totalReviews === 1 ? '' : 's'}` : 'No reviews yet'} /></Stack>
+          {reviews.items.map((review) => <Box key={review.id} sx={{ borderTop: '1px solid', borderColor: 'divider', pt: 1.5 }}><Stack direction="row" sx={{ justifyContent: 'space-between', gap: 1 }}><Typography sx={{ color: '#B57416', letterSpacing: 1 }}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</Typography><Typography variant="caption" color="text.secondary">{new Date(review.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</Typography></Stack>{review.body && <Typography sx={{ mt: 0.5 }}>{review.body}</Typography>}</Box>)}
+        </Stack></Paper>}
         {store.hours.length > 0 && <Paper sx={{ mt: 4, p: 3, borderRadius: 4 }}><Typography
           variant="h6"
           sx={{

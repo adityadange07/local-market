@@ -1087,6 +1087,21 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT count(*) FROM notifications WHERE order_id=? AND event_code='ORDER_STATUS_CHANGED' "
                             + "AND recipient_user_id=?", Integer.class, upiDeliveryOrder.id(), USER_C)).isEqualTo(5);
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                            new OrderTransitionRequest(OrderStatus.ACCEPTED, 4, "Stale update")));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                            new OrderTransitionRequest(OrderStatus.ACCEPTED, completed.version(), "Reopen order")));
+            assertThat(orderManagement.sellerDetail(application.tenantId(), upiDeliveryOrder.id()).version())
+                    .isEqualTo(completed.version());
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM order_status_history WHERE tenant_id=? AND order_id=?",
+                    Integer.class, application.tenantId(), upiDeliveryOrder.id())).isEqualTo(6);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM stock_movements WHERE tenant_id=? AND product_variant_id=? "
+                            + "AND movement_type='SALE' AND reason='Fulfilled order'",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
             setAuthenticatedUser(USER_C, List.of());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",

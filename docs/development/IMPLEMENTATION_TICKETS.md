@@ -935,3 +935,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 3.
 
 **Implemented:** Added the full delivery lifecycle and verified six history entries, version 5, one sale movement, on-hand reduced from 20 to 19, reservations released to zero, and five customer status notifications. Full backend suite passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-081 — Reject stale and terminal order transitions
+
+- **Epic:** Seller order lifecycle. **Description:** Verify optimistic concurrency rejects an outdated expected version and the state machine prevents reopening a completed order. **Business value:** Stops stale dashboard actions from overwriting current order state or causing inventory to be consumed twice.
+- **Technical requirements:** Use the real tenant-authorized transition service and PostGIS database; assert version/history and sale movement remain unchanged after both conflicts.
+- **Affected modules:** Order management integration tests. **Database:** No schema changes. **API:** Existing versioned transition contract. **UI:** None.
+- **Implementation steps:** Complete delivery to version five; submit a transition with version four; submit an otherwise current transition from COMPLETED; verify both return conflict and persisted state remains terminal.
+- **Dependencies:** LSOS-080. **Test cases:** Stale expected version; disallowed terminal transition; history remains six entries; sale movement remains one.
+- **Acceptance criteria:** Both invalid transitions are rejected, order stays completed at version five, and no additional status event or stock movement is written.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added stale-version and completed-order reopening rejection assertions, then verified version/history and sale movement are unchanged. Full backend suite passed: 40 tests, 0 failures, 0 errors.

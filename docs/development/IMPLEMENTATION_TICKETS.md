@@ -896,3 +896,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 1.
 
 **Implemented:** Added a delivery attempt using the saved coordinate-free office address and verified checkout rejection, cart retention, and unchanged stock reservation. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-078 — Enforce shop minimum order at checkout
+
+- **Epic:** Checkout and fulfilment. **Description:** Verify that checkout rejects an order below the shop's configured minimum and leaves the cart retryable. **Business value:** Sellers can configure a minimum basket size without losing customer selections or reserving stock on rejected attempts.
+- **Technical requirements:** Read the tenant-scoped minimum from store fulfillment settings inside the checkout transaction; compare against overflow-safe subtotal before creating order or reserving stock.
+- **Affected modules:** Checkout and seller fulfillment integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Raise the shop minimum above a one-item cart total; attempt pickup COD checkout; verify rejection, active cart, and unchanged reservation; lower minimum and continue checkout scenario.
+- **Dependencies:** LSOS-071, LSOS-077. **Test cases:** Below-minimum checkout rejected before write; minimum configuration restored; no order or stock mutation on rejection.
+- **Acceptance criteria:** A cart below configured minimum cannot create an order or reserve inventory; seller can change minimum and customer retains the cart.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added a below-minimum pickup checkout case that verifies the active cart and inventory remain unchanged. Reset the fulfillment minimum to continue the rest of the scenario. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

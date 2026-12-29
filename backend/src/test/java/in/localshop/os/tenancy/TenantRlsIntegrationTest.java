@@ -1043,6 +1043,23 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
                     Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+            setAuthenticatedUser(USER_A, List.of());
+            stores.updateFulfillment(application.tenantId(),
+                    new StoreFulfillmentRequest(true, true, 5000, 15000, "Asia/Kolkata"));
+            setAuthenticatedUser(USER_C, List.of());
+            var belowMinimumCart = customerCarts.add(new AddCartItemRequest("nagpur-daily", variant.id(), 1));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null, OrderPaymentMethod.COD),
+                            "checkout-below-minimum-01"));
+            assertThat(customerCarts.view().id()).isEqualTo(belowMinimumCart.id());
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+            setAuthenticatedUser(USER_A, List.of());
+            stores.updateFulfillment(application.tenantId(),
+                    new StoreFulfillmentRequest(true, true, 5000, 0, "Asia/Kolkata"));
+            setAuthenticatedUser(USER_C, List.of());
+            customerCarts.clear();
             var farAddress = customerAddresses.create(new CustomerAddressRequest("Out of area", "Customer C", null,
                     "99 Outer Road", null, null, "Outer locality", "Nagpur", "Maharashtra", "440099",
                     21.2058, 79.0882, false));

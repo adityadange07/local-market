@@ -1206,6 +1206,60 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT count(*) FROM order_items WHERE tenant_id=? AND product_variant_id=?",
                     Integer.class, application.tenantId(), raceVariant.id())).isEqualTo(1);
+            UUID contestedOrderId = migrationJdbc.queryForObject(
+                    "SELECT o.id FROM orders o JOIN order_items oi ON oi.tenant_id=o.tenant_id AND oi.order_id=o.id "
+                            + "WHERE oi.tenant_id=? AND oi.product_variant_id=?",
+                    UUID.class, application.tenantId(), raceVariant.id());
+            UUID contestedCustomerId = migrationJdbc.queryForObject(
+                    "SELECT customer_id FROM orders WHERE id=?", UUID.class, contestedOrderId);
+            var transitionReady = new java.util.concurrent.CountDownLatch(2);
+            var transitionStart = new java.util.concurrent.CountDownLatch(1);
+            var transitionPool = java.util.concurrent.Executors.newFixedThreadPool(2);
+            try {
+                var firstTransition = transitionPool.submit(() -> {
+                    setAuthenticatedUser(USER_A, List.of());
+                    transitionReady.countDown();
+                    transitionStart.await();
+                    try {
+                        orderManagement.transition(application.tenantId(), contestedOrderId,
+                                new OrderTransitionRequest(OrderStatus.ACCEPTED, 0, null));
+                        return true;
+                    } catch (org.springframework.web.server.ResponseStatusException expected) {
+                        return false;
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                var secondTransition = transitionPool.submit(() -> {
+                    setAuthenticatedUser(USER_A, List.of());
+                    transitionReady.countDown();
+                    transitionStart.await();
+                    try {
+                        orderManagement.transition(application.tenantId(), contestedOrderId,
+                                new OrderTransitionRequest(OrderStatus.ACCEPTED, 0, null));
+                        return true;
+                    } catch (org.springframework.web.server.ResponseStatusException expected) {
+                        return false;
+                    } finally {
+                        SecurityContextHolder.clearContext();
+                    }
+                });
+                assertThat(transitionReady.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+                transitionStart.countDown();
+                assertThat(List.of(firstTransition.get(), secondTransition.get()))
+                        .containsExactlyInAnyOrder(true, false);
+            } finally {
+                transitionPool.shutdownNow();
+            }
+            setAuthenticatedUser(USER_A, List.of());
+            var acceptedRaceOrder = orderManagement.sellerDetail(application.tenantId(), contestedOrderId);
+            assertThat(acceptedRaceOrder.order().status()).isEqualTo("ACCEPTED");
+            assertThat(acceptedRaceOrder.version()).isEqualTo(1);
+            assertThat(acceptedRaceOrder.history()).extracting("status")
+                    .containsExactly(OrderStatus.PENDING_SELLER_ACCEPTANCE, OrderStatus.ACCEPTED);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM notifications WHERE order_id=? AND event_code='ORDER_STATUS_CHANGED' "
+                            + "AND recipient_user_id=?", Integer.class, contestedOrderId, contestedCustomerId)).isEqualTo(1);
 
             setAuthenticatedUser(USER_A, List.of());
             var retryProduct = catalog.create(application.tenantId(), new ProductRequest(

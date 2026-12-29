@@ -948,3 +948,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added stale-version and completed-order reopening rejection assertions, then verified version/history and sale movement are unchanged. Full backend suite passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-082 — Serialize simultaneous seller order transitions
+
+- **Epic:** Seller order lifecycle. **Description:** Verify two seller dashboard requests racing with the same expected order version can commit at most one transition. **Business value:** Prevents duplicated status changes, customer notifications, and downstream fulfilment side effects under rapid or concurrent requests.
+- **Technical requirements:** Use two independent request threads and seller security contexts against one PostGIS order; synchronize start; validate committed order version, status history, and customer notification count.
+- **Affected modules:** Order management and notification integration tests. **Database:** No schema changes. **API:** Existing versioned transition contract. **UI:** None.
+- **Implementation steps:** Create an order; launch two ACCEPTED transitions at expected version zero; assert one success and one conflict; verify version one, one transition history row, and one customer notification.
+- **Dependencies:** LSOS-079, LSOS-081. **Test cases:** Concurrent same-version transition race; single winning update; deduplicated status side effects.
+- **Acceptance criteria:** Exactly one transition succeeds; persisted status/version/history advance once; exactly one customer status notification exists.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added synchronized concurrent transition requests with the same expected version and verified one success, one conflict, a single state/history advancement, and one customer notification. Full backend suite passed: 40 tests, 0 failures, 0 errors.

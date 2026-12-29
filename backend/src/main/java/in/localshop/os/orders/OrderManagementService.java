@@ -88,7 +88,15 @@ public class OrderManagementService {
             String note=request.note()==null||request.note().isBlank()?defaultNote(target):request.note().trim();
             jdbc.update("INSERT INTO order_status_history(id,tenant_id,order_id,status,actor_user_id,note,created_at) VALUES(?,?,?,?,?,?,?)",
                     UUID.randomUUID(),tenant,order,target.name(),actor,note,now);
-            notificationEvents.orderStatusChanged(tenant,order,current.customer,target.name(),request.expectedVersion()+1);
+            // Status changes are authorized as the seller, while the notification
+            // fan-out writes an owner-scoped customer inbox entry and outbox row.
+            // Use the trusted transactional notification scope for that write.
+            TenantExecutionContext notificationContext = new TenantExecutionContext(
+                    actor, tenant, TenantActorScope.SYSTEM);
+            try (TenantContextHolder.Scope ignored = contexts.install(notificationContext)) {
+                database.applyCurrent();
+                notificationEvents.orderStatusChanged(tenant,order,current.customer,target.name(),request.expectedVersion()+1);
+            }
             audit.recordCurrent("order.status.changed","order",order.toString(),Map.of("from",current.status.name(),"to",target.name()));
             return detail(tenant,order);
         }));

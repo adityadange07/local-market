@@ -95,7 +95,10 @@ import in.localshop.os.cart.UpdateCartItemRequest;
 import in.localshop.os.orders.CheckoutRequest;
 import in.localshop.os.orders.CheckoutService;
 import in.localshop.os.orders.FulfillmentMethod;
+import in.localshop.os.orders.OrderManagementService;
 import in.localshop.os.orders.OrderPaymentMethod;
+import in.localshop.os.orders.OrderStatus;
+import in.localshop.os.orders.OrderTransitionRequest;
 import in.localshop.os.notifications.NotificationEventService;
 import in.localshop.os.identity.SmsProvider;
 import in.localshop.os.identity.TokenResponse;
@@ -840,9 +843,13 @@ class TenantRlsIntegrationTest {
         StorePaymentSettingsService storePayments = new StorePaymentSettingsService(
                 runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
                 permissionAuthorization, auditEvents, clock);
+        NotificationEventService notificationEvents = new NotificationEventService(runtimeJdbc, new ObjectMapper(), clock);
         CheckoutService checkout = new CheckoutService(runtimeJdbc, contextHolder, databaseContext,
                 new DataSourceTransactionManager(runtimeDataSource), permissionAuthorization, auditEvents, clock,
-                new NotificationEventService(runtimeJdbc, new ObjectMapper(), clock));
+                notificationEvents);
+        OrderManagementService orderManagement = new OrderManagementService(runtimeJdbc, contextHolder, databaseContext,
+                new DataSourceTransactionManager(runtimeDataSource), permissionAuthorization, auditEvents, clock,
+                notificationEvents);
         VariantInventoryService inventory = new VariantInventoryService(
                     runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
                     permissionAuthorization, auditEvents, clock);
@@ -1022,6 +1029,20 @@ class TenantRlsIntegrationTest {
             });
             assertThat(checkout.checkout(checkoutRequest, "checkout-test-key-0001").id())
                     .isEqualTo(placedOrder.id());
+            setAuthenticatedUser(USER_A, List.of());
+            var rejectedOrder = orderManagement.transition(application.tenantId(), placedOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.REJECTED, 0, "Item unavailable"));
+            assertThat(rejectedOrder.order().status()).isEqualTo("REJECTED");
+            assertThat(rejectedOrder.version()).isEqualTo(1);
+            assertThat(rejectedOrder.history()).extracting("status")
+                    .containsExactly(OrderStatus.PENDING_SELLER_ACCEPTANCE, OrderStatus.REJECTED);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM notifications WHERE order_id=? AND event_code='ORDER_STATUS_CHANGED' "
+                            + "AND recipient_user_id=?", Integer.class, placedOrder.id(), USER_C)).isEqualTo(1);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isZero();
+            setAuthenticatedUser(USER_C, List.of());
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
                             OrderPaymentMethod.UPI_DIRECT), "checkout-test-key-0001"));
@@ -1042,7 +1063,7 @@ class TenantRlsIntegrationTest {
                     upiDeliveryOrder.id())).isFalse();
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
             setAuthenticatedUser(USER_A, List.of());
             stores.updateFulfillment(application.tenantId(),
                     new StoreFulfillmentRequest(true, true, 5000, 15000, "Asia/Kolkata"));
@@ -1054,7 +1075,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(belowMinimumCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
             setAuthenticatedUser(USER_A, List.of());
             stores.updateFulfillment(application.tenantId(),
                     new StoreFulfillmentRequest(true, true, 5000, 0, "Asia/Kolkata"));
@@ -1070,7 +1091,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
             UUID addressWithoutCoordinatesId = officeAddress.id();
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.DELIVERY,
@@ -1078,7 +1099,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())

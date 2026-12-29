@@ -909,3 +909,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added a below-minimum pickup checkout case that verifies the active cart and inventory remain unchanged. Reset the fulfillment minimum to continue the rest of the scenario. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-079 — Release reservations and notify on seller rejection
+
+- **Epic:** Seller order lifecycle. **Description:** Verify a seller rejection releases the order's reserved stock and records a customer order-status notification and immutable history entry. **Business value:** Rejected orders return stock to availability and customers receive a reliable status update.
+- **Technical requirements:** Use the versioned seller transition service with tenant authorization, atomically update order/version, release each item reservation, append history, and create notification/outbox records under database RLS.
+- **Affected modules:** Order management, inventory, notifications, PostGIS integration tests. **Database:** No schema changes. **API:** Existing seller transition contract. **UI:** None.
+- **Implementation steps:** Create a COD order with reserved inventory; reject it at version zero; verify rejected state/version/history, one customer notification, and zero remaining reservation.
+- **Dependencies:** LSOS-028, LSOS-071. **Test cases:** Seller rejects pending order; reservation release; append-only status history; customer notification; same-tenant authorization.
+- **Acceptance criteria:** Rejection commits status, history, and notification atomically and restores the full reserved quantity.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 3.
+
+**Implemented:** Added rejection/version/history/notification assertions and discovered the order status notification write was denied under seller RLS. `OrderManagementService` now routes the transactional customer notification/outbox write through the system scope, then restores seller context for audit. Full backend suite passed: 40 tests, 0 failures, 0 errors.

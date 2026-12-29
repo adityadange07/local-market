@@ -1043,13 +1043,24 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
                     Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+            var farAddress = customerAddresses.create(new CustomerAddressRequest("Out of area", "Customer C", null,
+                    "99 Outer Road", null, null, "Outer locality", "Nagpur", "Maharashtra", "440099",
+                    21.2058, 79.0882, false));
+            var outOfAreaCart = customerCarts.add(new AddCartItemRequest("nagpur-daily", variant.id(), 1));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.DELIVERY,
+                            farAddress.id(), OrderPaymentMethod.COD), "checkout-outside-radius-01"));
+            assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())
                     .isEqualTo("shop-c");
             customerCarts.clear();
             customerAddresses.delete(officeAddress.id());
-            assertThat(customerAddresses.list()).hasSize(1);
+            assertThat(customerAddresses.list()).hasSize(2);
 
             setAuthenticatedUser(USER_A, List.of());
             var raceProduct = catalog.create(application.tenantId(), new ProductRequest(

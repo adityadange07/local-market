@@ -870,3 +870,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 3.
 
 **Implemented:** Added V30 to replace the unsupported PostgreSQL regex bound and aligned DTO validation. Integration coverage verifies UPI Direct delivery, seller payee snapshot, customer address snapshot, and `platform_collected=false`. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-076 — Reject delivery checkout outside the shop radius
+
+- **Epic:** Checkout and fulfilment. **Description:** Verify that a delivery address beyond the shop's configured service radius is rejected without consuming the cart or stock. **Business value:** Shops can honour their delivery boundary while customers retain a retryable cart.
+- **Technical requirements:** Use PostGIS geography distance calculation with the published store address and configured radius; assert transaction state after rejection.
+- **Affected modules:** Checkout and customer address integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Add a customer address over five kilometres from the test shop; add a stocked product to the cart; attempt delivery checkout; verify conflict, active cart, and unchanged reserved quantity.
+- **Dependencies:** LSOS-071, LSOS-075. **Test cases:** Address inside radius accepted; address outside radius rejected; rejected order does not reserve stock or change cart state.
+- **Acceptance criteria:** Out-of-radius delivery cannot create an order; existing cart remains active and inventory reservation count is unchanged.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added a PostGIS address beyond the configured five-kilometre radius and verified delivery checkout fails while retaining the active cart and unchanged inventory reservation. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

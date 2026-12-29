@@ -961,3 +961,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added synchronized concurrent transition requests with the same expected version and verified one success, one conflict, a single state/history advancement, and one customer notification. Full backend suite passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-083 — Enforce customer and seller order ownership
+
+- **Epic:** Tenant and order security. **Description:** Verify customer order details and seller order operations remain scoped to the authenticated owner and tenant. **Business value:** Prevents cross-customer order disclosure and cross-shop order changes.
+- **Technical requirements:** Exercise customer detail and seller detail/transition services through real RLS contexts; cross-owner lookups return not-found without exposing order data.
+- **Affected modules:** Order management and tenant integration tests. **Database:** No schema changes. **API:** Existing order endpoints. **UI:** None.
+- **Implementation steps:** Place a shop A order; authenticate customer B and seller B; assert customer detail, seller detail, and seller transition all fail as not found; restore valid context and confirm the order can still be retried/rejected.
+- **Dependencies:** LSOS-070, LSOS-081. **Test cases:** Cross-customer detail denial; cross-tenant seller detail denial; cross-tenant seller transition denial; valid owner action remains possible.
+- **Acceptance criteria:** Customer B and seller B cannot infer or mutate shop A's order; valid customer and seller flows remain unaffected.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 2.
+
+**Implemented:** Added cross-customer detail, cross-tenant seller detail, and transition rejection assertions before valid owner actions. Full backend suite passed: 40 tests, 0 failures, 0 errors.

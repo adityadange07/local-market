@@ -1027,6 +1027,15 @@ class TenantRlsIntegrationTest {
                 assertThat(item.quantity()).isEqualTo(3);
                 assertThat(item.lineTotalMinor()).isEqualTo(36000);
             });
+            setAuthenticatedUser(USER_B, List.of());
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> orderManagement.customerDetail(placedOrder.id()));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> orderManagement.sellerDetail(TENANT_B, placedOrder.id()));
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> orderManagement.transition(TENANT_B, placedOrder.id(),
+                            new OrderTransitionRequest(OrderStatus.REJECTED, 0, "Cross-tenant attempt")));
+            setAuthenticatedUser(USER_C, List.of());
             assertThat(checkout.checkout(checkoutRequest, "checkout-test-key-0001").id())
                     .isEqualTo(placedOrder.id());
             setAuthenticatedUser(USER_A, List.of());

@@ -857,3 +857,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added a failing notification event writer to the PostGIS checkout scenario and verified that order creation and reservation roll back while the cart remains active. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-075 — Verify UPI Direct delivery checkout and VPA validation
+
+- **Epic:** Checkout and direct payments. **Description:** Cover delivery checkout paid directly to the shop by UPI and repair the PostgreSQL VPA constraint so valid seller settings persist. **Business value:** Completes the chosen seller-collected payment path without routing customer funds through the platform.
+- **Technical requirements:** Store configured seller VPA/payee snapshot on the order payment; snapshot customer delivery address; keep `platform_collected=false`; align DTO and database VPA bounds with PostgreSQL regex limits using a forward-only migration.
+- **Affected modules:** Checkout, seller payment settings, Flyway. **Database:** V30 adjusts VPA constraint. **API:** Existing contracts. **UI:** None.
+- **Implementation steps:** Add a valid seller VPA; check out a customer delivery cart using UPI Direct; assert payment status, payee details, delivery snapshot, and platform collection flag; update regex bounds consistently.
+- **Dependencies:** LSOS-027, LSOS-071. **Test cases:** VPA constraint and service update; UPI Direct delivery; unsupported/missing VPA conflict retained; delivery address snapshot; platform never collects order funds.
+- **Acceptance criteria:** Valid VPA saves successfully; UPI Direct order returns awaiting-direct-payment with seller payee details and address; persisted payment record remains non-platform-collected.
+- **Definition of Done:** V30 migrates in PostGIS Testcontainers and complete backend suite passes.
+- **Priority:** P0. **Estimated hours:** 3.
+
+**Implemented:** Added V30 to replace the unsupported PostgreSQL regex bound and aligned DTO validation. Integration coverage verifies UPI Direct delivery, seller payee snapshot, customer address snapshot, and `platform_collected=false`. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

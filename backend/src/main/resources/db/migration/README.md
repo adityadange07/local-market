@@ -57,6 +57,10 @@ Place versioned, forward-only Flyway SQL migrations here. `V1` verifies PostGIS 
 
 `V26__admin_login_otp_purpose.sql` allows the existing `ADMIN_LOGIN` OTP flow in the persisted challenge table, matching the application enum and admin sign-in API.
 
+# Version 30 — UPI VPA PostgreSQL regex compatibility
+
+`V30__upi_vpa_regex_compatibility.sql` replaces a VPA constraint repetition bound that PostgreSQL's POSIX regex engine cannot compile. The supported format now aligns with the `VARCHAR(270)` column: a 2–205 character local part and 2–64 character domain. The request DTO enforces the same bounds.
+
 # Version 29 — Public inventory availability reads
 
 `V29__public_inventory_availability_reads.sql` lets public/customer database scopes read inventory only for active variants of published products at published stores in approved tenants. This supports public availability checks and checkout reservation validation; seller inventory mutations and tenant-specific APIs remain seller-scoped.

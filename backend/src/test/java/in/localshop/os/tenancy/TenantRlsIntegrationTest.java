@@ -75,6 +75,8 @@ import in.localshop.os.shops.StoreHourRequest;
 import in.localshop.os.shops.StoreHoursRequest;
 import in.localshop.os.shops.StoreProfileRequest;
 import in.localshop.os.shops.StoreProfileService;
+import in.localshop.os.shops.StorePaymentSettingsRequest;
+import in.localshop.os.shops.StorePaymentSettingsService;
 import in.localshop.os.catalog.ProductCatalogService;
 import in.localshop.os.catalog.ProductRequest;
 import in.localshop.os.inventory.StockAdjustmentRequest;
@@ -835,6 +837,9 @@ class TenantRlsIntegrationTest {
         CustomerCartService customerCarts = new CustomerCartService(
                 runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
                 permissionAuthorization, clock);
+        StorePaymentSettingsService storePayments = new StorePaymentSettingsService(
+                runtimeJdbc, contextHolder, databaseContext, new DataSourceTransactionManager(runtimeDataSource),
+                permissionAuthorization, auditEvents, clock);
         CheckoutService checkout = new CheckoutService(runtimeJdbc, contextHolder, databaseContext,
                 new DataSourceTransactionManager(runtimeDataSource), permissionAuthorization, auditEvents, clock,
                 new NotificationEventService(runtimeJdbc, new ObjectMapper(), clock));
@@ -1020,9 +1025,24 @@ class TenantRlsIntegrationTest {
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.PICKUP, null,
                             OrderPaymentMethod.UPI_DIRECT), "checkout-test-key-0001"));
+            setAuthenticatedUser(USER_A, List.of());
+            assertThat(storePayments.update(application.tenantId(),
+                    new StorePaymentSettingsRequest("nagpurdaily@upi", "Nagpur Daily Store")).upiVpa())
+                    .isEqualTo("nagpurdaily@upi");
+            setAuthenticatedUser(USER_C, List.of());
+            customerCarts.add(new AddCartItemRequest("nagpur-daily", variant.id(), 1));
+            var upiDeliveryOrder = checkout.checkout(new CheckoutRequest(FulfillmentMethod.DELIVERY,
+                    homeAddress.id(), OrderPaymentMethod.UPI_DIRECT), "checkout-upi-delivery-0001");
+            assertThat(upiDeliveryOrder.paymentStatus()).isEqualTo("AWAITING_DIRECT_PAYMENT");
+            assertThat(upiDeliveryOrder.sellerUpiVpa()).isEqualTo("nagpurdaily@upi");
+            assertThat(upiDeliveryOrder.sellerPayeeName()).isEqualTo("Nagpur Daily Store");
+            assertThat(upiDeliveryOrder.deliveryAddress()).contains("10 Lake Road", "440010");
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT platform_collected FROM payment_records WHERE order_id=?", Boolean.class,
+                    upiDeliveryOrder.id())).isFalse();
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(3);
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())

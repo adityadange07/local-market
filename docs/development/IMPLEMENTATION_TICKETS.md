@@ -974,3 +974,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added cross-customer detail, cross-tenant seller detail, and transition rejection assertions before valid owner actions. Full backend suite passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-084 — Verify manual subscription payment activation and RLS boundaries
+
+- **Epic:** Subscription billing and payment security. **Description:** Exercise a seller subscription, manual payment submission, and MFA-protected admin verification through PostgreSQL with tenant RLS enabled. **Business value:** Confirms a verified subscription payment closes the invoice, activates the shop subscription, and emits one deduplicated activation notification.
+- **Technical requirements:** Integration coverage for seller invoice reads/payment submission, admin verification, invoice/subscription state changes, activation notification, audit event, and duplicate verification rejection. Ensure seller invoice checks do not use row locks requiring an UPDATE RLS policy; the unique pending-attempt index and conditional state transitions enforce payment concurrency.
+- **Affected modules:** Subscription plans, subscriptions, payment verification, notifications, and tenant integration tests. **Database:** No schema changes. **API:** Existing subscription/payment contracts. **UI:** None.
+- **Implementation steps:** Create a monthly plan; subscribe tenant A; submit a manual payment; verify as an MFA-authenticated platform admin; assert paid/active state, one activation notice, one audit record, and rejection of a second verification.
+- **Dependencies:** LSOS-058, LSOS-059, LSOS-063. **Test cases:** Seller payment attempt visibility; payment verification; one-time invoice/subscription transition; notification RLS; duplicate review conflict.
+- **Acceptance criteria:** A valid admin verification marks the invoice PAID, subscription ACTIVE, and records exactly one activation notice; repeated verification cannot create additional side effects.
+- **Definition of Done:** Focused PostGIS integration test and full backend suite pass.
+- **Priority:** P0. **Estimated hours:** 3.
+
+**Implemented:** Added a complete subscription-to-manual-payment integration scenario. Fixed seller invoice lookup to respect read-only invoice/subscription RLS, and wrote activation notification under the system database scope while restoring the caller scope for audit logging. Focused test and full backend suite passed: 41 tests, 0 failures, 0 errors.

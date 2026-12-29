@@ -193,10 +193,15 @@ public class SubscriptionPaymentService {
         if(paid!=1)throw conflict("Invoice is not open or has already been paid.");
         int active=jdbc.update("UPDATE subscriptions SET status='ACTIVE',updated_at=? WHERE tenant_id=? AND id=? AND status='PENDING_PAYMENT'",now,tenant,subscription);
         if(active!=1)throw conflict("Subscription is not awaiting payment.");
-        notificationEvents.subscriptionActivated(tenant,subscription);
+        inContext(null,null,TenantActorScope.SYSTEM,()->{notificationEvents.subscriptionActivated(tenant,subscription);return null;});
+        // Restore the enclosing admin or webhook scope after writing the platform notification.
+        database.applyCurrent();
     }
     private InvoiceData invoiceForPayment(UUID tenant,UUID invoice){
-        List<InvoiceData> rows=jdbc.query("SELECT i.subscription_id,i.amount_minor,i.currency,i.status,s.status FROM subscription_invoices i JOIN subscriptions s ON s.id=i.subscription_id AND s.tenant_id=i.tenant_id WHERE i.tenant_id=? AND i.id=? FOR UPDATE OF i,s",
+        // Seller RLS intentionally grants no UPDATE policy on invoice/subscription rows, so locking
+        // them with FOR UPDATE would make PostgreSQL hide them from this authorized read. The
+        // unique pending-attempt index and conditional invoice transition serialize payment state.
+        List<InvoiceData> rows=jdbc.query("SELECT i.subscription_id,i.amount_minor,i.currency,i.status,s.status FROM subscription_invoices i JOIN subscriptions s ON s.id=i.subscription_id AND s.tenant_id=i.tenant_id WHERE i.tenant_id=? AND i.id=?",
                 (r,n)->new InvoiceData(r.getObject(1,UUID.class),r.getLong(2),r.getString(3),r.getString(4),r.getString(5)),tenant,invoice);
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Invoice not found.");InvoiceData d=rows.getFirst();
         if(!d.status.equals("OPEN")||!d.subscriptionStatus.equals("PENDING_PAYMENT"))throw conflict("Invoice is not payable.");return d;

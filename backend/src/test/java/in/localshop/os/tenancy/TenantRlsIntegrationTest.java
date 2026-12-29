@@ -100,6 +100,14 @@ import in.localshop.os.orders.OrderPaymentMethod;
 import in.localshop.os.orders.OrderStatus;
 import in.localshop.os.orders.OrderTransitionRequest;
 import in.localshop.os.notifications.NotificationEventService;
+import in.localshop.os.subscriptions.BillingInterval;
+import in.localshop.os.subscriptions.ManualPaymentRequest;
+import in.localshop.os.subscriptions.RazorpayGatewayClient;
+import in.localshop.os.subscriptions.SubscriptionPaymentService;
+import in.localshop.os.subscriptions.SubscriptionPlanRequest;
+import in.localshop.os.subscriptions.SubscriptionRequest;
+import in.localshop.os.subscriptions.SubscriptionService;
+import in.localshop.os.subscriptions.VerifyPaymentRequest;
 import in.localshop.os.identity.SmsProvider;
 import in.localshop.os.identity.TokenResponse;
 
@@ -808,6 +816,63 @@ class TenantRlsIntegrationTest {
             assertThat(rejected.rejectionReason()).isEqualTo("Please provide a valid business address.");
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> applications.approve(submitted.tenantId()));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void verifiedManualSubscriptionPaymentActivatesOnceAndPaysInvoice() {
+        Clock clock = Clock.systemUTC();
+        ObjectMapper mapper = new ObjectMapper();
+        var txManager = new DataSourceTransactionManager(runtimeDataSource);
+        AuditEventService auditEvents = new AuditEventService(runtimeJdbc, contextHolder, databaseContext,
+                new AuditRedactor(mapper), txManager, clock);
+        PermissionAuthorization permissions = new PermissionAuthorization(runtimeJdbc, contextHolder,
+                databaseContext, txManager);
+        SubscriptionService subscriptions = new SubscriptionService(runtimeJdbc, contextHolder, databaseContext,
+                txManager, permissions, auditEvents, clock);
+        NotificationEventService notificationEvents = new NotificationEventService(runtimeJdbc, mapper, clock);
+        SubscriptionPaymentService payments = new SubscriptionPaymentService(runtimeJdbc, contextHolder,
+                databaseContext, txManager, permissions, auditEvents, clock,
+                new RazorpayGatewayClient(mapper, "", ""), mapper, notificationEvents,
+                "integration-test-webhook-secret-with-32-bytes");
+        try {
+            setAuthenticatedUser(PLATFORM_ADMIN, List.of("sms", "totp"));
+            var plan = subscriptions.createPlan(new SubscriptionPlanRequest(
+                    "PILOT_MONTHLY", "Pilot monthly", "Integration test plan", BillingInterval.MONTHLY, 49900, 7));
+
+            setAuthenticatedUser(USER_A, List.of());
+            var subscription = subscriptions.subscribe(TENANT_A, new SubscriptionRequest(plan.id()));
+            UUID invoiceId = migrationJdbc.queryForObject(
+                    "SELECT id FROM subscription_invoices WHERE tenant_id=? AND subscription_id=?",
+                    UUID.class, TENANT_A, subscription.id());
+            var attempt = payments.submitManual(TENANT_A, invoiceId,
+                    new ManualPaymentRequest("UPIREF123456"), "manual-payment-test-0001");
+            assertThat(attempt.status()).isEqualTo("PENDING");
+
+            setAuthenticatedUser(PLATFORM_ADMIN, List.of("sms", "totp"));
+            var verified = payments.verifyManual(attempt.id(),
+                    new VerifyPaymentRequest(true, "Bank statement matched."));
+            assertThat(verified.status()).isEqualTo("VERIFIED");
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT status FROM subscription_invoices WHERE id=?", String.class, invoiceId)).isEqualTo("PAID");
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT status FROM subscriptions WHERE id=?", String.class, subscription.id())).isEqualTo("ACTIVE");
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM notifications WHERE tenant_id=? AND event_code='SUBSCRIPTION_ACTIVATED'",
+                    Long.class, TENANT_A)).isEqualTo(1L);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM audit_logs WHERE object_type='payment_attempt' AND object_id=? "
+                            + "AND action_code='subscription.payment.manual_verified'",
+                    Long.class, attempt.id().toString())).isEqualTo(1L);
+
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> payments.verifyManual(attempt.id(),
+                            new VerifyPaymentRequest(true, "Duplicate review attempt.")));
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM notifications WHERE tenant_id=? AND event_code='SUBSCRIPTION_ACTIVATED'",
+                    Long.class, TENANT_A)).isEqualTo(1L);
         } finally {
             SecurityContextHolder.clearContext();
         }

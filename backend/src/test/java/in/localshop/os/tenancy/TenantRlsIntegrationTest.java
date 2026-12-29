@@ -1054,6 +1054,14 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
                     Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
+            UUID addressWithoutCoordinatesId = officeAddress.id();
+            assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.DELIVERY,
+                            addressWithoutCoordinatesId, OrderPaymentMethod.COD), "checkout-no-coordinates-01"));
+            assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(4);
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())

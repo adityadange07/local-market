@@ -883,3 +883,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 2.
 
 **Implemented:** Added a PostGIS address beyond the configured five-kilometre radius and verified delivery checkout fails while retaining the active cart and unchanged inventory reservation. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-077 — Reject delivery checkout without address coordinates
+
+- **Epic:** Checkout and fulfilment. **Description:** Require a geocoded customer address for delivery checkout while continuing to allow coordinate-free addresses for pickup. **Business value:** Avoids accepting delivery orders whose serviceability cannot be determined.
+- **Technical requirements:** Exercise an address with null latitude/longitude against the PostGIS `ST_DWithin` delivery check and assert rejected transaction state.
+- **Affected modules:** Checkout and customer address integration tests. **Database:** No schema changes. **API:** No contract changes. **UI:** None.
+- **Implementation steps:** Reuse a saved address without coordinates; create a stocked active cart; attempt delivery checkout; verify rejection, active cart, and unchanged reservation.
+- **Dependencies:** LSOS-075, LSOS-076. **Test cases:** Coordinate-free delivery is rejected; saved cart and stock remain intact.
+- **Acceptance criteria:** Checkout rejects delivery when address coordinates are absent; no order is created, no stock is reserved, and the cart remains active.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 1.
+
+**Implemented:** Added a delivery attempt using the saved coordinate-free office address and verified checkout rejection, cart retention, and unchanged stock reservation. `mvn -q -f backend/pom.xml test` passed: 40 tests, 0 failures, 0 errors.

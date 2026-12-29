@@ -922,3 +922,16 @@ After DTOs are agreed, web/mobile shells and design components can progress alon
 - **Priority:** P0. **Estimated hours:** 3.
 
 **Implemented:** Added rejection/version/history/notification assertions and discovered the order status notification write was denied under seller RLS. `OrderManagementService` now routes the transactional customer notification/outbox write through the system scope, then restores seller context for audit. Full backend suite passed: 40 tests, 0 failures, 0 errors.
+
+## LSOS-080 — Consume inventory on completed delivery
+
+- **Epic:** Seller order lifecycle. **Description:** Verify the complete delivery transition sequence consumes reserved inventory once, records a sale movement, and notifies the customer at every status change. **Business value:** Keeps stock and sales records accurate when seller-managed deliveries are completed.
+- **Technical requirements:** Apply optimistic expected-version transitions through accepted, preparing, ready, out-for-delivery, and completed; atomically decrement on-hand and reserved quantities and insert immutable sale movement.
+- **Affected modules:** Order management, inventory, notifications, PostGIS integration tests. **Database:** No schema changes. **API:** Existing seller transition contract. **UI:** None.
+- **Implementation steps:** Create a UPI Direct delivery order; apply all allowed transitions with returned versions; assert terminal status/history, exact stock balance, one sale movement, and five customer status notifications.
+- **Dependencies:** LSOS-028, LSOS-079. **Test cases:** Full delivery lifecycle; optimistic version progression; one-time inventory consumption; append-only history; customer notification/outbox creation.
+- **Acceptance criteria:** Completed delivery leaves reserved quantity zero, decrements on-hand by ordered quantity exactly once, and persists every status transition and corresponding customer notification.
+- **Definition of Done:** PostGIS integration case and complete backend suite pass.
+- **Priority:** P0. **Estimated hours:** 3.
+
+**Implemented:** Added the full delivery lifecycle and verified six history entries, version 5, one sale movement, on-hand reduced from 20 to 19, reservations released to zero, and five customer status notifications. Full backend suite passed: 40 tests, 0 failures, 0 errors.

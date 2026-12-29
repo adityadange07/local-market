@@ -1061,9 +1061,36 @@ class TenantRlsIntegrationTest {
             assertThat(migrationJdbc.queryForObject(
                     "SELECT platform_collected FROM payment_records WHERE order_id=?", Boolean.class,
                     upiDeliveryOrder.id())).isFalse();
+            setAuthenticatedUser(USER_A, List.of());
+            var accepted = orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.ACCEPTED, 0, null));
+            var preparing = orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.PREPARING, accepted.version(), null));
+            var readyForDispatch = orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.READY, preparing.version(), null));
+            var dispatched = orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.OUT_FOR_DELIVERY, readyForDispatch.version(), null));
+            var completed = orderManagement.transition(application.tenantId(), upiDeliveryOrder.id(),
+                    new OrderTransitionRequest(OrderStatus.COMPLETED, dispatched.version(), null));
+            assertThat(completed.order().status()).isEqualTo("COMPLETED");
+            assertThat(completed.version()).isEqualTo(5);
+            assertThat(completed.history()).extracting("status").containsExactly(
+                    OrderStatus.PENDING_SELLER_ACCEPTANCE, OrderStatus.ACCEPTED, OrderStatus.PREPARING,
+                    OrderStatus.READY, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.COMPLETED);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM stock_movements WHERE tenant_id=? AND product_variant_id=? "
+                            + "AND movement_type='SALE' AND reason='Fulfilled order'",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT quantity_on_hand FROM inventory WHERE tenant_id=? AND product_variant_id=?",
+                    Integer.class, application.tenantId(), variant.id())).isEqualTo(19);
+            assertThat(migrationJdbc.queryForObject(
+                    "SELECT count(*) FROM notifications WHERE order_id=? AND event_code='ORDER_STATUS_CHANGED' "
+                            + "AND recipient_user_id=?", Integer.class, upiDeliveryOrder.id(), USER_C)).isEqualTo(5);
+            setAuthenticatedUser(USER_C, List.of());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
+                    Integer.class, application.tenantId(), variant.id())).isZero();
             setAuthenticatedUser(USER_A, List.of());
             stores.updateFulfillment(application.tenantId(),
                     new StoreFulfillmentRequest(true, true, 5000, 15000, "Asia/Kolkata"));
@@ -1075,7 +1102,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(belowMinimumCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
+                    Integer.class, application.tenantId(), variant.id())).isZero();
             setAuthenticatedUser(USER_A, List.of());
             stores.updateFulfillment(application.tenantId(),
                     new StoreFulfillmentRequest(true, true, 5000, 0, "Asia/Kolkata"));
@@ -1091,7 +1118,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
+                    Integer.class, application.tenantId(), variant.id())).isZero();
             UUID addressWithoutCoordinatesId = officeAddress.id();
             assertThrows(org.springframework.web.server.ResponseStatusException.class,
                     () -> checkout.checkout(new CheckoutRequest(FulfillmentMethod.DELIVERY,
@@ -1099,7 +1126,7 @@ class TenantRlsIntegrationTest {
             assertThat(customerCarts.view().id()).isEqualTo(outOfAreaCart.id());
             assertThat(migrationJdbc.queryForObject(
                     "SELECT reserved_quantity FROM inventory WHERE tenant_id=? AND product_variant_id=?",
-                    Integer.class, application.tenantId(), variant.id())).isEqualTo(1);
+                    Integer.class, application.tenantId(), variant.id())).isZero();
             customerCarts.clear();
             assertThat(customerCarts.view().id()).isNull();
             assertThat(customerCarts.add(new AddCartItemRequest("shop-c", otherShopVariant.id(), 1)).shopSlug())
